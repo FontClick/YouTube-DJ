@@ -4878,17 +4878,25 @@
                 if (deck === 'A') playerA = newPlayer;
                 else playerB = newPlayer;
             } else {
-                if (typeof player.cueVideoById === 'function') {
-                    player.cueVideoById(videoId);
-                }
-                if (typeof player.pauseVideo === 'function') {
-                    player.pauseVideo();
-                }
                 if (iniciarEnCue) {
+                    if (typeof player.cueVideoById === 'function') {
+                        player.cueVideoById(videoId);
+                    }
+                    if (typeof player.pauseVideo === 'function') {
+                        player.pauseVideo();
+                    }
                     if (typeof player.setVolume === 'function') player.setVolume(0);
                     actualizarBadgeEstado(deck, 'En Espera (Cue) ⏸');
                 } else {
-                    actualizarBadgeEstado(deck, 'Pista Lista ⏸');
+                    if (typeof player.loadVideoById === 'function') {
+                        player.loadVideoById(videoId, 0);
+                    } else if (typeof player.cueVideoById === 'function') {
+                        player.cueVideoById(videoId);
+                    }
+                    if (typeof player.playVideo === 'function') {
+                        player.playVideo();
+                    }
+                    actualizarBadgeEstado(deck, 'En Vivo ▶', 'playing');
                 }
             }
         }
@@ -5310,6 +5318,17 @@
             isCueLoading[haciaDeck] = false; // Permitir reproducción del deck receptor
             var durationSec = Math.max(1, fadeDurationSeconds);
 
+            // Iniciar inmediatamente playerHacia en silencio (volumen 0) dentro del gesto de usuario
+            // para que el navegador desbloquee el autoplay y esté listo para el fade
+            try {
+                if (playerHacia) {
+                    playerHacia.setVolume(0);
+                    if (typeof playerHacia.playVideo === 'function') {
+                        playerHacia.playVideo();
+                    }
+                }
+            } catch(e) {}
+
             // =================================================================
             // DISPARO DE COMPORTAMIENTOS SEGÚN EL EFECTO SELECCIONADO
             // =================================================================
@@ -5538,6 +5557,25 @@
                 if (playerHacia && typeof playerHacia.setPlaybackRate === 'function') playerHacia.setPlaybackRate(1.0);
             } catch(e) {}
 
+            // Silenciar y pausar deck saliente
+            try {
+                if (playerDesde) {
+                    playerDesde.setVolume(0);
+                    playerDesde.pauseVideo();
+                }
+            } catch(e) {}
+
+            // Asegurar al 100% que el deck receptor esté activo, a volumen 100 y REPRODUCIENDO
+            try {
+                if (playerHacia) {
+                    playerHacia.setVolume(100);
+                    isCueLoading[haciaDeck] = false;
+                    if (typeof playerHacia.playVideo === 'function') {
+                        playerHacia.playVideo();
+                    }
+                }
+            } catch(e) {}
+
             // Limpiar clases de animación visual
             var cardA = document.getElementById('cardDeckA');
             var cardB = document.getElementById('cardDeckB');
@@ -5575,7 +5613,7 @@
 
             if (typeof ytmActualizarDeckVisible === 'function') ytmActualizarDeckVisible();
             if (typeof renderizarYtmQueue === 'function') renderizarYtmQueue();
-            if (typeof ytmActualizarPlayState === 'function') ytmActualizarPlayState();
+            if (typeof ytmActualizarPlayState === 'function') ytmActualizarPlayState(true);
         }
 
         function aplicarNivelesVolumen(volA, volB) {
@@ -7052,8 +7090,37 @@
                 currentTrackIndex[targetDeck] = playlists[targetDeck].length - 1;
             }
 
-            isCueLoading[targetDeck] = true;
-            crearOActualizarPlayer(targetDeck, targetTrack.id, true);
+            var playerTarget = (targetDeck === 'A') ? playerA : playerB;
+
+            // CRÍTICO: targetDeck NO es cue pasivo; es el deck ENTRANTE que debe reproducir
+            isCueLoading[targetDeck] = false;
+
+            // Arrancar targetDeck en silencio (volumen 0) inmediatamente dentro del evento de usuario
+            if (playerTarget) {
+                try {
+                    playerTarget.setVolume(0);
+                    var curTargetVid = '';
+                    if (typeof playerTarget.getVideoData === 'function') {
+                        var vd = playerTarget.getVideoData();
+                        if (vd && vd.video_id) curTargetVid = vd.video_id;
+                    }
+                    if (curTargetVid === targetTrack.id) {
+                        playerTarget.seekTo(0, true);
+                        playerTarget.playVideo();
+                    } else {
+                        if (typeof playerTarget.loadVideoById === 'function') {
+                            playerTarget.loadVideoById(targetTrack.id, 0);
+                        } else if (typeof playerTarget.cueVideoById === 'function') {
+                            playerTarget.cueVideoById(targetTrack.id);
+                        }
+                        if (typeof playerTarget.playVideo === 'function') {
+                            playerTarget.playVideo();
+                        }
+                    }
+                } catch(e) {}
+            } else {
+                crearOActualizarPlayer(targetDeck, targetTrack.id, false);
+            }
 
             // Ajustar dirección del crossfader hacia el targetDeck
             currentDirection = (activeDeck === 'A') ? 'A_to_B' : 'B_to_A';
@@ -7061,6 +7128,7 @@
             // Actualizar metadata visual inmediatamente
             ytmActualizarMetadataTrack(targetTrack);
             renderizarYtmQueue();
+            ytmActualizarPlayState(true);
 
             // Disparar crossfade DJ con el efecto configurado
             ejecutarCrossfade(activeDeck, targetDeck, trigger || 'manual');
