@@ -2587,14 +2587,14 @@
 
         body.view-mode-ytmusic .deck-card {
             position: absolute;
-            top: 0;
+            top: 46px;
             left: 50%;
             transform: translateX(-50%);
             width: 94%;
             max-width: 960px;
             aspect-ratio: 16 / 9;
             height: auto;
-            max-height: calc(100vh - 56px - var(--ytm-bottom-total-height, 108px) - 36px);
+            max-height: calc(100vh - 56px - var(--ytm-bottom-total-height, 108px) - 66px);
             background: #000000 !important;
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
             border-radius: 12px !important;
@@ -2646,23 +2646,23 @@
             transform: none !important;
         }
 
-        /* SELECTOR OFICIAL YOUTUBE MUSIC: VIDEO | AUDIO */
+        /* SELECTOR OFICIAL YOUTUBE MUSIC: VIDEO | AUDIO (UBICADO FUERA DEL RECUADRO) */
         .ytm-media-switch-pill {
             position: absolute;
-            top: 14px;
+            top: 0;
             left: 50%;
             transform: translateX(-50%);
             z-index: 30;
             display: flex;
             align-items: center;
-            background: rgba(10, 10, 14, 0.82);
+            background: rgba(14, 14, 18, 0.94);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 24px;
             padding: 3px;
             gap: 4px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
         }
         .ytm-switch-btn {
             display: flex;
@@ -2689,22 +2689,32 @@
         }
 
         /* ESCENARIO DEL PLATO GIRATORIO (MODO AUDIO) */
+        body.view-mode-classic .ytm-audio-platter-stage,
+        body.view-mode-hardware .ytm-audio-platter-stage,
+        body.view-mode-ytmusic:not(.ytm-audio-active) .ytm-audio-platter-stage {
+            display: none !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            visibility: hidden !important;
+            z-index: -1 !important;
+        }
+
         body.view-mode-ytmusic .ytm-audio-platter-stage {
             position: absolute;
-            top: 0;
+            top: 46px;
             left: 50%;
             transform: translateX(-50%);
             width: 94%;
             max-width: 960px;
             aspect-ratio: 16 / 9;
-            min-height: 560px;
+            min-height: 520px;
             height: auto;
-            max-height: calc(100vh - 56px - var(--ytm-bottom-total-height, 108px) - 20px);
+            max-height: calc(100vh - 56px - var(--ytm-bottom-total-height, 108px) - 66px);
             background: #000000 !important;
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
             border-radius: 12px !important;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9) !important;
-            padding: 44px 20px 20px 20px !important;
+            padding: 20px !important;
             margin: 0 !important;
             box-sizing: border-box !important;
             overflow: hidden !important;
@@ -2713,21 +2723,32 @@
             justify-content: center;
             z-index: 10;
             cursor: pointer;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.25s ease;
         }
         body.view-mode-ytmusic.ytm-audio-active .ytm-audio-platter-stage {
             display: flex !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            visibility: visible !important;
+            z-index: 10 !important;
         }
         body.view-mode-ytmusic.ytm-audio-active .deck-card {
             opacity: 0 !important;
             pointer-events: none !important;
             z-index: 1 !important;
+            display: none !important;
+        }
+        body.view-mode-ytmusic:not(.ytm-audio-active) .deck-card.ytm-deck-visible {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            z-index: 5 !important;
+            display: flex !important;
         }
 
-        /* PLATO GIRATORIO JOG WHEEL (25% MÁS GRANDE: 525px vs 420px) */
+        /* PLATO GIRATORIO JOG WHEEL (25% MÁS GRANDE QUE EL ANTERIOR) */
         .ytm-jog-platter {
-            width: min(65vh, 525px, calc(100% - 24px));
-            height: min(65vh, 525px, calc(100% - 24px));
+            width: min(58vh, 490px, calc(100% - 30px));
+            height: min(58vh, 490px, calc(100% - 30px));
             aspect-ratio: 1 / 1;
             border-radius: 50%;
             position: relative;
@@ -2772,8 +2793,12 @@
         }
 
         .ytm-jog-cover-img {
-            width: 100%;
-            height: 100%;
+            width: 144%;
+            height: 144%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             object-fit: cover;
             border-radius: 50%;
             display: block;
@@ -3875,7 +3900,7 @@
             </div>
 
             <!-- ESCENARIO DEL PLATO GIRATORIO (MODO AUDIO YTM CON PORTADA COMPLETA Y HUB LCD) -->
-            <div class="ytm-audio-platter-stage ytm-only" id="ytmAudioPlatterStage" onclick="ytmTogglePlayActiveDeck()" title="Haz clic en el plato para Reproducir / Pausar">
+            <div class="ytm-audio-platter-stage" id="ytmAudioPlatterStage" onclick="ytmTogglePlayActiveDeck()" title="Haz clic en el plato para Reproducir / Pausar">
                 <div class="ytm-jog-platter" id="ytmVinylDisc">
                     <!-- DISCO GIRATORIO CON LA PORTADA COMPLETA -->
                     <div class="ytm-jog-rotator" id="ytmJogRotator">
@@ -6095,6 +6120,15 @@
                 if (frameA) frameA.classList.remove('is-spinning-platter');
                 if (frameB) frameB.classList.remove('is-spinning-platter');
             }
+
+            if (modo !== 'ytmusic') {
+                var cardA = document.getElementById('cardDeckA');
+                var cardB = document.getElementById('cardDeckB');
+                var platterStage = document.getElementById('ytmAudioPlatterStage');
+                if (cardA) { cardA.style.display = ''; cardA.style.opacity = ''; cardA.style.pointerEvents = ''; cardA.style.visibility = ''; }
+                if (cardB) { cardB.style.display = ''; cardB.style.opacity = ''; cardB.style.pointerEvents = ''; cardB.style.visibility = ''; }
+                if (platterStage) { platterStage.style.display = 'none'; }
+            }
         }
 
         function setPlatterMode(deck, mode) {
@@ -6407,12 +6441,32 @@
 
             var btnVid = document.getElementById('ytmBtnVideoMode');
             var btnAud = document.getElementById('ytmBtnAudioMode');
+            var platterStage = document.getElementById('ytmAudioPlatterStage');
+
             if (btnVid) btnVid.classList.toggle('active', mode === 'video');
             if (btnAud) btnAud.classList.toggle('active', mode === 'audio');
 
             document.body.classList.toggle('ytm-audio-active', mode === 'audio');
 
+            if (platterStage) {
+                if (mode === 'audio') {
+                    platterStage.style.setProperty('display', 'flex', 'important');
+                    platterStage.style.setProperty('visibility', 'visible', 'important');
+                    platterStage.style.setProperty('opacity', '1', 'important');
+                    platterStage.style.setProperty('pointer-events', 'auto', 'important');
+                } else {
+                    platterStage.style.setProperty('display', 'none', 'important');
+                    platterStage.style.setProperty('visibility', 'hidden', 'important');
+                    platterStage.style.setProperty('opacity', '0', 'important');
+                    platterStage.style.setProperty('pointer-events', 'none', 'important');
+                }
+            }
+
             if (mode === 'audio') {
+                var cardA = document.getElementById('cardDeckA');
+                var cardB = document.getElementById('cardDeckB');
+                if (cardA) cardA.style.setProperty('display', 'none', 'important');
+                if (cardB) cardB.style.setProperty('display', 'none', 'important');
                 ytmActualizarPortadaPlato();
                 ytmActualizarGiroPlato();
             } else {
@@ -6503,16 +6557,39 @@
             var bottomBadge = document.getElementById('ytmActiveDeckBadge');
 
             if (cardA && cardB) {
-                if (activeDeck === 'A') {
-                    cardA.classList.add('ytm-deck-visible');
-                    cardA.classList.remove('ytm-deck-hidden');
-                    cardB.classList.add('ytm-deck-hidden');
-                    cardB.classList.remove('ytm-deck-visible');
+                if (ytmMediaDisplayMode === 'video') {
+                    if (activeDeck === 'A') {
+                        cardA.classList.add('ytm-deck-visible');
+                        cardA.classList.remove('ytm-deck-hidden');
+                        cardA.style.setProperty('display', 'flex', 'important');
+                        cardA.style.setProperty('opacity', '1', 'important');
+                        cardA.style.setProperty('pointer-events', 'auto', 'important');
+                        cardA.style.setProperty('visibility', 'visible', 'important');
+
+                        cardB.classList.add('ytm-deck-hidden');
+                        cardB.classList.remove('ytm-deck-visible');
+                        cardB.style.setProperty('display', 'none', 'important');
+                        cardB.style.setProperty('opacity', '0', 'important');
+                        cardB.style.setProperty('pointer-events', 'none', 'important');
+                        cardB.style.setProperty('visibility', 'hidden', 'important');
+                    } else {
+                        cardB.classList.add('ytm-deck-visible');
+                        cardB.classList.remove('ytm-deck-hidden');
+                        cardB.style.setProperty('display', 'flex', 'important');
+                        cardB.style.setProperty('opacity', '1', 'important');
+                        cardB.style.setProperty('pointer-events', 'auto', 'important');
+                        cardB.style.setProperty('visibility', 'visible', 'important');
+
+                        cardA.classList.add('ytm-deck-hidden');
+                        cardA.classList.remove('ytm-deck-visible');
+                        cardA.style.setProperty('display', 'none', 'important');
+                        cardA.style.setProperty('opacity', '0', 'important');
+                        cardA.style.setProperty('pointer-events', 'none', 'important');
+                        cardA.style.setProperty('visibility', 'hidden', 'important');
+                    }
                 } else {
-                    cardB.classList.add('ytm-deck-visible');
-                    cardB.classList.remove('ytm-deck-hidden');
-                    cardA.classList.add('ytm-deck-hidden');
-                    cardA.classList.remove('ytm-deck-visible');
+                    cardA.style.setProperty('display', 'none', 'important');
+                    cardB.style.setProperty('display', 'none', 'important');
                 }
             }
 
