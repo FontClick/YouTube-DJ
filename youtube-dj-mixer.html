@@ -2585,8 +2585,7 @@
             gap: 0 !important;
         }
 
-        body.view-mode-ytmusic .deck-card,
-        body.view-mode-ytmusic .ytm-audio-platter-stage {
+        body.view-mode-ytmusic .deck-card {
             position: absolute;
             top: 0;
             left: 50%;
@@ -2690,12 +2689,31 @@
         }
 
         /* ESCENARIO DEL PLATO GIRATORIO (MODO AUDIO) */
-        .ytm-audio-platter-stage {
+        body.view-mode-ytmusic .ytm-audio-platter-stage {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 94%;
+            max-width: 960px;
+            aspect-ratio: 16 / 9;
+            min-height: 560px;
+            height: auto;
+            max-height: calc(100vh - 56px - var(--ytm-bottom-total-height, 108px) - 20px);
+            background: #000000 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9) !important;
+            padding: 44px 20px 20px 20px !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
             display: none;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at center, #16161c 0%, #060608 100%) !important;
             z-index: 10;
+            cursor: pointer;
+            transition: opacity 0.35s ease;
         }
         body.view-mode-ytmusic.ytm-audio-active .ytm-audio-platter-stage {
             display: flex !important;
@@ -2706,93 +2724,153 @@
             z-index: 1 !important;
         }
 
-        /* DISCO DE VINILO CON RELIEVES, REFLEJO Y GIRO REAL */
-        .ytm-vinyl-disc {
-            width: min(52vh, 420px);
-            height: min(52vh, 420px);
+        /* PLATO GIRATORIO JOG WHEEL (25% MÁS GRANDE: 525px vs 420px) */
+        .ytm-jog-platter {
+            width: min(65vh, 525px, calc(100% - 24px));
+            height: min(65vh, 525px, calc(100% - 24px));
+            aspect-ratio: 1 / 1;
             border-radius: 50%;
             position: relative;
-            background: radial-gradient(circle at 50% 50%, 
-                #181818 0%, 
-                #101010 24%, 
-                #222222 34%, 
-                #0c0c0c 45%, 
-                #242424 55%, 
-                #101010 65%, 
-                #202020 75%, 
-                #070707 88%, 
-                #000000 100%
-            );
+            background: #050608;
             box-shadow: 
-                0 16px 50px rgba(0, 0, 0, 0.95), 
-                0 0 0 2px rgba(255, 255, 255, 0.08), 
-                inset 0 0 35px rgba(0, 0, 0, 0.95);
+                0 0 0 5px #12141c,
+                0 0 0 9px #232838,
+                0 0 0 11px rgba(0, 210, 255, 0.8),
+                0 0 22px rgba(0, 210, 255, 0.4),
+                0 16px 50px rgba(0, 0, 0, 0.95);
             display: flex;
             align-items: center;
             justify-content: center;
             user-select: none;
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: transform 0.25s ease;
         }
-        .ytm-vinyl-disc.is-spinning {
-            animation: ytmSpinPlatter 2.8s linear infinite;
+        .ytm-jog-platter:hover {
+            transform: scale(1.015);
         }
-        .ytm-vinyl-disc.is-spinning.is-paused {
+
+        /* ROTADOR CON LA PORTADA DE LA CANCIÓN COMPLETA (IMAGEN 2) */
+        .ytm-jog-rotator {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ytm-jog-rotator.is-spinning {
+            animation: ytmSpinPlatter 3s linear infinite;
+        }
+        .ytm-jog-rotator.is-spinning.is-paused {
             animation-play-state: paused;
         }
         @keyframes ytmSpinPlatter {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
-        .ytm-vinyl-grooves-layer {
-            position: absolute;
-            inset: 8px;
+
+        .ytm-jog-cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             border-radius: 50%;
-            background: repeating-radial-gradient(circle, rgba(255, 255, 255, 0.024) 0px, rgba(0, 0, 0, 0.09) 2px, transparent 3px);
+            display: block;
             pointer-events: none;
         }
-        .ytm-vinyl-sheen-layer {
+
+        .ytm-jog-sheen-overlay {
             position: absolute;
             inset: 0;
             border-radius: 50%;
             background: conic-gradient(
-                from 45deg, 
-                rgba(255, 255, 255, 0.1) 0deg, 
-                transparent 45deg, 
-                transparent 135deg, 
-                rgba(255, 255, 255, 0.1) 180deg, 
-                transparent 225deg, 
-                transparent 315deg, 
-                rgba(255, 255, 255, 0.1) 360deg
+                from 35deg, 
+                rgba(255, 255, 255, 0.12) 0deg, 
+                transparent 55deg, 
+                transparent 180deg, 
+                rgba(255, 255, 255, 0.12) 215deg, 
+                transparent 270deg, 
+                transparent 360deg
             );
             mix-blend-mode: screen;
             pointer-events: none;
         }
-        .ytm-vinyl-art-hub {
+
+        /* BORDE CIAN INTERNO EXACTO DE LA IMAGEN 2 */
+        .ytm-jog-cyan-border {
             position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2.5px solid rgba(0, 210, 255, 0.75);
+            box-shadow: inset 0 0 10px rgba(0, 210, 255, 0.35);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* HUB DIGITAL CENTRAL (BPM & LCD EN MODO AUDIO) - PROPORCIONADO COMO EN IMAGEN 2 */
+        .ytm-jog-center-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             width: 38%;
             height: 38%;
+            min-width: 130px;
+            min-height: 130px;
+            max-width: 190px;
+            max-height: 190px;
             border-radius: 50%;
-            overflow: hidden;
-            border: 4px solid #1a1a1f;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
+            background: radial-gradient(circle at 35% 35%, #1d212b 0%, #0d0f14 70%, #040507 100%);
+            border: 3px solid #2d3345;
+            box-shadow: 
+                0 0 18px rgba(0, 0, 0, 0.9),
+                inset 0 0 12px rgba(0, 0, 0, 0.85),
+                0 0 0 1px rgba(255, 255, 255, 0.08);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: #000000;
+            z-index: 12;
+            pointer-events: none;
+            text-align: center;
         }
-        .ytm-vinyl-art-hub img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
+        .ytm-jog-hub-bpm {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(20px, 4.5vh, 28px);
+            font-weight: 800;
+            color: #00d2ff;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+            line-height: 1;
+            letter-spacing: -0.5px;
         }
-        .ytm-vinyl-center-hole {
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #000000;
-            border: 2px solid #555555;
-            box-shadow: inset 0 0 5px #000000;
+        .ytm-jog-hub-unit {
+            font-size: 11px;
+            font-weight: 700;
+            color: #8a99ad;
+            letter-spacing: 0.8px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .ytm-jog-pitch-icon {
+            font-size: 13px;
+            font-family: monospace;
+            color: #8a99ad;
+        }
+        .ytm-jog-hub-status {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #5c677d;
+            letter-spacing: 1.5px;
+            margin-top: 4px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+        .ytm-jog-hub-status.is-playing {
+            color: #00e676;
+            text-shadow: 0 0 8px rgba(0, 230, 118, 0.4);
         }
 
         :root {
@@ -3796,14 +3874,21 @@
                 </button>
             </div>
 
-            <!-- ESCENARIO DEL PLATO GIRATORIO DE VINILO (MODO AUDIO YTM CON PORTADA) -->
-            <div class="ytm-audio-platter-stage ytm-only" id="ytmAudioPlatterStage">
-                <div class="ytm-vinyl-disc" id="ytmVinylDisc">
-                    <div class="ytm-vinyl-grooves-layer"></div>
-                    <div class="ytm-vinyl-sheen-layer"></div>
-                    <div class="ytm-vinyl-art-hub">
-                        <img id="ytmVinylCoverImg" src="https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg" alt="Portada de la música" onerror="this.src='https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg'" />
-                        <div class="ytm-vinyl-center-hole"></div>
+            <!-- ESCENARIO DEL PLATO GIRATORIO (MODO AUDIO YTM CON PORTADA COMPLETA Y HUB LCD) -->
+            <div class="ytm-audio-platter-stage ytm-only" id="ytmAudioPlatterStage" onclick="ytmTogglePlayActiveDeck()" title="Haz clic en el plato para Reproducir / Pausar">
+                <div class="ytm-jog-platter" id="ytmVinylDisc">
+                    <!-- DISCO GIRATORIO CON LA PORTADA COMPLETA -->
+                    <div class="ytm-jog-rotator" id="ytmJogRotator">
+                        <img id="ytmVinylCoverImg" class="ytm-jog-cover-img" src="https://img.youtube.com/vi/k85mRPqvMbE/hqdefault.jpg" alt="Portada de la música" onerror="this.src='https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg'" />
+                        <div class="ytm-jog-sheen-overlay"></div>
+                    </div>
+                    <!-- ANILLO NEÓN CIAN BRILLANTE -->
+                    <div class="ytm-jog-cyan-border"></div>
+                    <!-- HUB DIGITAL LCD CENTRAL (BPM & ESTADO) -->
+                    <div class="ytm-jog-center-hub" id="ytmJogCenterHub">
+                        <div class="ytm-jog-hub-bpm" id="ytmJogBpm">87.9</div>
+                        <div class="ytm-jog-hub-unit">BPM <span class="ytm-jog-pitch-icon">∠</span></div>
+                        <div class="ytm-jog-hub-status" id="ytmJogStatus">READY</div>
                     </div>
                 </div>
             </div>
@@ -6351,9 +6436,9 @@
             var vinylImg = document.getElementById('ytmVinylCoverImg');
             if (vinylImg) {
                 if (curTrack) {
-                    vinylImg.src = curTrack.thumbnail || ('https://img.youtube.com/vi/' + curTrack.id + '/hqdefault.jpg');
+                    vinylImg.src = 'https://img.youtube.com/vi/' + curTrack.id + '/hqdefault.jpg';
                 } else {
-                    vinylImg.src = 'https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg';
+                    vinylImg.src = 'https://img.youtube.com/vi/k85mRPqvMbE/hqdefault.jpg';
                 }
             }
         }
@@ -6369,8 +6454,33 @@
             } catch (e) {}
 
             var vinylDisc = document.getElementById('ytmVinylDisc');
+            var rotator = document.getElementById('ytmJogRotator');
+            var statusElem = document.getElementById('ytmJogStatus');
+            var bpmElem = document.getElementById('ytmJogBpm');
+
+            if (rotator) {
+                rotator.classList.toggle('is-spinning', isPlaying);
+                rotator.classList.toggle('is-paused', !isPlaying);
+            }
             if (vinylDisc) {
                 vinylDisc.classList.toggle('is-spinning', isPlaying);
+                vinylDisc.classList.toggle('is-paused', !isPlaying);
+            }
+
+            if (statusElem) {
+                if (isPlaying) {
+                    statusElem.innerText = 'PLAYING';
+                    statusElem.classList.add('is-playing');
+                } else {
+                    statusElem.innerText = 'READY';
+                    statusElem.classList.remove('is-playing');
+                }
+            }
+
+            if (bpmElem) {
+                var rate = (deckTempos && deckTempos[activeDeck]) ? deckTempos[activeDeck] : 1.0;
+                var base = (baseBPM && baseBPM[activeDeck]) ? baseBPM[activeDeck] : 87.9;
+                bpmElem.innerText = (base * rate).toFixed(1);
             }
         }
 
@@ -6436,6 +6546,7 @@
             if (cardPlayIcon) cardPlayIcon.innerText = isPlaying ? '❚❚' : '▶';
 
             ytmActualizarGiroPlato();
+            ytmActualizarPortadaPlato();
         }
 
         function ytmSincronizarControlesDJ() {
