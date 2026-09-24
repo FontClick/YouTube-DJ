@@ -616,6 +616,20 @@
             transition: opacity 0.25s ease;
         }
 
+        .deck-empty-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #151824 0%, #0a0b10 100%);
+            border: 1px dashed var(--border-highlight);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            padding: 20px;
+        }
+
         /* DECK TRANSPORT & LOAD CONTROLS */
         .deck-actions-group {
             display: flex;
@@ -970,7 +984,7 @@
                 <div class="deck-header-row">
                     <div class="deck-title-group">
                         <span class="deck-badge">DECK A</span>
-                        <span id="statusBadgeA" class="player-status-tag">Cargando...</span>
+                        <span id="statusBadgeA" class="player-status-tag">Sin Pista</span>
                     </div>
                     <span id="channelVolA" style="font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; color:var(--cyan-primary);">100% VOL</span>
                 </div>
@@ -999,7 +1013,13 @@
 
                 <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE -->
                 <div class="video-player-frame">
-                    <div id="playerContainerA" class="yt-target"></div>
+                    <div id="playerContainerA" class="yt-target">
+                        <div class="deck-empty-placeholder" id="placeholderDeckA">
+                            <div style="font-size: 36px; margin-bottom: 6px;">💿</div>
+                            <div style="font-weight: 700; font-size: 14px; color: var(--cyan-primary);">DECK A Vacío</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Pega una URL de YouTube abajo para cargar</div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- CONTROLES DE TRANSPORTE MANUAL -->
@@ -1049,7 +1069,7 @@
                 <div class="deck-header-row">
                     <div class="deck-title-group">
                         <span class="deck-badge">DECK B</span>
-                        <span id="statusBadgeB" class="player-status-tag">Cargando...</span>
+                        <span id="statusBadgeB" class="player-status-tag">Sin Pista</span>
                     </div>
                     <span id="channelVolB" style="font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; color:var(--magenta-primary);">0% VOL</span>
                 </div>
@@ -1078,7 +1098,13 @@
 
                 <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE -->
                 <div class="video-player-frame">
-                    <div id="playerContainerB" class="yt-target"></div>
+                    <div id="playerContainerB" class="yt-target">
+                        <div class="deck-empty-placeholder" id="placeholderDeckB">
+                            <div style="font-size: 36px; margin-bottom: 6px;">💿</div>
+                            <div style="font-weight: 700; font-size: 14px; color: var(--magenta-primary);">DECK B Vacío</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Pega una URL de YouTube abajo para cargar</div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- CONTROLES DE TRANSPORTE MANUAL -->
@@ -1112,11 +1138,11 @@
                 <div class="initial-inputs-grid">
                     <div>
                         <label style="font-size:12px; color:var(--cyan-primary); font-weight:700; display:block; margin-bottom:4px;">URL Inicial Track A:</label>
-                        <input type="text" id="initialUrlA" class="input-track-url" value="https://www.youtube.com/watch?v=VhZiiVnmrEY">
+                        <input type="text" id="initialUrlA" class="input-track-url" placeholder="Pega URL para Track A (ej: https://www.youtube.com/watch?v=...)">
                     </div>
                     <div>
                         <label style="font-size:12px; color:var(--magenta-primary); font-weight:700; display:block; margin-bottom:4px;">URL Inicial Track B:</label>
-                        <input type="text" id="initialUrlB" class="input-track-url" value="https://www.youtube.com/watch?v=cBVGIBWQzuc">
+                        <input type="text" id="initialUrlB" class="input-track-url" placeholder="Pega URL para Track B (ej: https://www.youtube.com/watch?v=...)">
                     </div>
                 </div>
                 <button type="button" class="btn-load-both" onclick="cargarAmbosDecksIniciales()">
@@ -1321,64 +1347,74 @@
         })();
 
         /* =========================================================================
-           INICIALIZACIÓN DE LA API DE YOUTUBE
+           INICIALIZACIÓN DE LA API DE YOUTUBE & GESTOR DE REPRODUCTORES
            ========================================================================= */
         function onYouTubeIframeAPIReady() {
             isApiReady = true;
-            
-            var idA = extraerIdVideo(document.getElementById('initialUrlA').value) || 'VhZiiVnmrEY';
-            var idB = extraerIdVideo(document.getElementById('initialUrlB').value) || 'cBVGIBWQzuc';
 
-            playerA = new YT.Player('playerContainerA', {
-                height: '100%',
-                width: '100%',
-                videoId: idA,
-                playerVars: {
-                    autoplay: 0,
-                    controls: 1,
-                    enablejsapi: 1,
-                    playsinline: 1,
-                    rel: 0,
-                    origin: window.location.origin && window.location.origin !== "null" ? window.location.origin : undefined
-                },
-                events: {
-                    'onReady': function(e) {
-                        actualizarBadgeEstado('A', 'Listo ✔');
-                        e.target.setVolume(100);
-                        aplicarNivelesVolumen(100, 0);
-                    },
-                    'onStateChange': function(e) {
-                        onPlayerStateChange('A', e.data);
-                    }
-                }
-            });
-
-            playerB = new YT.Player('playerContainerB', {
-                height: '100%',
-                width: '100%',
-                videoId: idB,
-                playerVars: {
-                    autoplay: 0,
-                    controls: 1,
-                    enablejsapi: 1,
-                    playsinline: 1,
-                    rel: 0,
-                    origin: window.location.origin && window.location.origin !== "null" ? window.location.origin : undefined
-                },
-                events: {
-                    'onReady': function(e) {
-                        actualizarBadgeEstado('B', 'Listo ✔');
-                        e.target.setVolume(0);
-                    },
-                    'onStateChange': function(e) {
-                        onPlayerStateChange('B', e.data);
-                    }
-                }
-            });
+            // Iniciar sin pistas por defecto
+            actualizarBadgeEstado('A', 'Sin Pista');
+            actualizarBadgeEstado('B', 'Sin Pista');
 
             // Arrancar el reloj de monitoreo en tiempo real
             if (monitorTimer) clearInterval(monitorTimer);
             monitorTimer = setInterval(monitorLoop, 300);
+        }
+
+        function crearOActualizarPlayer(deck, videoId, iniciarEnCue) {
+            var containerId = 'playerContainer' + deck;
+            var player = (deck === 'A') ? playerA : playerB;
+
+            if (!player) {
+                var container = document.getElementById(containerId);
+                if (container) container.innerHTML = '';
+
+                var newPlayer = new YT.Player(containerId, {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    playerVars: {
+                        autoplay: 0,
+                        controls: 1,
+                        enablejsapi: 1,
+                        playsinline: 1,
+                        rel: 0,
+                        origin: window.location.origin && window.location.origin !== "null" ? window.location.origin : undefined
+                    },
+                    events: {
+                        'onReady': function(e) {
+                            var initVol = (deck === 'A') ? volumeA : volumeB;
+                            e.target.setVolume(initVol);
+                            if (iniciarEnCue) {
+                                e.target.cueVideoById(videoId);
+                                if (typeof e.target.pauseVideo === 'function') e.target.pauseVideo();
+                                actualizarBadgeEstado(deck, 'En Espera (Cue) ⏸');
+                            } else {
+                                actualizarBadgeEstado(deck, 'Pista Lista ⏸');
+                            }
+                        },
+                        'onStateChange': function(e) {
+                            onPlayerStateChange(deck, e.data);
+                        }
+                    }
+                });
+
+                if (deck === 'A') playerA = newPlayer;
+                else playerB = newPlayer;
+            } else {
+                if (typeof player.cueVideoById === 'function') {
+                    player.cueVideoById(videoId);
+                }
+                if (typeof player.pauseVideo === 'function') {
+                    player.pauseVideo();
+                }
+                if (iniciarEnCue) {
+                    if (typeof player.setVolume === 'function') player.setVolume(0);
+                    actualizarBadgeEstado(deck, 'En Espera (Cue) ⏸');
+                } else {
+                    actualizarBadgeEstado(deck, 'Pista Lista ⏸');
+                }
+            }
         }
 
         /* =========================================================================
@@ -1451,11 +1487,11 @@
            MONITOR EN TIEMPO REAL (RELOJ, CUENTA REGRESIVA Y DISPARADOR AUTOMÁTICO)
            ========================================================================= */
         function monitorLoop() {
-            if (!isApiReady || !playerA || !playerB) return;
+            if (!isApiReady) return;
 
-            // Actualizar tiempos y barras de progreso de ambos Decks
-            actualizarTiempoDeck('A', playerA);
-            actualizarTiempoDeck('B', playerB);
+            // Actualizar tiempos y barras de progreso de los Decks que estén cargados
+            if (playerA) actualizarTiempoDeck('A', playerA);
+            if (playerB) actualizarTiempoDeck('B', playerB);
 
             // Si hay un crossfade actualmente ejecutándose, no interferir
             if (isCrossfading) return;
@@ -1464,14 +1500,27 @@
             var sourceDeck = (currentDirection === 'A_to_B') ? 'A' : 'B';
             var targetDeck = (currentDirection === 'A_to_B') ? 'B' : 'A';
             var sourcePlayer = (sourceDeck === 'A') ? playerA : playerB;
+            var targetPlayer = (targetDeck === 'A') ? playerA : playerB;
 
-            // Verificar si el reproductor está disponible
-            if (!sourcePlayer || typeof sourcePlayer.getPlayerState !== 'function') return;
-
-            var state = sourcePlayer.getPlayerState();
             var headline = document.getElementById('liveStatusHeadline');
             var countdownTimer = document.getElementById('countdownTimer');
             var pulse = document.getElementById('livePulse');
+
+            // Verificar si el reproductor emisor está disponible
+            if (!sourcePlayer || typeof sourcePlayer.getPlayerState !== 'function') {
+                if (pulse) {
+                    pulse.style.background = 'var(--text-dim)';
+                    pulse.style.boxShadow = 'none';
+                }
+                if (headline) headline.innerText = 'Carga canciones en DECK A y DECK B para comenzar.';
+                if (countdownTimer) {
+                    countdownTimer.innerText = '--:--';
+                    countdownTimer.style.color = 'var(--text-dim)';
+                }
+                return;
+            }
+
+            var state = sourcePlayer.getPlayerState();
 
             if (state === YT.PlayerState.PLAYING) {
                 pulse.style.background = 'var(--green-accent)';
@@ -1485,6 +1534,13 @@
                     var secondsUntilFade = timeLeft - triggerSecondsBeforeEnd;
 
                     if (autoDJActive) {
+                        if (!targetPlayer) {
+                            headline.innerHTML = `Track activo: <strong>DECK ${sourceDeck}</strong> | <em>Carga una canción en DECK ${targetDeck} para preparar la mezcla</em>`;
+                            countdownTimer.innerText = '--:--';
+                            countdownTimer.style.color = 'var(--amber-accent)';
+                            return;
+                        }
+
                         var fxBadge = (selectedTransitionFX === 'random') ? '🎲 FX' : (selectedTransitionFX === 'vinyl_brake' ? '🛑 Vinilo' : (selectedTransitionFX === 'noise_riser' ? '🌪️ Riser' : (selectedTransitionFX === 'drop_slam' ? '💥 Drop' : (selectedTransitionFX === 'stutter_gate' ? '⚡ Stutter' : '🎧 Suave'))));
                         headline.innerHTML = `Track activo: <strong>DECK ${sourceDeck}</strong> | Mezclando hacia <strong>DECK ${targetDeck}</strong> (${fxBadge})`;
                         
@@ -1547,11 +1603,19 @@
             if (isCrossfading) return;
             isCrossfading = true;
 
-            // Desbloquear contexto de audio nativo
-            WebAudioFXEngine.unlock();
-
             var playerDesde = (desdeDeck === 'A') ? playerA : playerB;
             var playerHacia = (haciaDeck === 'A') ? playerA : playerB;
+
+            if (!playerDesde || !playerHacia) {
+                if (origenTrigger === 'manual') {
+                    alert("Debes cargar canciones en ambos Decks para poder realizar la mezcla.");
+                }
+                isCrossfading = false;
+                return;
+            }
+
+            // Desbloquear contexto de audio nativo
+            WebAudioFXEngine.unlock();
             var cardDesde = document.getElementById('cardDeck' + desdeDeck);
             var cardHacia = document.getElementById('cardDeck' + haciaDeck);
             var studioBox = document.querySelector('.studio-container');
@@ -1862,10 +1926,10 @@
             document.getElementById('vuFillB').style.width = volumeB + '%';
 
             // Atenuación visual del iframe para acompañar la mezcla
-            var iframeA = document.querySelector('#playerContainerA iframe');
-            var iframeB = document.querySelector('#playerContainerB iframe');
-            if (iframeA) iframeA.style.opacity = Math.max(0.15, volumeA / 100);
-            if (iframeB) iframeB.style.opacity = Math.max(0.15, volumeB / 100);
+            var iframeA = document.querySelector('#playerContainerA iframe') || document.getElementById('playerContainerA');
+            var iframeB = document.querySelector('#playerContainerB iframe') || document.getElementById('playerContainerB');
+            if (iframeA && iframeA.tagName === 'IFRAME') iframeA.style.opacity = Math.max(0.15, volumeA / 100);
+            if (iframeB && iframeB.tagName === 'IFRAME') iframeB.style.opacity = Math.max(0.15, volumeB / 100);
         }
 
         /* =========================================================================
@@ -2002,7 +2066,10 @@
            ========================================================================= */
         function togglePlayDeck(deck) {
             var player = (deck === 'A') ? playerA : playerB;
-            if (!player || typeof player.getPlayerState !== 'function') return;
+            if (!player || typeof player.getPlayerState !== 'function') {
+                alert("Primero ingresa una URL de YouTube en el DECK " + deck + " para reproducir.");
+                return;
+            }
 
             isCueLoading[deck] = false; // Permitir reproducción manual intencional
             var state = player.getPlayerState();
@@ -2034,9 +2101,7 @@
                 return;
             }
 
-            var player = (deck === 'A') ? playerA : playerB;
             var otherPlayer = (deck === 'A') ? playerB : playerA;
-            var otherDeck = (deck === 'A') ? 'B' : 'A';
 
             var isOtherPlaying = false;
             try {
@@ -2045,43 +2110,19 @@
                 }
             } catch (e) {}
 
-            if (player) {
-                // Activar bandera CUE para que YouTube no reproduzca automáticamente
-                isCueLoading[deck] = true;
+            // Activar bandera CUE para que YouTube no reproduzca automáticamente
+            isCueLoading[deck] = true;
 
-                if (isOtherPlaying) {
-                    // El otro deck está sonando en vivo:
-                    // Dejar este nuevo video en cola (CUE) pausado a 00:00 y con volumen 0
-                    if (typeof player.cueVideoById === 'function') {
-                        player.cueVideoById(id);
-                    }
-                    if (typeof player.pauseVideo === 'function') {
-                        player.pauseVideo();
-                    }
-                    if (typeof player.setVolume === 'function') {
-                        player.setVolume(0);
-                    }
-                    actualizarBadgeEstado(deck, 'En Espera (Cue) ⏸');
-                } else {
-                    // Ningún deck está reproduciendo:
-                    // Se precarga en CUE listo para iniciar cuando el DJ dé Play
-                    if (typeof player.cueVideoById === 'function') {
-                        player.cueVideoById(id);
-                    }
-                    if (typeof player.pauseVideo === 'function') {
-                        player.pauseVideo();
-                    }
-                    actualizarBadgeEstado(deck, 'Pista Lista ⏸');
-                }
+            // Crear el reproductor si no existe, o actualizar el existente
+            crearOActualizarPlayer(deck, id, isOtherPlaying);
 
-                // Reiniciar contadores visuales en el deck
-                var elemCurr = document.getElementById('timeCurrent' + deck);
-                var elemProg = document.getElementById(deck === 'A' ? 'progFillA' : 'progFillB');
-                if (elemCurr) elemCurr.innerText = '00:00';
-                if (elemProg) elemProg.style.width = '0%';
+            // Reiniciar contadores visuales en el deck
+            var elemCurr = document.getElementById('timeCurrent' + deck);
+            var elemProg = document.getElementById(deck === 'A' ? 'progFillA' : 'progFillB');
+            if (elemCurr) elemCurr.innerText = '00:00';
+            if (elemProg) elemProg.style.width = '0%';
 
-                input.value = "";
-            }
+            input.value = "";
         }
 
         function cargarAmbosDecksIniciales() {
@@ -2091,19 +2132,19 @@
             var idA = extraerIdVideo(urlA);
             var idB = extraerIdVideo(urlB);
 
-            if (!idA || !idB) {
-                alert("Por favor asegúrate de que ambas URLs sean enlaces válidos de YouTube.");
+            if (!idA && !idB) {
+                alert("Por favor ingresa al menos una URL válida de YouTube.");
                 return;
             }
 
-            isCueLoading['A'] = true;
-            isCueLoading['B'] = true;
-
-            if (playerA && typeof playerA.cueVideoById === 'function') {
-                playerA.cueVideoById(idA);
+            if (idA) {
+                isCueLoading['A'] = true;
+                crearOActualizarPlayer('A', idA, false);
             }
-            if (playerB && typeof playerB.cueVideoById === 'function') {
-                playerB.cueVideoById(idB);
+            if (idB) {
+                isCueLoading['B'] = true;
+                // Si DECK A está cargándose, dejar DECK B en espera (cue)
+                crearOActualizarPlayer('B', idB, !!idA);
             }
 
             // Restablecer niveles iniciales: A al 100%, B al 0%
@@ -2112,8 +2153,6 @@
             document.getElementById('cardDeckA').classList.add('is-active-speaker');
             document.getElementById('cardDeckB').classList.remove('is-active-speaker');
             setDirection('A_to_B');
-            actualizarBadgeEstado('A', 'Pista Lista ⏸');
-            actualizarBadgeEstado('B', 'En Espera ⏸');
         }
 
         /* =========================================================================
