@@ -2273,6 +2273,1114 @@
             border-radius: var(--radius-sm) !important;
             animation: none !important;
         }
+
+        /* =========================================================================
+           VISTA YOUTUBE MUSIC (MODO STREAMING / UI YTMUSIC OFICIAL)
+           ========================================================================= */
+        
+        /* REGLAS DE VISIBILIDAD ENTRE MODOS */
+        body.view-mode-classic .ytm-only,
+        body.view-mode-hardware .ytm-only {
+            display: none !important;
+        }
+        body.view-mode-classic .ytm-app-layout,
+        body.view-mode-hardware .ytm-app-layout {
+            display: contents !important;
+        }
+
+        /* CUANDO ESTÁ ACTIVA LA VISTA YOUTUBE MUSIC */
+        body.view-mode-ytmusic {
+            padding: 0 !important;
+            margin: 0 !important;
+            height: 100vh !important;
+            overflow: hidden !important;
+            background: #030303 !important;
+            background-image: none !important;
+            color: #ffffff;
+            font-family: 'Outfit', 'Roboto', sans-serif;
+        }
+        body.view-mode-ytmusic .classic-and-hw-only,
+        body.view-mode-ytmusic .cockpit-top-bar,
+        body.view-mode-ytmusic .aviso-file,
+        body.view-mode-ytmusic .setup-collapsible,
+        body.view-mode-ytmusic .hw-dual-waveform-bar,
+        body.view-mode-ytmusic .cockpit-center-tower {
+            display: none !important;
+        }
+        body.view-mode-ytmusic .ytm-only {
+            display: flex !important;
+        }
+
+        body.view-mode-ytmusic .studio-container {
+            max-width: 100vw !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+        }
+
+        /* 1. YOUTUBE MUSIC TOP BAR */
+        .ytm-top-bar {
+            height: 56px;
+            min-height: 56px;
+            background: #030303;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 100;
+        }
+        .ytm-top-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .ytm-icon-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .ytm-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .ytm-brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            user-select: none;
+        }
+        .ytm-brand-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+        .ytm-brand-badge {
+            background: linear-gradient(135deg, #00d2ff, #ff007f);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+            margin-left: 2px;
+        }
+
+        /* SEARCH BAR CENTRAL ESTILO YTM */
+        .ytm-top-search {
+            flex: 1;
+            max-width: 520px;
+            margin: 0 20px;
+        }
+        .ytm-search-box {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 0 14px;
+            height: 38px;
+            gap: 10px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .ytm-search-box:focus-within {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .ytm-search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .ytm-search-box input::placeholder {
+            color: #888888;
+        }
+        .ytm-search-clear {
+            background: transparent;
+            border: none;
+            color: #888888;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .ytm-search-clear:hover {
+            color: #ffffff;
+        }
+
+        .ytm-top-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ytm-view-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .ytm-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #9c4221;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        /* 2. APP LAYOUT PRINCIPAL FLEX: LEFT SIDEBAR | CENTER VIDEO | RIGHT SIDEBAR */
+        .ytm-app-layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 56px - 72px);
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 2a. LEFT SIDEBAR */
+        .ytm-left-sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: #030303;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            padding: 12px 8px;
+            overflow-y: auto;
+            gap: 4px;
+            user-select: none;
+        }
+        .ytm-side-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .ytm-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #ffffff;
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.2s;
+        }
+        .ytm-nav-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .ytm-nav-item.active {
+            background: rgba(255, 255, 255, 0.12);
+            font-weight: 700;
+        }
+        .ytm-side-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 10px 8px;
+        }
+        .ytm-side-btn-wrap {
+            padding: 4px 8px 10px;
+        }
+        .ytm-btn-new-playlist {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .ytm-btn-new-playlist:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+        .ytm-playlists-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ytm-playlist-entry {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .ytm-playlist-entry:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .ytm-entry-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ytm-entry-sub {
+            font-size: 11px;
+            color: #888888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 2b. CENTER VIDEO STAGE (DECKS WORKSPACE EN MODO YTM) */
+        body.view-mode-ytmusic .decks-workspace {
+            flex: 1;
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #000000;
+            padding: 20px;
+            overflow: hidden;
+            height: 100%;
+            grid-template-columns: none !important;
+            gap: 0 !important;
+        }
+
+        body.view-mode-ytmusic .deck-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 94%;
+            max-width: 960px;
+            aspect-ratio: 16 / 9;
+            height: auto;
+            max-height: calc(100vh - 170px);
+            background: #000000 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9) !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            transition: opacity 0.35s ease, z-index 0.35s ease;
+        }
+        body.view-mode-ytmusic .deck-card.ytm-deck-visible {
+            opacity: 1;
+            z-index: 2;
+            pointer-events: auto;
+        }
+        body.view-mode-ytmusic .deck-card.ytm-deck-hidden {
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ELEMENTOS OCULTOS DENTRO DEL DECK CARD EN MODO YTM */
+        body.view-mode-ytmusic .deck-header-row,
+        body.view-mode-ytmusic .deck-url-bar,
+        body.view-mode-ytmusic .hw-side-tempo-column,
+        body.view-mode-ytmusic .time-tracker-box,
+        body.view-mode-ytmusic .vol-meter-card,
+        body.view-mode-ytmusic .deck-actions-group,
+        body.view-mode-ytmusic .hw-track-seek-row,
+        body.view-mode-ytmusic .hw-deck-bottom-bar,
+        body.view-mode-ytmusic .deck-playlist-box,
+        body.view-mode-ytmusic .platter-vinyl-overlay,
+        body.view-mode-ytmusic .jog-center-hub {
+            display: none !important;
+        }
+
+        /* VIDEO FRAME ADAPTADO A 16:9 CINEMÁTICO */
+        body.view-mode-ytmusic .deck-main-body,
+        body.view-mode-ytmusic .deck-center-platter-wrap,
+        body.view-mode-ytmusic .video-player-frame,
+        body.view-mode-ytmusic .yt-target,
+        body.view-mode-ytmusic .video-player-frame iframe {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 12px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            animation: none !important;
+            transform: none !important;
+        }
+
+        /* OVERLAY FLOTANTE CONSOLA DECK EN EL VIDEO */
+        .ytm-video-overlay-bar {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(10, 10, 14, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 5px 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+        .ytm-video-overlay-bar:hover {
+            opacity: 1;
+        }
+        .ytm-active-deck-tag {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 12px;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+        .ytm-active-deck-tag.tag-a {
+            background: rgba(0, 210, 255, 0.25);
+            border: 1px solid var(--cyan-primary);
+            color: var(--cyan-primary);
+        }
+        .ytm-active-deck-tag.tag-b {
+            background: rgba(255, 0, 127, 0.25);
+            border: 1px solid var(--magenta-primary);
+            color: var(--magenta-primary);
+        }
+        .ytm-deck-switch-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #cccccc;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .ytm-deck-switch-btn:hover,
+        .ytm-deck-switch-btn.active {
+            color: #ffffff;
+            border-color: #ffffff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* 2c. RIGHT SIDEBAR: TABS | CONTROLES DJ (ARRIBA) | ENLACES (MEDIO) | COLA CON MINIATURAS */
+        .ytm-right-sidebar {
+            width: 400px;
+            min-width: 400px;
+            background: #030303;
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        /* PESTAÑAS SUPERIORES */
+        .ytm-tabs-row {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0 12px;
+            background: #030303;
+        }
+        .ytm-tab-btn {
+            background: transparent;
+            border: none;
+            color: #888888;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            padding: 14px 10px;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+        .ytm-tab-btn:hover {
+            color: #ffffff;
+        }
+        .ytm-tab-btn.active {
+            color: #ffffff;
+        }
+        .ytm-tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: #ffffff;
+            border-radius: 2px 2px 0 0;
+        }
+
+        /* PANEL DJ DE TRANSICIÓN (ARRIBA DE LA LISTA) */
+        .ytm-dj-top-panel {
+            background: #0b0c10;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .ytm-section-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #888888;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .ytm-fx-chips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+        .ytm-chip-btn {
+            background: #141722;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cccccc;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .ytm-chip-btn:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+        .ytm-chip-btn.active {
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.25), rgba(255, 0, 127, 0.25));
+            border-color: var(--cyan-primary);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+        }
+
+        .ytm-timing-row {
+            display: flex;
+            gap: 10px;
+        }
+        .ytm-timing-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ytm-mini-title {
+            font-size: 9px;
+            font-weight: 700;
+            color: #777777;
+            letter-spacing: 0.5px;
+        }
+        .ytm-mini-chips {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .ytm-chip-mini {
+            background: #141722;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaaaaa;
+            border-radius: 4px;
+            padding: 3px 6px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .ytm-chip-mini:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .ytm-chip-mini.active {
+            background: rgba(0, 210, 255, 0.2);
+            border-color: var(--cyan-primary);
+            color: var(--cyan-primary);
+            font-weight: 800;
+        }
+
+        /* BOTÓN SLAM MEZCLAR AHORA EN PANEL YTM */
+        .ytm-btn-mix-now {
+            width: 100%;
+            background: linear-gradient(135deg, #00d2ff 0%, #00e676 100%);
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            color: #000000;
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 0 15px rgba(0, 230, 118, 0.3);
+        }
+        .ytm-btn-mix-now:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.5);
+        }
+        .ytm-countdown-pill {
+            background: rgba(0, 0, 0, 0.2);
+            color: #000000;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* SECCIÓN DE ENLACES (ENTRE MEDIO) */
+        .ytm-add-track-section {
+            background: #101116;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .ytm-input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .ytm-input-box input {
+            width: 100%;
+            background: #090a0f;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: #ffffff;
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .ytm-input-box input:focus {
+            border-color: var(--cyan-primary);
+        }
+        .ytm-input-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .ytm-target-select {
+            background: #161a26;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 8px;
+            outline: none;
+            cursor: pointer;
+        }
+        .ytm-btn-add-track {
+            flex: 1;
+            background: #ff0000;
+            border: none;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .ytm-btn-add-track:hover {
+            background: #cc0000;
+        }
+
+        /* HEADER DE ORIGEN "REPRODUCIENDO DE" */
+        .ytm-source-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 2px;
+        }
+        .ytm-source-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding-right: 8px;
+        }
+        .ytm-source-label {
+            font-size: 10px;
+            color: #888888;
+        }
+        .ytm-source-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ytm-btn-save-list {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 16px;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .ytm-btn-save-list:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* TOGGLE DE REPRODUCCIÓN AUTOMÁTICA (SWITCH AZUL YTM) */
+        .ytm-autoplay-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0 2px;
+        }
+        .ytm-autoplay-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .ytm-autoplay-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        .ytm-autoplay-sub {
+            font-size: 10px;
+            color: #888888;
+        }
+
+        /* SWITCH AZUL ESTILO YOUTUBE MUSIC */
+        .ytm-blue-switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        .ytm-blue-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .ytm-blue-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #383838;
+            transition: .22s;
+            border-radius: 34px;
+        }
+        .ytm-blue-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: .22s;
+            border-radius: 50%;
+        }
+        input:checked + .ytm-blue-slider {
+            background-color: #3ea6ff;
+        }
+        input:checked + .ytm-blue-slider:before {
+            transform: translateX(16px);
+        }
+
+        /* CONTENEDOR DE LA COLA DE REPRODUCCIÓN CON MINIATURAS */
+        .ytm-queue-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #030303;
+        }
+
+        /* CARD DEL TEMA ACTUAL EN REPRODUCCIÓN */
+        .ytm-current-playing-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .ytm-playing-thumb-wrap {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #181818;
+            flex-shrink: 0;
+        }
+        .ytm-playing-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .ytm-playing-wave-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+        .ytm-playing-wave-overlay span {
+            width: 3px;
+            height: 14px;
+            background: #ffffff;
+            border-radius: 2px;
+            animation: ytmEqualizer 1s ease-in-out infinite alternate;
+        }
+        .ytm-playing-wave-overlay span:nth-child(2) { animation-delay: 0.25s; }
+        .ytm-playing-wave-overlay span:nth-child(3) { animation-delay: 0.5s; }
+        @keyframes ytmEqualizer {
+            0% { height: 4px; }
+            100% { height: 16px; }
+        }
+
+        .ytm-playing-meta {
+            flex: 1;
+            overflow: hidden;
+        }
+        .ytm-playing-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ytm-playing-artist {
+            font-size: 11px;
+            color: #888888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+        .ytm-playing-duration {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #888888;
+            flex-shrink: 0;
+        }
+
+        /* SUBHEADER DE COLA */
+        .ytm-queue-subheader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 14px;
+            font-size: 11px;
+            color: #888888;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .ytm-count-pill {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1px 7px;
+            border-radius: 10px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* LISTA DE ITEMS A CONTINUACIÓN CON MINIATURAS */
+        .ytm-queue-scroll-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .ytm-queue-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            position: relative;
+        }
+        .ytm-queue-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .ytm-queue-item.is-active {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .ytm-item-thumb-box {
+            position: relative;
+            width: 44px;
+            height: 33px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #181818;
+            flex-shrink: 0;
+        }
+        .ytm-item-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .ytm-item-deck-badge {
+            position: absolute;
+            bottom: 2px;
+            left: 2px;
+            font-size: 8px;
+            font-weight: 800;
+            padding: 1px 3px;
+            border-radius: 3px;
+            color: #ffffff;
+        }
+        .ytm-item-deck-badge.deck-a { background: var(--cyan-primary); color: #000000; }
+        .ytm-item-deck-badge.deck-b { background: var(--magenta-primary); color: #ffffff; }
+
+        .ytm-item-info {
+            flex: 1;
+            overflow: hidden;
+        }
+        .ytm-item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ytm-item-meta-sub {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #888888;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ytm-item-dur {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #888888;
+            flex-shrink: 0;
+        }
+        .ytm-btn-item-del {
+            background: transparent;
+            border: none;
+            color: #666666;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.15s, color 0.15s;
+        }
+        .ytm-queue-item:hover .ytm-btn-item-del {
+            opacity: 1;
+        }
+        .ytm-btn-item-del:hover {
+            color: #ff0055;
+            background: rgba(255, 0, 85, 0.15);
+        }
+
+        /* 3. PERSISTENT BOTTOM PLAYER BAR (YTM MODE ONLY) */
+        .ytm-bottom-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: #212121;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        /* LÍNEA DE PROGRESO INTERACTIVA EN EL BORDE SUPERIOR */
+        .ytm-bottom-scrubber {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: height 0.15s;
+        }
+        .ytm-bottom-scrubber:hover {
+            height: 6px;
+        }
+        .ytm-bottom-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #ff0000;
+            position: relative;
+        }
+        .ytm-bottom-progress-fill::after {
+            content: '';
+            position: absolute;
+            right: -5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: #ff0000;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+        .ytm-bottom-scrubber:hover .ytm-bottom-progress-fill::after {
+            opacity: 1;
+        }
+
+        .ytm-player-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .ytm-ctrl-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border-radius: 50%;
+            transition: background 0.15s;
+        }
+        .ytm-ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .ytm-ctrl-play {
+            width: 40px;
+            height: 40px;
+            background: #ffffff;
+            color: #000000;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: 800;
+        }
+        .ytm-ctrl-play:hover {
+            background: #e6e6e6;
+            transform: scale(1.05);
+        }
+        .ytm-time-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #aaaaaa;
+            margin-left: 6px;
+        }
+
+        .ytm-player-center {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 420px;
+            overflow: hidden;
+        }
+        .ytm-bottom-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 4px;
+            object-fit: cover;
+            background: #181818;
+            flex-shrink: 0;
+        }
+        .ytm-bottom-meta {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .ytm-bottom-track-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ytm-bottom-track-sub {
+            font-size: 11px;
+            color: #aaaaaa;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .ytm-player-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ytm-deck-pill {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+        }
+        .ytm-deck-pill.deck-a { background: rgba(0, 210, 255, 0.2); color: var(--cyan-primary); border: 1px solid var(--cyan-primary); }
+        .ytm-deck-pill.deck-b { background: rgba(255, 0, 127, 0.2); color: var(--magenta-primary); border: 1px solid var(--magenta-primary); }
+
+        .ytm-vol-slider {
+            width: 90px;
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
     </style>
 
 </head>
@@ -2280,8 +3388,8 @@
 
     <div class="studio-container">
         
-        <!-- HEADER COMPACTO CYBERPUNK -->
-        <header class="cockpit-top-bar">
+        <!-- HEADER COMPACTO CYBERPUNK (VISTA CLÁSICA Y HARDWARE) -->
+        <header class="cockpit-top-bar classic-and-hw-only">
             <div class="top-bar-left">
                 <div class="studio-logo">
                     <span class="logo-icon">🎧</span>
@@ -2294,6 +3402,9 @@
                     </button>
                     <button type="button" class="btn-view-mode" id="btnModeHardware" onclick="cambiarModoVista('hardware')">
                         💿 Consola DJ Hardware
+                    </button>
+                    <button type="button" class="btn-view-mode" id="btnModeYtMusic" onclick="cambiarModoVista('ytmusic')">
+                        🔴 Vista YouTube Music
                     </button>
                 </div>
             </div>
@@ -2324,12 +3435,100 @@
             </div>
         </header>
 
-        <!-- AVISO EN CASO DE ABRIR CON FILE:// -->
-        <div id="avisoFile" class="aviso-file">
+        <!-- HEADER OFICIAL YOUTUBE MUSIC (MODO YTM ONLY) -->
+        <header class="ytm-top-bar ytm-only" id="ytmTopBar">
+            <div class="ytm-top-left">
+                <button type="button" class="ytm-icon-btn" title="Menú lateral">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                </button>
+                <div class="ytm-brand" onclick="cambiarModoVista('ytmusic')">
+                    <svg viewBox="0 0 24 24" width="28" height="28">
+                        <circle cx="12" cy="12" r="11" fill="#ff0000"/>
+                        <polygon points="9.5,7.5 16.5,12 9.5,16.5" fill="#ffffff"/>
+                    </svg>
+                    <span class="ytm-brand-text">Music</span>
+                    <span class="ytm-brand-badge">DJFLOW</span>
+                </div>
+            </div>
+
+            <!-- BUSCADOR CENTRAL TIPO YOUTUBE MUSIC -->
+            <div class="ytm-top-search">
+                <div class="ytm-search-box">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="#888888"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <input type="text" id="ytmGlobalSearchInput" placeholder="#djenvivo (o pega URLs de YouTube)..." onkeydown="if(event.key==='Enter') ytmBuscarOAgregar()" />
+                    <button type="button" class="ytm-search-clear" onclick="document.getElementById('ytmGlobalSearchInput').value=''">✕</button>
+                </div>
+            </div>
+
+            <div class="ytm-top-right">
+                <!-- SELECTOR DE MODO EN HEADER YTM -->
+                <div class="view-mode-pill ytm-view-pill">
+                    <button type="button" class="btn-view-mode" id="btnModeClassicYtm" onclick="cambiarModoVista('classic')">🎛️ Clásica</button>
+                    <button type="button" class="btn-view-mode" id="btnModeHwYtm" onclick="cambiarModoVista('hardware')">💿 DJ Hardware</button>
+                    <button type="button" class="btn-view-mode active" id="btnModeYtMusicYtm" onclick="cambiarModoVista('ytmusic')">🔴 YT Music</button>
+                </div>
+
+                <button type="button" class="ytm-icon-btn" title="Transmitir / Cast">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                </button>
+                <div class="ytm-user-avatar" title="Perfil Hallking">H</div>
+            </div>
+        </header>
+
+        <!-- AVISO EN CASO DE ABRIR CON FILE:// (CLASSIC Y HW) -->
+        <div id="avisoFile" class="aviso-file classic-and-hw-only">
             <strong>⚠️ Origen no compatible detectado:</strong> Abriste este archivo directamente con <code>file://</code> y YouTube bloqueará los reproductores con el Error 153.<br>
             Abre una terminal en esta carpeta, ejecuta <code>python3 -m http.server 3000</code> y entra en tu navegador a:
             <a href="http://localhost:3000" style="color:#00d2ff; font-weight:bold; margin-left:6px;">http://localhost:3000</a>
         </div>
+
+        <!-- APP WORKSPACE LAYOUT WRAPPER (FLEX 3 COLUMNAS EN YTM / DISPLAY CONTENTS EN CLÁSICO & HARDWARE) -->
+        <div class="ytm-app-layout" id="ytmAppLayout">
+
+            <!-- 1. LEFT SIDEBAR (YTM ONLY - EXACTO A LA IMAGEN) -->
+            <aside class="ytm-left-sidebar ytm-only" id="ytmLeftSidebar">
+                <div class="ytm-side-nav">
+                    <button type="button" class="ytm-nav-item active">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                        <span>Inicio</span>
+                    </button>
+                    <button type="button" class="ytm-nav-item" onclick="ytmCargarMixEjemplo()">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        <span>Explorar</span>
+                    </button>
+                    <button type="button" class="ytm-nav-item">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                        <span>Mi biblioteca</span>
+                    </button>
+                    <button type="button" class="ytm-nav-item" onclick="location.reload()">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+
+                <div class="ytm-side-divider"></div>
+
+                <div class="ytm-side-btn-wrap">
+                    <button type="button" class="ytm-btn-new-playlist" onclick="ytmCargarMixEjemplo()">
+                        <span>➕</span> Nueva lista
+                    </button>
+                </div>
+
+                <div class="ytm-playlists-group">
+                    <div class="ytm-playlist-entry" onclick="ytmCargarMixEjemplo()" title="Cargar mix salsa/bachata favorito">
+                        <div class="ytm-entry-title">📌 Música que me gusta</div>
+                        <div class="ytm-entry-sub">Lista creada automáticamente</div>
+                    </div>
+                    <div class="ytm-playlist-entry" onclick="ytmCargarMixEjemplo()">
+                        <div class="ytm-entry-title">🎵 Musica que me gusta</div>
+                        <div class="ytm-entry-sub">Hallking Quesada</div>
+                    </div>
+                    <div class="ytm-playlist-entry">
+                        <div class="ytm-entry-title">🕒 Episodios para más tarde</div>
+                        <div class="ytm-entry-sub">Lista creada automáticamente</div>
+                    </div>
+                </div>
+            </aside>
 
         <!-- WORKSPACE PRINCIPAL: DECK A | COCKPIT TOWER (340px) | DECK B -->
         <main class="decks-workspace">
@@ -2839,10 +4038,184 @@
                 </div>
             </div>
 
+            <!-- OVERLAY FLOTANTE CONSOLA DECK EN MODO YOUTUBE MUSIC -->
+            <div class="ytm-video-overlay-bar ytm-only" id="ytmVideoOverlayBar">
+                <span class="ytm-active-deck-tag tag-a" id="ytmActiveDeckTag">● EN VIVO: DECK A</span>
+                <button type="button" class="ytm-deck-switch-btn active" id="ytmBtnShowAuto" onclick="ytmSetVideoView('auto')">Auto</button>
+                <button type="button" class="ytm-deck-switch-btn" id="ytmBtnShowA" onclick="ytmSetVideoView('A')">Ver Deck A</button>
+                <button type="button" class="ytm-deck-switch-btn" id="ytmBtnShowB" onclick="ytmSetVideoView('B')">Ver Deck B</button>
+            </div>
+
         </main>
 
-        <!-- 4. CARGA INICIAL DE AMBOS DECKS (DESPLEGABLE / CONFIGURACIÓN) -->
-        <details class="setup-collapsible">
+        <!-- 3. RIGHT SIDEBAR (YTM ONLY - TABS | FX & TIEMPOS | ENLACES | COLA CON MINIATURAS) -->
+        <aside class="ytm-right-sidebar ytm-only" id="ytmRightSidebar">
+            <!-- PESTAÑAS SUPERIORES -->
+            <div class="ytm-tabs-row">
+                <button type="button" class="ytm-tab-btn active">A CONTINUACIÓN</button>
+                <button type="button" class="ytm-tab-btn" onclick="alert('Letras sincronizadas disponibles en próximas actualizaciones')">LETRA</button>
+                <button type="button" class="ytm-tab-btn" onclick="alert('Comentarios en vivo activados')">COMENTARIOS</button>
+                <button type="button" class="ytm-tab-btn" onclick="alert('Pistas recomendadas para la sesión')">RELACIONADO</button>
+            </div>
+
+            <!-- ARRIBA DE LA LISTA: OPCIONES DE EFECTO, DURACIÓN E INICIO DE MEZCLA -->
+            <div class="ytm-dj-top-panel">
+                <div class="ytm-section-label">⚡ EFECTO DE TRANSICIÓN (FX)</div>
+                <div class="ytm-fx-chips-grid">
+                    <button type="button" class="ytm-chip-btn active" id="ytmFx_smooth" onclick="setTransitionFX('smooth')">🎧 Suave</button>
+                    <button type="button" class="ytm-chip-btn" id="ytmFx_vinyl_brake" onclick="setTransitionFX('vinyl_brake')">🛑 Vinilo</button>
+                    <button type="button" class="ytm-chip-btn" id="ytmFx_noise_riser" onclick="setTransitionFX('noise_riser')">🌪️ Riser</button>
+                    <button type="button" class="ytm-chip-btn" id="ytmFx_drop_slam" onclick="setTransitionFX('drop_slam')">💥 Drop</button>
+                    <button type="button" class="ytm-chip-btn" id="ytmFx_stutter_gate" onclick="setTransitionFX('stutter_gate')">⚡ Stutter</button>
+                    <button type="button" class="ytm-chip-btn" id="ytmFx_random" onclick="setTransitionFX('random')">🎲 Aleatorio</button>
+                </div>
+
+                <div class="ytm-timing-row">
+                    <div class="ytm-timing-col">
+                        <span class="ytm-mini-title">INICIO MEZCLA:</span>
+                        <div class="ytm-mini-chips">
+                            <button type="button" class="ytm-chip-mini" id="ytmChipIn_5" onclick="setTriggerSeconds(5)">5s</button>
+                            <button type="button" class="ytm-chip-mini" id="ytmChipIn_10" onclick="setTriggerSeconds(10)">10s</button>
+                            <button type="button" class="ytm-chip-mini" id="ytmChipIn_15" onclick="setTriggerSeconds(15)">15s</button>
+                            <button type="button" class="ytm-chip-mini active" id="ytmChipIn_20" onclick="setTriggerSeconds(20)">20s</button>
+                            <button type="button" class="ytm-chip-mini" id="ytmChipIn_30" onclick="setTriggerSeconds(30)">30s</button>
+                        </div>
+                    </div>
+                    <div class="ytm-timing-col">
+                        <span class="ytm-mini-title">DURACIÓN (FADE):</span>
+                        <div class="ytm-mini-chips">
+                            <button type="button" class="ytm-chip-mini" id="ytmChipFade_3" onclick="setFadeDuration(3)">3s</button>
+                            <button type="button" class="ytm-chip-mini" id="ytmChipFade_5" onclick="setFadeDuration(5)">5s</button>
+                            <button type="button" class="ytm-chip-mini" id="ytmChipFade_8" onclick="setFadeDuration(8)">8s</button>
+                            <button type="button" class="ytm-chip-mini active" id="ytmChipFade_12" onclick="setFadeDuration(12)">12s (Club)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="ytm-btn-mix-now" id="ytmBtnMixNow" onclick="ejecutarCrossfadeManual()">
+                    <span style="display:flex; align-items:center; gap:8px;">
+                        <span>🔀</span>
+                        <span id="ytmMixBtnText">MEZCLAR AHORA (A ➔ B)</span>
+                    </span>
+                    <span id="ytmCountdownBadge" class="ytm-countdown-pill">--:--</span>
+                </button>
+            </div>
+
+            <!-- ENTRE MEDIO: BOTÓN PARA AGREGAR ENLACES CON SUS MINIATURAS -->
+            <div class="ytm-add-track-section">
+                <div class="ytm-input-box">
+                    <input type="text" id="ytmTrackUrlInput" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') ytmAgregarTracks()" />
+                    <div class="ytm-input-actions">
+                        <select id="ytmTargetDeckSelect" class="ytm-target-select" title="Selecciona destino para los links">
+                            <option value="auto">🎯 Auto (Ping-Pong)</option>
+                            <option value="A">Deck A (Cyan)</option>
+                            <option value="B">Deck B (Magenta)</option>
+                        </select>
+                        <button type="button" class="ytm-btn-add-track" onclick="ytmAgregarTracks()">
+                            ➕ Cargar a la cola
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ytm-source-row">
+                    <div class="ytm-source-info">
+                        <span class="ytm-source-label">Reproduciendo de</span>
+                        <span class="ytm-source-name" id="ytmSourceName">Mix SALSA, BACHATA, TIPICO, EN VIVO...</span>
+                    </div>
+                    <button type="button" class="ytm-btn-save-list" onclick="alert('¡Lista de reproducción guardada en tus favoritas!')">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg>
+                        Guardar
+                    </button>
+                </div>
+
+                <div class="ytm-autoplay-row">
+                    <div class="ytm-autoplay-text">
+                        <div class="ytm-autoplay-title">Reproducción automática</div>
+                        <div class="ytm-autoplay-sub">Añade contenido similar al final de la cola</div>
+                    </div>
+                    <label class="ytm-blue-switch" title="Activar/Desactivar Auto-DJ">
+                        <input type="checkbox" id="ytmChkAutoplay" checked onchange="toggleAutoDJ()">
+                        <span class="ytm-blue-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- LA LISTA CON SUS MINIATURAS (THUMBNAILS) -->
+            <div class="ytm-queue-container" id="ytmQueueContainer">
+                <!-- CARD TEMA ACTUAL -->
+                <div class="ytm-current-playing-card" id="ytmCurrentCard">
+                    <div class="ytm-playing-thumb-wrap">
+                        <img id="ytmCurrentThumb" class="ytm-playing-thumb" src="https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg" alt="Thumbnail" />
+                        <div class="ytm-playing-wave-overlay" id="ytmPlayingWaveOverlay">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <div class="ytm-playing-meta">
+                        <div class="ytm-playing-title" id="ytmCurrentTitle">Carga pistas para comenzar la sesión</div>
+                        <div class="ytm-playing-artist" id="ytmCurrentArtist">DjFlow Live Studio</div>
+                    </div>
+                    <div class="ytm-playing-duration" id="ytmCurrentDuration">--:--</div>
+                </div>
+
+                <!-- SUBHEADER DE COLA ACTIVADA -->
+                <div class="ytm-queue-subheader">
+                    <span>Reproducción automática activada</span>
+                    <span id="ytmQueueTotalCount" class="ytm-count-pill">0 pistas</span>
+                </div>
+
+                <!-- LISTA DINÁMICA CON MINIATURAS -->
+                <div class="ytm-queue-scroll-list" id="ytmQueueList">
+                    <!-- Rellenado dinámicamente por renderizarYtmQueue() -->
+                </div>
+            </div>
+        </aside>
+
+        </div><!-- /.ytm-app-layout -->
+
+        <!-- 4. BOTTOM PLAYER BAR PERSISTENTE (YTM ONLY) -->
+        <footer class="ytm-bottom-player ytm-only" id="ytmBottomPlayer">
+            <div class="ytm-bottom-scrubber" onclick="ytmScrubSeek(event)" title="Haz clic en cualquier punto para adelantar/retroceder">
+                <div class="ytm-bottom-progress-fill" id="ytmBottomProgressFill"></div>
+            </div>
+
+            <div class="ytm-player-left">
+                <button type="button" class="ytm-ctrl-btn" onclick="ytmPreviousTrack()" title="Anterior">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                <button type="button" class="ytm-ctrl-btn ytm-ctrl-play" id="ytmBottomPlayBtn" onclick="ytmTogglePlayActiveDeck()" title="Reproducir / Pausar">
+                    ▶
+                </button>
+                <button type="button" class="ytm-ctrl-btn" onclick="ejecutarCrossfadeManual()" title="Siguiente canción / Mezclar">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+                <div class="ytm-time-display">
+                    <span id="ytmTimeCurrent">0:00</span> / <span id="ytmTimeDuration">0:00</span>
+                </div>
+            </div>
+
+            <div class="ytm-player-center">
+                <img id="ytmBottomThumb" class="ytm-bottom-thumb" src="https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg" alt="Thumb" />
+                <div class="ytm-bottom-meta">
+                    <div class="ytm-bottom-track-title" id="ytmBottomTitle">Sin Pista</div>
+                    <div class="ytm-bottom-track-sub" id="ytmBottomArtist">DjFlow Live Studio</div>
+                </div>
+                <button type="button" class="ytm-icon-btn" title="Me gusta">👍</button>
+                <button type="button" class="ytm-icon-btn" title="No me gusta">👎</button>
+                <button type="button" class="ytm-icon-btn" title="Más opciones">⋮</button>
+            </div>
+
+            <div class="ytm-player-right">
+                <span id="ytmActiveDeckBadge" class="ytm-deck-pill deck-a">DECK A</span>
+                <button type="button" class="ytm-icon-btn" onclick="document.getElementById('chkPingPong').click()" title="Ping-Pong (Alternar Decks)">🔁</button>
+                <button type="button" class="ytm-icon-btn" onclick="rotarFX()" title="Efectos Aleatorios">🎲</button>
+                <button type="button" class="ytm-icon-btn" title="Volumen">🔊</button>
+                <input type="range" class="ytm-vol-slider" min="0" max="100" value="100" oninput="ytmCambiarVolumenMaster(this.value)" title="Volumen Maestro" />
+                <button type="button" class="ytm-icon-btn" onclick="ytmToggleFullscreen()" title="Pantalla Completa">⛶</button>
+            </div>
+        </footer>
+
+        <!-- 5. CARGA INICIAL DE AMBOS DECKS (DESPLEGABLE / CONFIGURACIÓN - CLASSIC & HW ONLY) -->
+        <details class="setup-collapsible classic-and-hw-only">
             <summary class="setup-summary">
                 <span>🎵 Carga rápida simultánea (pegar enlaces de ambos Decks a la vez)</span>
                 <span style="font-size:12px;">▼ expandir</span>
@@ -3325,6 +4698,29 @@
                     countdownTimer.innerText = '--:--';
                 }
             }
+
+            // Sincronizar elementos de YouTube Music Mode
+            if (currentStudioViewMode === 'ytmusic') {
+                var ytmBtnText = document.getElementById('ytmMixBtnText');
+                var ytmCd = document.getElementById('ytmCountdownBadge');
+                var btnTextOrig = document.getElementById('btnManualCrossfadeText');
+                if (ytmBtnText && btnTextOrig) ytmBtnText.innerText = btnTextOrig.innerText;
+                if (ytmCd && countdownTimer) ytmCd.innerText = countdownTimer.innerText;
+
+                var playBtnYtm = document.getElementById('ytmBottomPlayBtn');
+                var waveOverlay = document.getElementById('ytmPlayingWaveOverlay');
+                var activeDeckCur = (volumeB > volumeA) ? 'B' : 'A';
+                var actPlayer = (activeDeckCur === 'A') ? playerA : playerB;
+                var isActPlaying = false;
+                try {
+                    if (actPlayer && typeof actPlayer.getPlayerState === 'function') {
+                        isActPlaying = (actPlayer.getPlayerState() === YT.PlayerState.PLAYING);
+                    }
+                } catch(e) {}
+
+                if (playBtnYtm) playBtnYtm.innerText = isActPlaying ? '⏸' : '▶';
+                if (waveOverlay) waveOverlay.style.display = isActPlaying ? 'flex' : 'none';
+            }
         }
 
         function actualizarTiempoDeck(deck, player) {
@@ -3367,6 +4763,21 @@
                 } else {
                     if (hwSeekProg) hwSeekProg.style.width = '0%';
                     if (hwSeekHead) hwSeekHead.style.left = '0%';
+                }
+
+                // Sincronizar barra y tiempos en YouTube Music Mode
+                if (currentStudioViewMode === 'ytmusic') {
+                    var isAudible = (deck === 'A' && volumeA >= volumeB) || (deck === 'B' && volumeB > volumeA);
+                    if (isAudible) {
+                        var ytmCur = document.getElementById('ytmTimeCurrent');
+                        var ytmDur = document.getElementById('ytmTimeDuration');
+                        var ytmFill = document.getElementById('ytmBottomProgressFill');
+                        var ytmCardDur = document.getElementById('ytmCurrentDuration');
+                        if (ytmCur) ytmCur.innerText = formatearSegundos(Math.floor(curr));
+                        if (ytmDur) ytmDur.innerText = formatearSegundos(Math.floor(dur));
+                        if (ytmCardDur) ytmCardDur.innerText = formatearSegundos(Math.floor(dur));
+                        if (ytmFill && dur > 0) ytmFill.style.width = Math.min(100, (curr / dur) * 100) + '%';
+                    }
                 }
             } catch (e) {
                 // Silencioso mientras el reproductor no esté inicializado
@@ -4254,17 +5665,28 @@
             currentStudioViewMode = modo;
             var btnClassic = document.getElementById('btnModeClassic');
             var btnHw = document.getElementById('btnModeHardware');
+            var btnYtm = document.getElementById('btnModeYtMusic');
+            var btnClassicYtm = document.getElementById('btnModeClassicYtm');
+            var btnHwYtm = document.getElementById('btnModeHwYtm');
+            var btnYtmYtm = document.getElementById('btnModeYtMusicYtm');
             var frameA = document.getElementById('frameWrapperA');
             var frameB = document.getElementById('frameWrapperB');
 
-            if (modo === 'hardware') {
-                document.body.classList.remove('view-mode-classic');
-                document.body.classList.add('view-mode-hardware');
-                if (btnHw) btnHw.classList.add('active');
-                if (btnClassic) btnClassic.classList.remove('active');
-                localStorage.setItem('djflow_view_mode', 'hardware');
-                iniciarWaveformAnimation();
+            document.body.classList.remove('view-mode-classic', 'view-mode-hardware', 'view-mode-ytmusic');
+            document.body.classList.add('view-mode-' + modo);
+            localStorage.setItem('djflow_view_mode', modo);
 
+            // Actualizar estados visuales de los botones de modo en ambos headers
+            var btnsClassic = [btnClassic, btnClassicYtm];
+            var btnsHw = [btnHw, btnHwYtm];
+            var btnsYtm = [btnYtm, btnYtmYtm];
+
+            btnsClassic.forEach(function(b) { if(b) b.classList.toggle('active', modo === 'classic'); });
+            btnsHw.forEach(function(b) { if(b) b.classList.toggle('active', modo === 'hardware'); });
+            btnsYtm.forEach(function(b) { if(b) b.classList.toggle('active', modo === 'ytmusic'); });
+
+            if (modo === 'hardware') {
+                iniciarWaveformAnimation();
                 // Re-activar giro en Hardware solo si está reproduciendo
                 try {
                     if (playerA && typeof playerA.getPlayerState === 'function' && playerA.getPlayerState() === YT.PlayerState.PLAYING) {
@@ -4274,22 +5696,27 @@
                         if (frameB) frameB.classList.add('is-spinning-platter');
                     }
                 } catch(e) {}
-            } else {
-                document.body.classList.remove('view-mode-hardware');
-                document.body.classList.add('view-mode-classic');
-                if (btnClassic) btnClassic.classList.add('active');
-                if (btnHw) btnHw.classList.remove('active');
-                localStorage.setItem('djflow_view_mode', 'classic');
+                sincronizarControlesHardware();
+            } else if (modo === 'ytmusic') {
                 if (waveformAnimId) {
                     cancelAnimationFrame(waveformAnimId);
                     waveformAnimId = null;
                 }
-
+                // En Vista YouTube Music NUNCA debe girar el video
+                if (frameA) frameA.classList.remove('is-spinning-platter');
+                if (frameB) frameB.classList.remove('is-spinning-platter');
+                ytmActualizarDeckVisible();
+                renderizarYtmQueue();
+                ytmSincronizarControlesDJ();
+            } else { // 'classic'
+                if (waveformAnimId) {
+                    cancelAnimationFrame(waveformAnimId);
+                    waveformAnimId = null;
+                }
                 // En Vista Clásica NUNCA debe girar el video rectangular
                 if (frameA) frameA.classList.remove('is-spinning-platter');
                 if (frameB) frameB.classList.remove('is-spinning-platter');
             }
-            sincronizarControlesHardware();
         }
 
         function setPlatterMode(deck, mode) {
@@ -4576,6 +6003,413 @@
             }
 
             waveformAnimId = requestAnimationFrame(renderWave);
+        }
+
+        /* =========================================================================
+           VISTA YOUTUBE MUSIC (MODO STREAMING / CONTROLLER JS)
+           ========================================================================= */
+        var ytmVideoViewMode = 'auto'; // 'auto', 'A', 'B'
+
+        function ytmSetVideoView(mode) {
+            ytmVideoViewMode = mode;
+            var btnAuto = document.getElementById('ytmBtnShowAuto');
+            var btnA = document.getElementById('ytmBtnShowA');
+            var btnB = document.getElementById('ytmBtnShowB');
+            if (btnAuto) btnAuto.classList.toggle('active', mode === 'auto');
+            if (btnA) btnA.classList.toggle('active', mode === 'A');
+            if (btnB) btnB.classList.toggle('active', mode === 'B');
+            ytmActualizarDeckVisible();
+        }
+
+        function ytmActualizarDeckVisible() {
+            if (currentStudioViewMode !== 'ytmusic') return;
+
+            var activeDeck = 'A';
+            if (ytmVideoViewMode === 'A') {
+                activeDeck = 'A';
+            } else if (ytmVideoViewMode === 'B') {
+                activeDeck = 'B';
+            } else {
+                // Modo Auto: sigue el canal con volumen dominante
+                activeDeck = (volumeB > volumeA) ? 'B' : 'A';
+            }
+
+            var cardA = document.getElementById('cardDeckA');
+            var cardB = document.getElementById('cardDeckB');
+            var tag = document.getElementById('ytmActiveDeckTag');
+            var bottomBadge = document.getElementById('ytmActiveDeckBadge');
+
+            if (cardA && cardB) {
+                if (activeDeck === 'A') {
+                    cardA.classList.add('ytm-deck-visible');
+                    cardA.classList.remove('ytm-deck-hidden');
+                    cardB.classList.add('ytm-deck-hidden');
+                    cardB.classList.remove('ytm-deck-visible');
+                } else {
+                    cardB.classList.add('ytm-deck-visible');
+                    cardB.classList.remove('ytm-deck-hidden');
+                    cardA.classList.add('ytm-deck-hidden');
+                    cardA.classList.remove('ytm-deck-visible');
+                }
+            }
+
+            if (tag) {
+                tag.innerText = '● EN VIVO: DECK ' + activeDeck;
+                tag.className = 'ytm-active-deck-tag tag-' + activeDeck.toLowerCase();
+            }
+            if (bottomBadge) {
+                bottomBadge.innerText = 'DECK ' + activeDeck + ' (' + (activeDeck === 'A' ? volumeA : volumeB) + '%)';
+                bottomBadge.className = 'ytm-deck-pill deck-' + activeDeck.toLowerCase();
+            }
+        }
+
+        function ytmSincronizarControlesDJ() {
+            // Sincronizar botones FX en panel YTM
+            var fxBtns = document.querySelectorAll('.ytm-fx-chips-grid .ytm-chip-btn');
+            fxBtns.forEach(function(btn) {
+                var fxId = btn.id.replace('ytmFx_', '');
+                btn.classList.toggle('active', fxId === selectedTransitionFX);
+            });
+
+            // Sincronizar botones inicio mezcla
+            var inBtns = document.querySelectorAll('.ytm-timing-col .ytm-chip-mini[id^="ytmChipIn_"]');
+            inBtns.forEach(function(btn) {
+                var val = parseInt(btn.id.replace('ytmChipIn_', ''), 10);
+                btn.classList.toggle('active', val === triggerSecondsBeforeEnd);
+            });
+
+            // Sincronizar botones duración mezcla
+            var fadeBtns = document.querySelectorAll('.ytm-timing-col .ytm-chip-mini[id^="ytmChipFade_"]');
+            fadeBtns.forEach(function(btn) {
+                var val = parseInt(btn.id.replace('ytmChipFade_', ''), 10);
+                btn.classList.toggle('active', val === fadeDurationSeconds);
+            });
+
+            // Sincronizar toggle Auto-DJ
+            var chkAuto = document.getElementById('ytmChkAutoplay');
+            if (chkAuto) chkAuto.checked = autoDJActive;
+        }
+
+        function setTriggerSeconds(sec) {
+            actualizarTriggerSeconds(sec);
+            ytmSincronizarControlesDJ();
+        }
+
+        function setFadeDuration(sec) {
+            actualizarFadeDuration(sec);
+            ytmSincronizarControlesDJ();
+        }
+
+        function setTransitionFX(fx) {
+            seleccionarFX(fx);
+            ytmSincronizarControlesDJ();
+        }
+
+        function isPlayerLoaded(deck) {
+            var p = (deck === 'A') ? playerA : playerB;
+            return (p && typeof p.getPlayerState === 'function');
+        }
+
+        function ytmAgregarTracks() {
+            var input = document.getElementById('ytmTrackUrlInput');
+            if (!input) return;
+            var text = input.value.trim();
+            if (!text) {
+                alert("Por favor pega al menos un enlace o ID de YouTube.");
+                return;
+            }
+
+            var select = document.getElementById('ytmTargetDeckSelect');
+            var targetMode = select ? select.value : 'auto';
+
+            var ids = extraerMultiplesIds(text);
+            if (ids.length === 0) {
+                alert("No se detectaron enlaces o IDs válidos de YouTube.");
+                return;
+            }
+
+            var nextDeck = (targetMode === 'auto') ? ((playlists['A'].length <= playlists['B'].length) ? 'A' : 'B') : targetMode;
+
+            ids.forEach(function(id) {
+                var deckToAssign = targetMode;
+                if (targetMode === 'auto') {
+                    deckToAssign = nextDeck;
+                    nextDeck = (nextDeck === 'A') ? 'B' : 'A';
+                }
+
+                var trackObj = {
+                    id: id,
+                    url: "https://www.youtube.com/watch?v=" + id,
+                    title: "YouTube Track (" + id + ")",
+                    author: "YouTube Music",
+                    thumbnail: "https://img.youtube.com/vi/" + id + "/mqdefault.jpg"
+                };
+
+                playlists[deckToAssign].push(trackObj);
+                fetchYouTubeTitle(id, trackObj, deckToAssign);
+
+                // Si el deck no tenía track activo, inicializarlo
+                if (currentTrackIndex[deckToAssign] === -1 || (playlists[deckToAssign].length === 1 && !isPlayerLoaded(deckToAssign))) {
+                    currentTrackIndex[deckToAssign] = 0;
+                    var isOtherPlaying = false;
+                    var otherDeck = (deckToAssign === 'A') ? 'B' : 'A';
+                    var otherPlayer = (deckToAssign === 'A') ? playerB : playerA;
+                    try {
+                        if (otherPlayer && typeof otherPlayer.getPlayerState === 'function') {
+                            isOtherPlaying = (otherPlayer.getPlayerState() === YT.PlayerState.PLAYING);
+                        }
+                    } catch(e) {}
+                    isCueLoading[deckToAssign] = isOtherPlaying;
+                    crearOActualizarPlayer(deckToAssign, id, isOtherPlaying);
+                }
+
+                renderizarPlaylistUI(deckToAssign);
+            });
+
+            input.value = '';
+            renderizarYtmQueue();
+            mostrarNotificacionFeedback('¡' + ids.length + (ids.length === 1 ? ' tema agregado' : ' temas agregados') + ' a la cola de YouTube Music!');
+        }
+
+        function ytmBuscarOAgregar() {
+            var searchIn = document.getElementById('ytmGlobalSearchInput');
+            if (!searchIn) return;
+            var val = searchIn.value.trim();
+            if (!val) return;
+
+            var ids = extraerMultiplesIds(val);
+            if (ids.length > 0) {
+                document.getElementById('ytmTrackUrlInput').value = val;
+                ytmAgregarTracks();
+                searchIn.value = '';
+            } else {
+                ytmCargarMixEjemplo();
+                searchIn.value = '';
+            }
+        }
+
+        function renderizarYtmQueue() {
+            var container = document.getElementById('ytmQueueList');
+            if (!container) return;
+
+            // 1. Identificar el track activo (En reproducción)
+            var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
+            var curIndex = currentTrackIndex[activeDeck];
+            var curTrack = null;
+            if (curIndex >= 0 && playlists[activeDeck] && curIndex < playlists[activeDeck].length) {
+                curTrack = playlists[activeDeck][curIndex];
+            } else {
+                var otherDeck = (activeDeck === 'A') ? 'B' : 'A';
+                var otherIndex = currentTrackIndex[otherDeck];
+                if (otherIndex >= 0 && playlists[otherDeck] && otherIndex < playlists[otherDeck].length) {
+                    curTrack = playlists[otherDeck][otherIndex];
+                    activeDeck = otherDeck;
+                }
+            }
+
+            var cardTitle = document.getElementById('ytmCurrentTitle');
+            var cardArtist = document.getElementById('ytmCurrentArtist');
+            var cardThumb = document.getElementById('ytmCurrentThumb');
+            var bTitle = document.getElementById('ytmBottomTitle');
+            var bArtist = document.getElementById('ytmBottomArtist');
+            var bThumb = document.getElementById('ytmBottomThumb');
+            var sourceName = document.getElementById('ytmSourceName');
+
+            if (curTrack) {
+                var thumbUrl = curTrack.thumbnail || ('https://img.youtube.com/vi/' + curTrack.id + '/mqdefault.jpg');
+                var safeTitle = curTrack.title;
+                var safeArtist = (curTrack.author || 'DjFlow Live') + ' • DECK ' + activeDeck;
+
+                if (cardTitle) cardTitle.innerText = safeTitle;
+                if (cardArtist) cardArtist.innerText = safeArtist;
+                if (cardThumb) cardThumb.src = thumbUrl;
+                if (bTitle) bTitle.innerText = safeTitle;
+                if (bArtist) bArtist.innerText = (curTrack.author || 'DjFlow Live');
+                if (bThumb) bThumb.src = thumbUrl;
+                if (sourceName) sourceName.innerText = safeTitle;
+            } else {
+                if (cardTitle) cardTitle.innerText = 'Carga pistas para comenzar';
+                if (cardArtist) cardArtist.innerText = 'DjFlow Live Studio';
+                if (bTitle) bTitle.innerText = 'Sin Pista';
+                if (bArtist) bArtist.innerText = 'DjFlow Live Studio';
+            }
+
+            // 2. Construir la lista de pistas siguientes (intercaladas / en secuencia)
+            var upcomingItems = [];
+
+            // Pistas restantes Deck A
+            var startA = Math.max(0, currentTrackIndex['A'] + 1);
+            var listA = playlists['A'] || [];
+            for (var i = startA; i < listA.length; i++) {
+                upcomingItems.push({
+                    deck: 'A',
+                    index: i,
+                    id: listA[i].id,
+                    title: listA[i].title,
+                    author: listA[i].author || 'DjFlow',
+                    thumbnail: listA[i].thumbnail || ('https://img.youtube.com/vi/' + listA[i].id + '/mqdefault.jpg'),
+                    duration: listA[i].duration || '04:12'
+                });
+            }
+
+            // Pistas restantes Deck B
+            var startB = Math.max(0, currentTrackIndex['B'] + 1);
+            var listB = playlists['B'] || [];
+            for (var j = startB; j < listB.length; j++) {
+                upcomingItems.push({
+                    deck: 'B',
+                    index: j,
+                    id: listB[j].id,
+                    title: listB[j].title,
+                    author: listB[j].author || 'DjFlow',
+                    thumbnail: listB[j].thumbnail || ('https://img.youtube.com/vi/' + listB[j].id + '/mqdefault.jpg'),
+                    duration: listB[j].duration || '03:45'
+                });
+            }
+
+            // Si ambos tienen temas, intercalar para que refleje el orden de mezcla DJ
+            upcomingItems.sort(function(a, b) {
+                return a.index - b.index;
+            });
+
+            var countPill = document.getElementById('ytmQueueTotalCount');
+            if (countPill) {
+                countPill.innerText = upcomingItems.length + (upcomingItems.length === 1 ? ' pista' : ' pistas');
+            }
+
+            if (upcomingItems.length === 0) {
+                container.innerHTML = `
+                    <div style="padding: 24px 14px; text-align: center; color: #888888; font-size: 13px;">
+                        <div style="font-size: 32px; margin-bottom: 8px;">🎵</div>
+                        <strong style="color: #ffffff; display: block; margin-bottom: 4px;">No hay más canciones en la cola</strong>
+                        Pega enlaces de YouTube arriba para continuar la fiesta en automático.
+                        <button type="button" class="ytm-btn-new-playlist" onclick="ytmCargarMixEjemplo()" style="margin: 14px auto 0; max-width: 220px;">
+                            ▶ Cargar Mix Salsa / Bachata
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            var html = '';
+            for (var k = 0; k < upcomingItems.length; k++) {
+                var it = upcomingItems[k];
+                var safeItTitle = it.title.replace(/"/g, '&quot;');
+                html += `
+                    <div class="ytm-queue-item" onclick="ytmPlaySpecificTrack('${it.deck}', ${it.index})">
+                        <div class="ytm-item-thumb-box">
+                            <img class="ytm-item-thumb" src="${it.thumbnail}" alt="Thumb" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${it.id}/hqdefault.jpg'" />
+                            <span class="ytm-item-deck-badge ${it.deck === 'A' ? 'deck-a' : 'deck-b'}">${it.deck}</span>
+                        </div>
+                        <div class="ytm-item-info">
+                            <div class="ytm-item-title" title="${safeItTitle}">${safeItTitle}</div>
+                            <div class="ytm-item-meta-sub">
+                                <span>${it.author}</span>
+                                <span>•</span>
+                                <span>DECK ${it.deck}</span>
+                            </div>
+                        </div>
+                        <div class="ytm-item-dur">${it.duration}</div>
+                        <button type="button" class="ytm-btn-item-del" onclick="eliminarTrackDePlaylist('${it.deck}', ${it.index}, event)" title="Quitar de la lista">✕</button>
+                    </div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function ytmPlaySpecificTrack(deck, index) {
+            reproducirTrackDePlaylist(deck, index);
+            if (ytmVideoViewMode === 'auto') {
+                ytmActualizarDeckVisible();
+            }
+            renderizarYtmQueue();
+        }
+
+        function ytmTogglePlayActiveDeck() {
+            var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
+            togglePlayDeck(activeDeck);
+        }
+
+        function ytmPreviousTrack() {
+            var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
+            var player = (activeDeck === 'A') ? playerA : playerB;
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(0, true);
+                mostrarNotificacionFeedback('Reiniciando DECK ' + activeDeck);
+            }
+        }
+
+        function ytmScrubSeek(event) {
+            var scrubber = event.currentTarget;
+            if (!scrubber) return;
+            var rect = scrubber.getBoundingClientRect();
+            var clickX = Math.max(0, event.clientX - rect.left);
+            var pct = Math.min(1, Math.max(0, clickX / rect.width));
+
+            var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
+            var player = (activeDeck === 'A') ? playerA : playerB;
+            if (player && typeof player.getDuration === 'function' && typeof player.seekTo === 'function') {
+                var dur = player.getDuration() || 0;
+                if (dur > 0) {
+                    player.seekTo(dur * pct, true);
+                    mostrarNotificacionFeedback('DECK ' + activeDeck + ': ' + formatearSegundos(Math.floor(dur * pct)));
+                }
+            }
+        }
+
+        function ytmCambiarVolumenMaster(val) {
+            var v = parseInt(val, 10);
+            if (playerA && typeof playerA.setVolume === 'function') playerA.setVolume(Math.round((volumeA / 100) * v));
+            if (playerB && typeof playerB.setVolume === 'function') playerB.setVolume(Math.round((volumeB / 100) * v));
+        }
+
+        function ytmToggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(function(){});
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        /* CARGA DEL MIX DE EJEMPLO DE LA IMAGEN DE YOUTUBE MUSIC */
+        function ytmCargarMixEjemplo() {
+            var ejemploTracks = [
+                { id: "1b132r2bWd8", title: "SALSA, BACHATA, TIPICO, EN VIVO DESDE CABRERA FIESTA PRIVADA EN VIVO DJ JOE CATADOR", author: "Dj_JoeCatador Music Live", duration: "1:25:33" },
+                { id: "7W7h0N8E0sM", title: "Mi Todo", author: "Ylyo Sarante", duration: "4:04" },
+                { id: "pWkH5E27M_s", title: "Perdóname (Live)", author: "Chiquito Team Band y El Blachy", duration: "3:27" },
+                { id: "p4gU3D7M4oQ", title: "Deseo", author: "Raulín Rosendo", duration: "4:43" },
+                { id: "r-r73m-Hw5I", title: "Conteo Regresivo (Salsa Version)", author: "Gilberto Santa Rosa", duration: "4:28" },
+                { id: "6cZbWb3d1p8", title: "FANTASIA HERIDA SALSA CHIPEO", author: "Starling goldmusic", duration: "5:49" },
+                { id: "xNn023v9F0k", title: "Ella Es", author: "Tony Vega", duration: "4:57" },
+                { id: "8j42_gQ70Xw", title: "Amor Perfecto", author: "Alex Matos", duration: "4:43" }
+            ];
+
+            playlists['A'] = [];
+            playlists['B'] = [];
+
+            ejemploTracks.forEach(function(item, idx) {
+                var deck = (idx % 2 === 0) ? 'A' : 'B';
+                var trackObj = {
+                    id: item.id,
+                    url: "https://www.youtube.com/watch?v=" + item.id,
+                    title: item.title,
+                    author: item.author,
+                    duration: item.duration,
+                    thumbnail: "https://img.youtube.com/vi/" + item.id + "/mqdefault.jpg"
+                };
+                playlists[deck].push(trackObj);
+                fetchYouTubeTitle(item.id, trackObj, deck);
+            });
+
+            currentTrackIndex['A'] = 0;
+            currentTrackIndex['B'] = 0;
+
+            crearOActualizarPlayer('A', playlists['A'][0].id, false);
+            crearOActualizarPlayer('B', playlists['B'][0].id, true);
+
+            renderizarPlaylistUI('A');
+            renderizarPlaylistUI('B');
+            renderizarYtmQueue();
+            ytmActualizarDeckVisible();
+            mostrarNotificacionFeedback('¡Mix Salsa & Bachata cargado exitosamente en YouTube Music!');
         }
     </script>
 
