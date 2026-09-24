@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>YouTube DJ Studio Pro - Auto-Mixer & Crossfader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0b0c10;
+            --bg-surface: #14161f;
+            --bg-elevated: #1b1e2b;
+            --bg-input: #0e1017;
+            --border-subtle: #262a3b;
+            --border-highlight: #3c425c;
+            
+            --cyan-primary: #00d2ff;
+            --cyan-glow: rgba(0, 210, 255, 0.35);
+            --magenta-primary: #ff007f;
+            --magenta-glow: rgba(255, 0, 127, 0.35);
+            --green-accent: #00e676;
+            --amber-accent: #ffaa00;
+            
+            --text-main: #f3f4f6;
+            --text-muted: #9499ad;
+            --text-dim: #5c6278;
+            
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-base);
+            background-image: 
+                radial-gradient(ellipse at 20% 0%, rgba(0, 210, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 0%, rgba(255, 0, 127, 0.08) 0%, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 16px 60px;
+        }
+
+        .studio-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* HEADER */
+        .studio-header {
+            text-align: center;
+            padding: 10px 0 5px;
+        }
+        .studio-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #00d2ff 0%, #ffffff 50%, #ff007f 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .studio-badge {
+            background: linear-gradient(135deg, #00d2ff22, #ff007f22);
+            border: 1px solid var(--border-highlight);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .studio-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        /* BANNER AVISO FILE:// */
+        .aviso-file {
+            display: none;
+            background: rgba(255, 0, 127, 0.12);
+            border: 1px solid var(--magenta-primary);
+            color: #ffb3c9;
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .aviso-file code {
+            background: #101014;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* LIVE STATUS BROADCAST BAR */
+        .live-broadcast-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .live-status-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pulse-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--green-accent);
+            box-shadow: 0 0 10px var(--green-accent);
+            animation: pulse-ring 2s infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 16px var(--green-accent); }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .live-status-text {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .countdown-pill {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-highlight);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--amber-accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* AUTOMATION CONFIGURATION PANEL */
+        .config-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .config-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan-primary), var(--magenta-primary));
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .config-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .config-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .config-label-highlight {
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-input);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        /* DIRECTION TOGGLES */
+        .direction-button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-direction {
+            background: var(--bg-input);
+            border: 1px solid var(--border-highlight);
+            color: var(--text-muted);
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+        .btn-direction:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+        .btn-direction.active-a-to-b {
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.25), rgba(0, 210, 255, 0.08));
+            border-color: var(--cyan-primary);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+        }
+        .btn-direction.active-b-to-a {
+            background: linear-gradient(135deg, rgba(255, 0, 127, 0.25), rgba(255, 0, 127, 0.08));
+            border-color: var(--magenta-primary);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
+        }
+
+        /* TOGGLE SWITCH */
+        .toggle-switch-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+            cursor: pointer;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-highlight);
+            transition: .3s;
+            border-radius: 34px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-muted);
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: rgba(0, 230, 118, 0.25);
+            border-color: var(--green-accent);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+            background-color: var(--green-accent);
+            box-shadow: 0 0 8px var(--green-accent);
+        }
+
+        /* QUICK BUTTONS */
+        .quick-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .chip-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .chip-btn:hover {
+            background: var(--border-highlight);
+            color: #fff;
+            border-color: var(--border-highlight);
+        }
+        .chip-btn.active {
+            background: rgba(0, 210, 255, 0.25) !important;
+            color: #fff !important;
+            border-color: var(--cyan-primary) !important;
+            box-shadow: 0 0 12px rgba(0, 210, 255, 0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* INPUTS & SLIDERS */
+        .styled-number-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-highlight);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .styled-number-input:focus {
+            border-color: var(--cyan-primary);
+            box-shadow: 0 0 0 2px var(--cyan-glow);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid var(--cyan-primary);
+            box-shadow: 0 0 10px var(--cyan-glow);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* DECKS CONTAINER */
+        .decks-workspace {
+            display: grid;
+            grid-template-columns: 1fr 140px 1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        /* DECK CARD */
+        .deck-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            transition: var(--transition-smooth);
+        }
+        .deck-card.deck-a {
+            border-top: 3px solid var(--cyan-primary);
+        }
+        .deck-card.deck-a.is-active-speaker {
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.18);
+            border-color: rgba(0, 210, 255, 0.5);
+        }
+        .deck-card.deck-b {
+            border-top: 3px solid var(--magenta-primary);
+        }
+        .deck-card.deck-b.is-active-speaker {
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.18);
+            border-color: rgba(255, 0, 127, 0.5);
+        }
+
+        .deck-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .deck-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .deck-badge {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .deck-a .deck-badge { color: var(--cyan-primary); }
+        .deck-b .deck-badge { color: var(--magenta-primary); }
+
+        .player-status-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--bg-elevated);
+            color: var(--text-dim);
+            border: 1px solid var(--border-subtle);
+        }
+        .player-status-tag.playing {
+            background: rgba(0, 230, 118, 0.15);
+            color: var(--green-accent);
+            border-color: rgba(0, 230, 118, 0.3);
+        }
+        .player-status-tag.fading {
+            background: rgba(255, 170, 0, 0.15);
+            color: var(--amber-accent);
+            border-color: rgba(255, 170, 0, 0.3);
+            animation: pulse-ring 1s infinite;
+        }
+
+        /* TIME & PROGRESS TRACKER */
+        .time-tracker-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .time-text-row {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+        .time-current { font-weight: 700; }
+        .time-remaining { color: var(--text-muted); font-size: 12px; }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #1e2230;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s linear;
+        }
+        .deck-a .progress-bar-fill {
+            background: linear-gradient(90deg, #0088cc, var(--cyan-primary));
+        }
+        .deck-b .progress-bar-fill {
+            background: linear-gradient(90deg, #cc0066, var(--magenta-primary));
+        }
+
+        /* REAL VOLUME VU METER */
+        .vol-meter-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .vol-meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .vu-meter-bar {
+            height: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            padding: 1px;
+        }
+        .vu-meter-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 4px;
+            transition: width 0.1s ease-out;
+        }
+        .deck-a .vu-meter-fill {
+            background: linear-gradient(90deg, #00d2ff, #00e676);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+        }
+        .deck-b .vu-meter-fill {
+            background: linear-gradient(90deg, #ff007f, #ffaa00);
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+        }
+
+        /* VIDEO CONTAINER */
+        .video-player-frame {
+            width: 100%;
+            height: 250px;
+            background: #000;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+        }
+        .video-player-frame iframe,
+        .video-player-frame .yt-target {
+            width: 100%;
+            height: 100%;
+            border: none;
+            transition: opacity 0.25s ease;
+        }
+
+        /* DECK TRANSPORT & LOAD CONTROLS */
+        .deck-actions-group {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-transport {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border-highlight);
+            background: var(--bg-elevated);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-transport:hover {
+            background: var(--border-highlight);
+            color: #fff;
+        }
+        .deck-a .btn-transport:hover { border-color: var(--cyan-primary); }
+        .deck-b .btn-transport:hover { border-color: var(--magenta-primary); }
+
+        .deck-load-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .input-track-url {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .input-track-url:focus {
+            border-color: var(--border-highlight);
+        }
+        .deck-a .input-track-url:focus { border-color: var(--cyan-primary); }
+        .deck-b .input-track-url:focus { border-color: var(--magenta-primary); }
+
+        .btn-load-track {
+            padding: 10px 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .deck-a .btn-load-track {
+            background: rgba(0, 210, 255, 0.2);
+            color: var(--cyan-primary);
+            border: 1px solid rgba(0, 210, 255, 0.4);
+        }
+        .deck-a .btn-load-track:hover {
+            background: var(--cyan-primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan-glow);
+        }
+        .deck-b .btn-load-track {
+            background: rgba(255, 0, 127, 0.2);
+            color: var(--magenta-primary);
+            border: 1px solid rgba(255, 0, 127, 0.4);
+        }
+        .deck-b .btn-load-track:hover {
+            background: var(--magenta-primary);
+            color: #fff;
+            box-shadow: 0 0 15px var(--magenta-glow);
+        }
+
+        /* CENTRAL DJ CROSSFADER TOWER */
+        .central-mixer-tower {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 16px 12px;
+            gap: 16px;
+        }
+        .crossfader-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            text-align: center;
+        }
+        .fader-slot {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .fader-deck-tags {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            font-size: 12px;
+        }
+        .fader-deck-tags .tag-a { color: var(--cyan-primary); }
+        .fader-deck-tags .tag-b { color: var(--magenta-primary); }
+
+        .btn-crossfade-now {
+            width: 100%;
+            background: linear-gradient(135deg, var(--green-accent), #00b0ff);
+            color: #000;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px 8px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-crossfade-now:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 230, 118, 0.4);
+            filter: brightness(1.1);
+        }
+        .btn-crossfade-now:active {
+            transform: translateY(0);
+        }
+
+        /* INITIAL QUICK-LOAD BLOCK */
+        .setup-collapsible {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+        }
+        .setup-summary {
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .setup-summary:hover { color: #fff; }
+        .setup-body {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .initial-inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .btn-load-both {
+            background: linear-gradient(135deg, #00b0ff, #0088cc);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .btn-load-both:hover {
+            box-shadow: 0 0 15px rgba(0, 176, 255, 0.4);
+        }
+
+        @media (max-width: 900px) {
+            .decks-workspace {
+                grid-template-columns: 1fr;
+            }
+            .central-mixer-tower {
+                order: 3;
+            }
+            .initial-inputs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="studio-container">
+        
+        <!-- HEADER -->
+        <header class="studio-header">
+            <div class="studio-logo">
+                <span>🎧</span> YouTube DJ Studio Pro
+                <span class="studio-badge">Auto-DJ Engine v2.0</span>
+            </div>
+            <p class="studio-subtitle">Mezclador automático continuo con control real de sonido y crossfade programable</p>
+        </header>
+
+        <!-- AVISO EN CASO DE ABRIR CON FILE:// -->
+        <div id="avisoFile" class="aviso-file">
+            <strong>⚠️ Origen no compatible detectado:</strong> Abriste este archivo directamente con <code>file://</code> y YouTube bloqueará los reproductores con el Error 153.<br>
+            Abre una terminal en esta carpeta, ejecuta <code>python3 -m http.server 3000</code> y entra en tu navegador a:
+            <a href="http://localhost:3000" style="color:#00d2ff; font-weight:bold; margin-left:6px;">http://localhost:3000</a>
+        </div>
+
+        <!-- 1. LIVE BROADCAST STATUS BAR -->
+        <div class="live-broadcast-bar">
+            <div class="live-status-left">
+                <div id="livePulse" class="pulse-indicator"></div>
+                <div class="live-status-text">
+                    <span id="liveStatusHeadline">Esperando inicio de reproducción...</span>
+                </div>
+            </div>
+            <div class="countdown-pill" id="countdownContainer">
+                <span>⏱️ Próxima mezcla:</span>
+                <strong id="countdownTimer">--:--</strong>
+            </div>
+        </div>
+
+        <!-- 2. AUTOMATION & CROSSFADE CONFIGURATION -->
+        <section class="config-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>⚙️</span> Configuración de la Mezcla Automática (Auto-DJ)
+                </div>
+                <div class="toggle-switch-wrapper" onclick="toggleAutoDJ()">
+                    <span style="font-size: 13px; font-weight: 700; margin-right: 10px; color: var(--text-main);">
+                        AUTO-DJ ACTIVO
+                    </span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="chkAutoDJ" checked onchange="toggleAutoDJ()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="config-grid">
+                <!-- COLUMNA 1: DIRECCIÓN Y ORDEN DE MEZCLA -->
+                <div class="config-item">
+                    <div class="config-label">
+                        <span>Dirección del Próximo Crossfade</span>
+                        <span id="currentDirectionLabel" class="config-label-highlight">DECK A ➔ DECK B</span>
+                    </div>
+
+                    <div class="direction-button-group">
+                        <button type="button" id="btnDirAtoB" class="btn-direction active-a-to-b" onclick="setDirection('A_to_B')">
+                            <span>🔵 A ➔ B 🟣</span>
+                        </button>
+                        <button type="button" id="btnDirBtoA" class="btn-direction" onclick="setDirection('B_to_A')">
+                            <span>🟣 B ➔ A 🔵</span>
+                        </button>
+                    </div>
+
+                    <!-- MODO CONTINUO PING-PONG -->
+                    <div class="toggle-switch-wrapper" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-subtle);">
+                        <div>
+                            <div style="font-size: 13px; font-weight: 700; color: #fff;">🔁 Modo Auto-DJ Continuo (Ping-Pong)</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Al mezclar a B, prepara la siguiente a A en bucle</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="chkPingPong" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- COLUMNA 2: TIEMPO DE DISPARO (CUÁNDO EMPIEZA A BAJAR/SUBIR EL SONIDO) -->
+                <div class="config-item">
+                    <div class="config-label">
+                        <span>Iniciar mezcla antes del final</span>
+                        <span id="lblTriggerSeconds" class="config-label-highlight">10 seg</span>
+                    </div>
+                    
+                    <input type="range" id="rngTriggerSeconds" min="3" max="45" value="10" step="1" oninput="actualizarTriggerSeconds(this.value)">
+                    
+                    <div class="quick-chips" id="chipsTrigger">
+                        <span style="font-size: 11px; color: var(--text-dim); align-self: center;">Preajustes:</span>
+                        <button type="button" class="chip-btn" data-val="5" onclick="actualizarTriggerSeconds(5)">5s</button>
+                        <button type="button" class="chip-btn active" data-val="10" onclick="actualizarTriggerSeconds(10)">10s</button>
+                        <button type="button" class="chip-btn" data-val="15" onclick="actualizarTriggerSeconds(15)">15s</button>
+                        <button type="button" class="chip-btn" data-val="20" onclick="actualizarTriggerSeconds(20)">20s</button>
+                        <button type="button" class="chip-btn" data-val="30" onclick="actualizarTriggerSeconds(30)">30s</button>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                        💡 <em>A los X segundos antes de que termine el tema sonando, empezará la transición.</em>
+                    </div>
+                </div>
+
+                <!-- COLUMNA 3: DURACIÓN DEL FUNDIDO (CROSSFADE DURATION) -->
+                <div class="config-item">
+                    <div class="config-label">
+                        <span>Duración de la Transición (Crossfade)</span>
+                        <span id="lblFadeDuration" class="config-label-highlight">5 seg</span>
+                    </div>
+                    
+                    <input type="range" id="rngFadeDuration" min="1" max="20" value="5" step="1" oninput="actualizarFadeDuration(this.value)">
+
+                    <div class="quick-chips" id="chipsFade">
+                        <span style="font-size: 11px; color: var(--text-dim); align-self: center;">Velocidad:</span>
+                        <button type="button" class="chip-btn" data-val="3" onclick="actualizarFadeDuration(3)">Rápido (3s)</button>
+                        <button type="button" class="chip-btn active" data-val="5" onclick="actualizarFadeDuration(5)">Suave (5s)</button>
+                        <button type="button" class="chip-btn" data-val="8" onclick="actualizarFadeDuration(8)">Lento (8s)</button>
+                        <button type="button" class="chip-btn" data-val="12" onclick="actualizarFadeDuration(12)">Club (12s)</button>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                        💡 <em>Tiempo en el que el audio del Deck emisor baja a 0% y el receptor sube al 100%.</em>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DECKS WORKSPACE & CENTRAL CROSSFADER -->
+        <main class="decks-workspace">
+            
+            <!-- DECK A -->
+            <div class="deck-card deck-a is-active-speaker" id="cardDeckA">
+                <div class="deck-header-row">
+                    <div class="deck-title-group">
+                        <span class="deck-badge">DECK A</span>
+                        <span id="statusBadgeA" class="player-status-tag">Cargando...</span>
+                    </div>
+                    <span id="channelVolA" style="font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; color:var(--cyan-primary);">100% VOL</span>
+                </div>
+
+                <!-- RELOJ Y TIEMPO -->
+                <div class="time-tracker-box">
+                    <div class="time-text-row">
+                        <span class="time-current" id="timeCurrentA">00:00</span>
+                        <span class="time-remaining" id="timeTotalA">/ 00:00</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progFillA"></div>
+                    </div>
+                </div>
+
+                <!-- VÚMETRO DE VOLUMEN REAL -->
+                <div class="vol-meter-card">
+                    <div class="vol-meta-row">
+                        <span style="font-size:11px; color:var(--text-muted);">VOLUMEN REAL YOUTUBE</span>
+                        <span id="vuValA" style="font-size:11px; font-weight:700;">100%</span>
+                    </div>
+                    <div class="vu-meter-bar">
+                        <div class="vu-meter-fill" id="vuFillA" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE -->
+                <div class="video-player-frame">
+                    <div id="playerContainerA" class="yt-target"></div>
+                </div>
+
+                <!-- CONTROLES DE TRANSPORTE MANUAL -->
+                <div class="deck-actions-group">
+                    <button type="button" class="btn-transport" onclick="togglePlayDeck('A')">
+                        <span id="playIconA">▶</span> <span id="playTextA">Play</span>
+                    </button>
+                    <button type="button" class="btn-transport" onclick="reiniciarDeck('A')">
+                        <span>⏮</span> Reiniciar
+                    </button>
+                </div>
+
+                <!-- CARGA INDIVIDUAL DE PISTA -->
+                <div class="deck-load-form">
+                    <input type="text" id="urlInputA" class="input-track-url" placeholder="Pega aquí la URL para Deck A...">
+                    <button type="button" class="btn-load-track" onclick="cargarPistaIndividual('A')">
+                        ⚡ Cargar en DECK A
+                    </button>
+                </div>
+            </div>
+
+            <!-- CENTRAL DJ CROSSFADER TOWER -->
+            <div class="central-mixer-tower">
+                <span class="crossfader-label">CROSSFADER</span>
+                
+                <div class="fader-slot">
+                    <div class="fader-deck-tags">
+                        <span class="tag-a">A</span>
+                        <span class="tag-b">B</span>
+                    </div>
+                    <input type="range" id="masterCrossfader" min="0" max="100" value="0" step="1" oninput="moverCrossfaderManual(this.value)">
+                </div>
+
+                <!-- BOTÓN DISPARADOR INMEDIATO -->
+                <button type="button" class="btn-crossfade-now" id="btnManualCrossfade" onclick="ejecutarCrossfadeManual()">
+                    <span style="font-size: 16px;">🔀</span>
+                    <span id="btnManualCrossfadeText">MEZCLAR AHORA (A ➔ B)</span>
+                </button>
+
+                <div style="font-size: 11px; text-align: center; color: var(--text-dim); line-height: 1.4;">
+                    Dispara la transición antes de tiempo o ajusta con el fader.
+                </div>
+            </div>
+
+            <!-- DECK B -->
+            <div class="deck-card deck-b" id="cardDeckB">
+                <div class="deck-header-row">
+                    <div class="deck-title-group">
+                        <span class="deck-badge">DECK B</span>
+                        <span id="statusBadgeB" class="player-status-tag">Cargando...</span>
+                    </div>
+                    <span id="channelVolB" style="font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; color:var(--magenta-primary);">0% VOL</span>
+                </div>
+
+                <!-- RELOJ Y TIEMPO -->
+                <div class="time-tracker-box">
+                    <div class="time-text-row">
+                        <span class="time-current" id="timeCurrentB">00:00</span>
+                        <span class="time-remaining" id="timeTotalB">/ 00:00</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progFillB"></div>
+                    </div>
+                </div>
+
+                <!-- VÚMETRO DE VOLUMEN REAL -->
+                <div class="vol-meter-card">
+                    <div class="vol-meta-row">
+                        <span style="font-size:11px; color:var(--text-muted);">VOLUMEN REAL YOUTUBE</span>
+                        <span id="vuValB" style="font-size:11px; font-weight:700;">0%</span>
+                    </div>
+                    <div class="vu-meter-bar">
+                        <div class="vu-meter-fill" id="vuFillB" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE -->
+                <div class="video-player-frame">
+                    <div id="playerContainerB" class="yt-target"></div>
+                </div>
+
+                <!-- CONTROLES DE TRANSPORTE MANUAL -->
+                <div class="deck-actions-group">
+                    <button type="button" class="btn-transport" onclick="togglePlayDeck('B')">
+                        <span id="playIconB">▶</span> <span id="playTextB">Play</span>
+                    </button>
+                    <button type="button" class="btn-transport" onclick="reiniciarDeck('B')">
+                        <span>⏮</span> Reiniciar
+                    </button>
+                </div>
+
+                <!-- CARGA INDIVIDUAL DE PISTA -->
+                <div class="deck-load-form">
+                    <input type="text" id="urlInputB" class="input-track-url" placeholder="Pega aquí la URL para Deck B...">
+                    <button type="button" class="btn-load-track" onclick="cargarPistaIndividual('B')">
+                        ⚡ Cargar en DECK B
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- 4. CARGA INICIAL DE AMBOS DECKS (DESPLEGABLE / CONFIGURACIÓN) -->
+        <details class="setup-collapsible" open>
+            <summary class="setup-summary">
+                <span>🎵 Cargar pistas iniciales en ambos Decks</span>
+                <span style="font-size:12px;">▼ desplegar/ocultar</span>
+            </summary>
+            <div class="setup-body">
+                <div class="initial-inputs-grid">
+                    <div>
+                        <label style="font-size:12px; color:var(--cyan-primary); font-weight:700; display:block; margin-bottom:4px;">URL Inicial Track A:</label>
+                        <input type="text" id="initialUrlA" class="input-track-url" value="https://www.youtube.com/watch?v=VhZiiVnmrEY">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--magenta-primary); font-weight:700; display:block; margin-bottom:4px;">URL Inicial Track B:</label>
+                        <input type="text" id="initialUrlB" class="input-track-url" value="https://www.youtube.com/watch?v=cBVGIBWQzuc">
+                    </div>
+                </div>
+                <button type="button" class="btn-load-both" onclick="cargarAmbosDecksIniciales()">
+                    🚀 CARGAR AMBOS VIDEOS Y PREPARAR MEZCLADOR
+                </button>
+            </div>
+        </details>
+
+    </div>
+
+    <!-- CARGA DE LA API OFICIAL DE YOUTUBE IFRAME -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // Si la página se abrió como file://, mostrar el aviso
+        if (window.location.protocol === "file:") {
+            document.getElementById('avisoFile').style.display = "block";
+        }
+
+        /* =========================================================================
+           VARIABLES GLOBALES DEL MOTOR DJ
+           ========================================================================= */
+        var playerA = null;
+        var playerB = null;
+        var isApiReady = false;
+
+        // Configuración de la mezcla
+        var autoDJActive = true;
+        var currentDirection = 'A_to_B'; // 'A_to_B' o 'B_to_A'
+        var isCrossfading = false;
+        var crossfadeInterval = null;
+
+        var triggerSecondsBeforeEnd = 10; // Segundos antes del final para iniciar
+        var fadeDurationSeconds = 5;      // Duración de la transición en segundos
+
+        // Estado de volumen (0 a 100)
+        var volumeA = 100;
+        var volumeB = 0;
+
+        // Bucle de monitoreo
+        var monitorTimer = null;
+        // Bandera de protección para evitar autoplay al cargar pistas mientras otro deck suena
+        var isCueLoading = { 'A': false, 'B': false };
+
+        /* =========================================================================
+           INICIALIZACIÓN DE LA API DE YOUTUBE
+           ========================================================================= */
+        function onYouTubeIframeAPIReady() {
+            isApiReady = true;
+            
+            var idA = extraerIdVideo(document.getElementById('initialUrlA').value) || 'VhZiiVnmrEY';
+            var idB = extraerIdVideo(document.getElementById('initialUrlB').value) || 'cBVGIBWQzuc';
+
+            playerA = new YT.Player('playerContainerA', {
+                height: '100%',
+                width: '100%',
+                videoId: idA,
+                playerVars: {
+                    autoplay: 0,
+                    controls: 1,
+                    enablejsapi: 1,
+                    playsinline: 1,
+                    rel: 0,
+                    origin: window.location.origin && window.location.origin !== "null" ? window.location.origin : undefined
+                },
+                events: {
+                    'onReady': function(e) {
+                        actualizarBadgeEstado('A', 'Listo ✔');
+                        e.target.setVolume(100);
+                        aplicarNivelesVolumen(100, 0);
+                    },
+                    'onStateChange': function(e) {
+                        onPlayerStateChange('A', e.data);
+                    }
+                }
+            });
+
+            playerB = new YT.Player('playerContainerB', {
+                height: '100%',
+                width: '100%',
+                videoId: idB,
+                playerVars: {
+                    autoplay: 0,
+                    controls: 1,
+                    enablejsapi: 1,
+                    playsinline: 1,
+                    rel: 0,
+                    origin: window.location.origin && window.location.origin !== "null" ? window.location.origin : undefined
+                },
+                events: {
+                    'onReady': function(e) {
+                        actualizarBadgeEstado('B', 'Listo ✔');
+                        e.target.setVolume(0);
+                    },
+                    'onStateChange': function(e) {
+                        onPlayerStateChange('B', e.data);
+                    }
+                }
+            });
+
+            // Arrancar el reloj de monitoreo en tiempo real
+            if (monitorTimer) clearInterval(monitorTimer);
+            monitorTimer = setInterval(monitorLoop, 300);
+        }
+
+        /* =========================================================================
+           MANEJO DE ESTADOS DE REPRODUCCIÓN (PLAY, PAUSE, BUFFERING, FIN)
+           ========================================================================= */
+        function onPlayerStateChange(deck, state) {
+            var iconElem = document.getElementById('playIcon' + deck);
+            var textElem = document.getElementById('playText' + deck);
+
+            var otherDeck = (deck === 'A') ? 'B' : 'A';
+            var otherPlayer = (deck === 'A') ? playerB : playerA;
+
+            var isOtherPlaying = false;
+            try {
+                if (otherPlayer && typeof otherPlayer.getPlayerState === 'function') {
+                    isOtherPlaying = (otherPlayer.getPlayerState() === YT.PlayerState.PLAYING);
+                }
+            } catch (e) {}
+
+            if (state === YT.PlayerState.PLAYING) {
+                // Si el otro deck está sonando activamente y este deck acaba de cargarse sin estar en crossfade:
+                if (!isCrossfading && isOtherPlaying && isCueLoading[deck]) {
+                    var player = (deck === 'A') ? playerA : playerB;
+                    if (player && typeof player.pauseVideo === 'function') {
+                        player.pauseVideo();
+                        if (typeof player.seekTo === 'function') player.seekTo(0, true);
+                    }
+                    actualizarBadgeEstado(deck, 'En Espera ⏸');
+                    if (iconElem) iconElem.innerText = '▶';
+                    if (textElem) textElem.innerText = 'Play';
+                    return;
+                }
+
+                isCueLoading[deck] = false;
+                actualizarBadgeEstado(deck, 'En Vivo ▶', 'playing');
+                if (iconElem) iconElem.innerText = '⏸';
+                if (textElem) textElem.innerText = 'Pausar';
+            } else if (state === YT.PlayerState.PAUSED) {
+                actualizarBadgeEstado(deck, 'Pausado ⏸');
+                if (iconElem) iconElem.innerText = '▶';
+                if (textElem) textElem.innerText = 'Play';
+            } else if (state === YT.PlayerState.CUED || state === 5) {
+                actualizarBadgeEstado(deck, 'En Espera ⏸');
+                if (iconElem) iconElem.innerText = '▶';
+                if (textElem) textElem.innerText = 'Play';
+            } else if (state === YT.PlayerState.BUFFERING) {
+                if (!isCrossfading && isOtherPlaying && isCueLoading[deck]) {
+                    var playerBuffering = (deck === 'A') ? playerA : playerB;
+                    if (playerBuffering && typeof playerBuffering.pauseVideo === 'function') {
+                        playerBuffering.pauseVideo();
+                    }
+                }
+                actualizarBadgeEstado(deck, 'Cargando... ⏳');
+            } else if (state === YT.PlayerState.ENDED) {
+                actualizarBadgeEstado(deck, 'Finalizado ⏹');
+                if (iconElem) iconElem.innerText = '▶';
+                if (textElem) textElem.innerText = 'Play';
+            }
+        }
+
+        function actualizarBadgeEstado(deck, texto, claseAdicional) {
+            var badge = document.getElementById('statusBadge' + deck);
+            if (badge) {
+                badge.innerText = texto;
+                badge.className = 'player-status-tag' + (claseAdicional ? ' ' + claseAdicional : '');
+            }
+        }
+
+        /* =========================================================================
+           MONITOR EN TIEMPO REAL (RELOJ, CUENTA REGRESIVA Y DISPARADOR AUTOMÁTICO)
+           ========================================================================= */
+        function monitorLoop() {
+            if (!isApiReady || !playerA || !playerB) return;
+
+            // Actualizar tiempos y barras de progreso de ambos Decks
+            actualizarTiempoDeck('A', playerA);
+            actualizarTiempoDeck('B', playerB);
+
+            // Si hay un crossfade actualmente ejecutándose, no interferir
+            if (isCrossfading) return;
+
+            // Determinar cuál es el deck emisor (fuente) según la dirección configurada
+            var sourceDeck = (currentDirection === 'A_to_B') ? 'A' : 'B';
+            var targetDeck = (currentDirection === 'A_to_B') ? 'B' : 'A';
+            var sourcePlayer = (sourceDeck === 'A') ? playerA : playerB;
+
+            // Verificar si el reproductor está disponible
+            if (!sourcePlayer || typeof sourcePlayer.getPlayerState !== 'function') return;
+
+            var state = sourcePlayer.getPlayerState();
+            var headline = document.getElementById('liveStatusHeadline');
+            var countdownTimer = document.getElementById('countdownTimer');
+            var pulse = document.getElementById('livePulse');
+
+            if (state === YT.PlayerState.PLAYING) {
+                pulse.style.background = 'var(--green-accent)';
+                pulse.style.boxShadow = '0 0 10px var(--green-accent)';
+
+                var currentTime = sourcePlayer.getCurrentTime() || 0;
+                var duration = sourcePlayer.getDuration() || 0;
+
+                if (duration > 0) {
+                    var timeLeft = Math.max(0, duration - currentTime);
+                    var secondsUntilFade = timeLeft - triggerSecondsBeforeEnd;
+
+                    if (autoDJActive) {
+                        headline.innerHTML = `Track activo: <strong>DECK ${sourceDeck}</strong> | Mezclando hacia <strong>DECK ${targetDeck}</strong>`;
+                        
+                        if (secondsUntilFade > 0) {
+                            countdownTimer.innerText = formatearSegundos(Math.ceil(secondsUntilFade));
+                            countdownTimer.style.color = 'var(--amber-accent)';
+                        } else {
+                            countdownTimer.innerText = '¡MEZCLANDO YA!';
+                            countdownTimer.style.color = 'var(--green-accent)';
+                            
+                            // 🚀 DISPARO AUTOMÁTICO DE LA MEZCLA
+                            ejecutarCrossfade(sourceDeck, targetDeck, 'auto');
+                        }
+                    } else {
+                        headline.innerText = `Track activo: DECK ${sourceDeck} (Auto-DJ Pausado)`;
+                        countdownTimer.innerText = 'OFF';
+                        countdownTimer.style.color = 'var(--text-dim)';
+                    }
+                }
+            } else {
+                pulse.style.background = 'var(--text-dim)';
+                pulse.style.boxShadow = 'none';
+                if (!autoDJActive) {
+                    headline.innerText = 'Auto-DJ Desactivado. Control Manual.';
+                    countdownTimer.innerText = 'OFF';
+                } else {
+                    headline.innerText = `DECK ${sourceDeck} en espera. Dale PLAY para arrancar la sesión.`;
+                    countdownTimer.innerText = '--:--';
+                }
+            }
+        }
+
+        function actualizarTiempoDeck(deck, player) {
+            try {
+                if (!player || typeof player.getCurrentTime !== 'function') return;
+                var curr = player.getCurrentTime() || 0;
+                var dur = player.getDuration() || 0;
+
+                var elemCurr = document.getElementById('timeCurrent' + deck);
+                var elemTotal = document.getElementById('timeTotal' + deck);
+                var elemProg = document.getElementById('progFillA');
+                if (deck === 'B') elemProg = document.getElementById('progFillB');
+
+                if (elemCurr) elemCurr.innerText = formatearSegundos(Math.floor(curr));
+                if (elemTotal) elemTotal.innerText = '/ ' + formatearSegundos(Math.floor(dur));
+
+                if (elemProg && dur > 0) {
+                    var pct = Math.min(100, Math.max(0, (curr / dur) * 100));
+                    elemProg.style.width = pct + '%';
+                }
+            } catch (e) {
+                // Silencioso mientras el reproductor no esté inicializado
+            }
+        }
+
+        /* =========================================================================
+           MOTOR DE CROSSFADE (AUDIO REAL DE YOUTUBE + FADE VISUAL)
+           ========================================================================= */
+        function ejecutarCrossfade(desdeDeck, haciaDeck, origenTrigger) {
+            if (isCrossfading) return;
+            isCrossfading = true;
+
+            var playerDesde = (desdeDeck === 'A') ? playerA : playerB;
+            var playerHacia = (haciaDeck === 'A') ? playerA : playerB;
+
+            var startVolDesde = (desdeDeck === 'A') ? volumeA : volumeB;
+            var startVolHacia = (haciaDeck === 'A') ? volumeA : volumeB;
+
+            actualizarBadgeEstado(desdeDeck, 'Saliendo... 🔀', 'fading');
+            actualizarBadgeEstado(haciaDeck, 'Entrando... 🔀', 'fading');
+
+            // 1. Iniciar la reproducción del Deck receptor con volumen 0
+            try {
+                isCueLoading[haciaDeck] = false; // Permitir reproducción del deck receptor
+                playerHacia.setVolume(0);
+                playerHacia.playVideo();
+            } catch (e) {
+                console.error("Error al iniciar reproducción de Deck destino:", e);
+            }
+
+            var startTime = Date.now();
+            var durationMs = Math.max(1000, fadeDurationSeconds * 1000);
+
+            if (crossfadeInterval) clearInterval(crossfadeInterval);
+
+            crossfadeInterval = setInterval(function() {
+                var elapsed = Date.now() - startTime;
+                var progress = Math.min(1, elapsed / durationMs);
+
+                // Curva de volumen cruzado (0 a 100)
+                var currentVolDesde = Math.round(startVolDesde * (1 - progress));
+                var currentVolHacia = Math.round(100 * progress);
+
+                var newVolA = (desdeDeck === 'A') ? currentVolDesde : currentVolHacia;
+                var newVolB = (desdeDeck === 'A') ? currentVolHacia : currentVolDesde;
+
+                aplicarNivelesVolumen(newVolA, newVolB);
+
+                // Actualizar fader central para reflejar la mezcla
+                var faderPos = (desdeDeck === 'A') ? Math.round(progress * 100) : Math.round((1 - progress) * 100);
+                document.getElementById('masterCrossfader').value = faderPos;
+
+                if (progress >= 1) {
+                    clearInterval(crossfadeInterval);
+                    crossfadeInterval = null;
+                    isCrossfading = false;
+
+                    // Pausar el deck saliente y asegurar volumen exacto
+                    try {
+                        playerDesde.setVolume(0);
+                        playerDesde.pauseVideo();
+                        playerHacia.setVolume(100);
+                    } catch (e) {}
+
+                    actualizarBadgeEstado(desdeDeck, 'Pausado ⏸');
+                    actualizarBadgeEstado(haciaDeck, 'En Vivo ▶', 'playing');
+
+                    // Alternar speaker activo en UI
+                    document.getElementById('cardDeck' + desdeDeck).classList.remove('is-active-speaker');
+                    document.getElementById('cardDeck' + haciaDeck).classList.add('is-active-speaker');
+
+                    // Si el modo Ping-Pong está activo, alternar la dirección automáticamente
+                    var pingPong = document.getElementById('chkPingPong').checked;
+                    if (pingPong) {
+                        var proximaDireccion = (haciaDeck === 'A') ? 'A_to_B' : 'B_to_A';
+                        setDirection(proximaDireccion);
+                    }
+                }
+            }, 50);
+        }
+
+        function aplicarNivelesVolumen(volA, volB) {
+            volumeA = Math.max(0, Math.min(100, volA));
+            volumeB = Math.max(0, Math.min(100, volB));
+
+            // Aplicar volumen real en reproductores de YouTube
+            if (playerA && typeof playerA.setVolume === 'function') {
+                playerA.setVolume(volumeA);
+            }
+            if (playerB && typeof playerB.setVolume === 'function') {
+                playerB.setVolume(volumeB);
+            }
+
+            // Actualizar etiquetas numéricas
+            document.getElementById('channelVolA').innerText = volumeA + '% VOL';
+            document.getElementById('channelVolB').innerText = volumeB + '% VOL';
+            document.getElementById('vuValA').innerText = volumeA + '%';
+            document.getElementById('vuValB').innerText = volumeB + '%';
+
+            // Actualizar vúmetros visuales
+            document.getElementById('vuFillA').style.width = volumeA + '%';
+            document.getElementById('vuFillB').style.width = volumeB + '%';
+
+            // Atenuación visual del iframe para acompañar la mezcla
+            var iframeA = document.querySelector('#playerContainerA iframe');
+            var iframeB = document.querySelector('#playerContainerB iframe');
+            if (iframeA) iframeA.style.opacity = Math.max(0.15, volumeA / 100);
+            if (iframeB) iframeB.style.opacity = Math.max(0.15, volumeB / 100);
+        }
+
+        /* =========================================================================
+           CONTROL MANUAL DEL CROSSFADER HORIZONTAL
+           ========================================================================= */
+        function moverCrossfaderManual(posicion) {
+            // posicion = 0 (100% Deck A, 0% Deck B) -> posicion = 100 (0% Deck A, 100% Deck B)
+            if (isCrossfading && crossfadeInterval) {
+                clearInterval(crossfadeInterval);
+                isCrossfading = false;
+            }
+
+            var volA = Math.round(100 - posicion);
+            var volB = Math.round(posicion);
+
+            aplicarNivelesVolumen(volA, volB);
+
+            if (volA > 50) {
+                document.getElementById('cardDeckA').classList.add('is-active-speaker');
+                document.getElementById('cardDeckB').classList.remove('is-active-speaker');
+            } else {
+                document.getElementById('cardDeckB').classList.add('is-active-speaker');
+                document.getElementById('cardDeckA').classList.remove('is-active-speaker');
+            }
+        }
+
+        function ejecutarCrossfadeManual() {
+            var desde = (currentDirection === 'A_to_B') ? 'A' : 'B';
+            var hacia = (currentDirection === 'A_to_B') ? 'B' : 'A';
+            ejecutarCrossfade(desde, hacia, 'manual');
+        }
+
+        /* =========================================================================
+           CONFIGURACIÓN Y SELECTORES
+           ========================================================================= */
+        function setDirection(dir) {
+            currentDirection = dir;
+            var btnAtoB = document.getElementById('btnDirAtoB');
+            var btnBtoA = document.getElementById('btnDirBtoA');
+            var lblDir = document.getElementById('currentDirectionLabel');
+            var btnManualText = document.getElementById('btnManualCrossfadeText');
+
+            if (dir === 'A_to_B') {
+                btnAtoB.className = 'btn-direction active-a-to-b';
+                btnBtoA.className = 'btn-direction';
+                lblDir.innerText = 'DECK A ➔ DECK B';
+                btnManualText.innerText = 'MEZCLAR AHORA (A ➔ B)';
+            } else {
+                btnBtoA.className = 'btn-direction active-b-to-a';
+                btnAtoB.className = 'btn-direction';
+                lblDir.innerText = 'DECK B ➔ DECK A';
+                btnManualText.innerText = 'MEZCLAR AHORA (B ➔ A)';
+            }
+        }
+
+        function toggleAutoDJ() {
+            autoDJActive = document.getElementById('chkAutoDJ').checked;
+        }
+
+        function actualizarTriggerSeconds(val) {
+            triggerSecondsBeforeEnd = parseInt(val, 10);
+            document.getElementById('rngTriggerSeconds').value = triggerSecondsBeforeEnd;
+            document.getElementById('lblTriggerSeconds').innerText = triggerSecondsBeforeEnd + ' seg';
+
+            // Actualizar clase activa en los botones de preajustes
+            var chips = document.querySelectorAll('#chipsTrigger .chip-btn');
+            chips.forEach(function(btn) {
+                if (parseInt(btn.getAttribute('data-val'), 10) === triggerSecondsBeforeEnd) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function actualizarFadeDuration(val) {
+            fadeDurationSeconds = parseInt(val, 10);
+            document.getElementById('rngFadeDuration').value = fadeDurationSeconds;
+            document.getElementById('lblFadeDuration').innerText = fadeDurationSeconds + ' seg';
+
+            // Actualizar clase activa en los botones de velocidad
+            var chips = document.querySelectorAll('#chipsFade .chip-btn');
+            chips.forEach(function(btn) {
+                if (parseInt(btn.getAttribute('data-val'), 10) === fadeDurationSeconds) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        /* =========================================================================
+           CONTROLES DE TRANSPORTE Y CARGA DE VIDEOS
+           ========================================================================= */
+        function togglePlayDeck(deck) {
+            var player = (deck === 'A') ? playerA : playerB;
+            if (!player || typeof player.getPlayerState !== 'function') return;
+
+            isCueLoading[deck] = false; // Permitir reproducción manual intencional
+            var state = player.getPlayerState();
+            if (state === YT.PlayerState.PLAYING) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+            }
+        }
+
+        function reiniciarDeck(deck) {
+            var player = (deck === 'A') ? playerA : playerB;
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(0, true);
+            }
+        }
+
+        function cargarPistaIndividual(deck) {
+            var input = document.getElementById('urlInput' + deck);
+            var url = input.value.trim();
+            if (!url) {
+                alert("Por favor ingresa una URL válida de YouTube para el Deck " + deck);
+                return;
+            }
+
+            var id = extraerIdVideo(url);
+            if (!id) {
+                alert("No se pudo reconocer el ID del video de YouTube.");
+                return;
+            }
+
+            var player = (deck === 'A') ? playerA : playerB;
+            var otherPlayer = (deck === 'A') ? playerB : playerA;
+            var otherDeck = (deck === 'A') ? 'B' : 'A';
+
+            var isOtherPlaying = false;
+            try {
+                if (otherPlayer && typeof otherPlayer.getPlayerState === 'function') {
+                    isOtherPlaying = (otherPlayer.getPlayerState() === YT.PlayerState.PLAYING);
+                }
+            } catch (e) {}
+
+            if (player) {
+                // Activar bandera CUE para que YouTube no reproduzca automáticamente
+                isCueLoading[deck] = true;
+
+                if (isOtherPlaying) {
+                    // El otro deck está sonando en vivo:
+                    // Dejar este nuevo video en cola (CUE) pausado a 00:00 y con volumen 0
+                    if (typeof player.cueVideoById === 'function') {
+                        player.cueVideoById(id);
+                    }
+                    if (typeof player.pauseVideo === 'function') {
+                        player.pauseVideo();
+                    }
+                    if (typeof player.setVolume === 'function') {
+                        player.setVolume(0);
+                    }
+                    actualizarBadgeEstado(deck, 'En Espera (Cue) ⏸');
+                } else {
+                    // Ningún deck está reproduciendo:
+                    // Se precarga en CUE listo para iniciar cuando el DJ dé Play
+                    if (typeof player.cueVideoById === 'function') {
+                        player.cueVideoById(id);
+                    }
+                    if (typeof player.pauseVideo === 'function') {
+                        player.pauseVideo();
+                    }
+                    actualizarBadgeEstado(deck, 'Pista Lista ⏸');
+                }
+
+                // Reiniciar contadores visuales en el deck
+                var elemCurr = document.getElementById('timeCurrent' + deck);
+                var elemProg = document.getElementById(deck === 'A' ? 'progFillA' : 'progFillB');
+                if (elemCurr) elemCurr.innerText = '00:00';
+                if (elemProg) elemProg.style.width = '0%';
+
+                input.value = "";
+            }
+        }
+
+        function cargarAmbosDecksIniciales() {
+            var urlA = document.getElementById('initialUrlA').value.trim();
+            var urlB = document.getElementById('initialUrlB').value.trim();
+
+            var idA = extraerIdVideo(urlA);
+            var idB = extraerIdVideo(urlB);
+
+            if (!idA || !idB) {
+                alert("Por favor asegúrate de que ambas URLs sean enlaces válidos de YouTube.");
+                return;
+            }
+
+            isCueLoading['A'] = true;
+            isCueLoading['B'] = true;
+
+            if (playerA && typeof playerA.cueVideoById === 'function') {
+                playerA.cueVideoById(idA);
+            }
+            if (playerB && typeof playerB.cueVideoById === 'function') {
+                playerB.cueVideoById(idB);
+            }
+
+            // Restablecer niveles iniciales: A al 100%, B al 0%
+            aplicarNivelesVolumen(100, 0);
+            document.getElementById('masterCrossfader').value = 0;
+            document.getElementById('cardDeckA').classList.add('is-active-speaker');
+            document.getElementById('cardDeckB').classList.remove('is-active-speaker');
+            setDirection('A_to_B');
+            actualizarBadgeEstado('A', 'Pista Lista ⏸');
+            actualizarBadgeEstado('B', 'En Espera ⏸');
+        }
+
+        /* =========================================================================
+           UTILIDADES (PARSER DE YOUTUBE & FORMATO DE TIEMPO)
+           ========================================================================= */
+        function extraerIdVideo(urlStr) {
+            if (!urlStr) return null;
+            var idVideo = null;
+            try {
+                var url = new URL(urlStr);
+                if (url.hostname.includes("youtu.be")) {
+                    idVideo = url.pathname.split("/")[1];
+                } else if (url.hostname.includes("youtube.com")) {
+                    if (url.searchParams.get("v")) {
+                        idVideo = url.searchParams.get("v");
+                    } else {
+                        var partes = url.pathname.split("/").filter(Boolean);
+                        if (["shorts", "embed", "live"].includes(partes[0])) {
+                            idVideo = partes[1];
+                        }
+                    }
+                }
+            } catch (e) {
+                idVideo = urlStr;
+            }
+
+            if (!idVideo) return null;
+            idVideo = idVideo.substring(0, 11);
+            if (!/^[A-Za-z0-9_-]{11}$/.test(idVideo)) return null;
+            return idVideo;
+        }
+
+        function formatearSegundos(segundosTotales) {
+            if (isNaN(segundosTotales) || segundosTotales < 0) return "00:00";
+            var minutos = Math.floor(segundosTotales / 60);
+            var segundos = Math.floor(segundosTotales % 60);
+            return (minutos < 10 ? "0" : "") + minutos + ":" + (segundos < 10 ? "0" : "") + segundos;
+        }
+    </script>
+</body>
+</html>
