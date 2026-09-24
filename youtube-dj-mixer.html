@@ -198,8 +198,8 @@
         }
         .config-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
         }
         .config-item {
             background: var(--bg-elevated);
@@ -345,6 +345,61 @@
             border-color: var(--cyan-primary) !important;
             box-shadow: 0 0 12px rgba(0, 210, 255, 0.4) !important;
             font-weight: 700 !important;
+        }
+        .chip-btn.chip-random.active {
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.25), rgba(255, 0, 127, 0.25)) !important;
+            border-color: #ffaa00 !important;
+            box-shadow: 0 0 14px rgba(255, 170, 0, 0.5) !important;
+            color: #fff !important;
+        }
+
+        /* FX TRANSITION ANIMATIONS */
+        @keyframes djScreenShake {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(-3px, 2px); }
+            40% { transform: translate(3px, -2px); }
+            60% { transform: translate(-2px, 1px); }
+            80% { transform: translate(2px, -1px); }
+            100% { transform: translate(0, 0); }
+        }
+        .fx-screen-shake {
+            animation: djScreenShake 0.45s ease-out;
+        }
+
+        @keyframes djStrobeFlash {
+            0% { filter: brightness(2.5) contrast(1.4); }
+            40% { filter: brightness(1.8) contrast(1.2); }
+            100% { filter: brightness(1) contrast(1); }
+        }
+        .fx-strobe-flash {
+            animation: djStrobeFlash 0.4s ease-out;
+        }
+
+        @keyframes djVinylStop {
+            0% { transform: rotate(0deg) scale(1); filter: brightness(1); }
+            60% { transform: rotate(12deg) scale(0.99); filter: sepia(0.3) brightness(0.9); }
+            100% { transform: rotate(18deg) scale(0.98); filter: sepia(0.5) brightness(0.75); }
+        }
+        .fx-vinyl-brake {
+            animation: djVinylStop 2s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+            transform-origin: center center;
+        }
+
+        @keyframes djNoiseRiserGlow {
+            0% { box-shadow: 0 0 10px rgba(0, 210, 255, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(255, 0, 127, 0.5), inset 0 0 15px rgba(0, 210, 255, 0.3); }
+            100% { box-shadow: 0 0 45px rgba(0, 230, 118, 0.6); }
+        }
+        .fx-noise-riser {
+            animation: djNoiseRiserGlow 3s ease-in-out;
+        }
+
+        @keyframes djStutterGate {
+            0%, 20%, 40%, 60%, 80%, 100% { opacity: 1; }
+            10%, 30%, 50%, 70%, 90% { opacity: 0.15; }
+        }
+        .fx-stutter-gate {
+            animation: djStutterGate 1.5s ease-in-out;
         }
 
         /* INPUTS & SLIDERS */
@@ -884,6 +939,26 @@
                         💡 <em>Tiempo en el que el audio del Deck emisor baja a 0% y el receptor sube al 100%.</em>
                     </div>
                 </div>
+
+                <!-- COLUMNA 4: EFECTO DE TRANSICIÓN (FX) -->
+                <div class="config-item">
+                    <div class="config-label">
+                        <span>Efecto de Transición (FX)</span>
+                        <span id="lblSelectedFX" class="config-label-highlight">🎲 ALEATORIO</span>
+                    </div>
+
+                    <div class="quick-chips" id="chipsFX">
+                        <button type="button" class="chip-btn" data-fx="smooth" onclick="seleccionarFX('smooth')">🎧 Suave</button>
+                        <button type="button" class="chip-btn" data-fx="vinyl_brake" onclick="seleccionarFX('vinyl_brake')">🛑 Vinilo</button>
+                        <button type="button" class="chip-btn" data-fx="noise_riser" onclick="seleccionarFX('noise_riser')">🌪️ Riser</button>
+                        <button type="button" class="chip-btn" data-fx="drop_slam" onclick="seleccionarFX('drop_slam')">💥 Drop</button>
+                        <button type="button" class="chip-btn" data-fx="stutter_gate" onclick="seleccionarFX('stutter_gate')">⚡ Stutter</button>
+                        <button type="button" class="chip-btn active chip-random" data-fx="random" onclick="seleccionarFX('random')">🎲 Aleatorio</button>
+                    </div>
+                    <div id="descSelectedFX" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                        💡 <em>Escoge un efecto al azar en cada transición automática.</em>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -1077,6 +1152,10 @@
         var triggerSecondsBeforeEnd = 10; // Segundos antes del final para iniciar
         var fadeDurationSeconds = 5;      // Duración de la transición en segundos
 
+        // Configuración de Efecto de Transición (FX)
+        var selectedTransitionFX = 'random'; // 'smooth', 'vinyl_brake', 'noise_riser', 'drop_slam', 'stutter_gate', 'random'
+        var currentActiveFX = 'smooth';
+
         // Estado de volumen (0 a 100)
         var volumeA = 100;
         var volumeB = 0;
@@ -1085,6 +1164,161 @@
         var monitorTimer = null;
         // Bandera de protección para evitar autoplay al cargar pistas mientras otro deck suena
         var isCueLoading = { 'A': false, 'B': false };
+
+        /* =========================================================================
+           SINTETIZADOR WEB AUDIO API (EFECTOS NATIVOS ZERO-DEPENDENCY)
+           ========================================================================= */
+        var WebAudioFXEngine = (function() {
+            var ctx = null;
+
+            function getAudioContext() {
+                if (!ctx) {
+                    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        ctx = new AudioContextClass();
+                    }
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+                return ctx;
+            }
+
+            // 1. RUIDO BLANCO / RISER (Noise Sweep)
+            function playNoiseRiser(durationSeconds) {
+                var c = getAudioContext();
+                if (!c) return;
+                var dur = Math.max(1, durationSeconds || 4);
+                var sampleRate = c.sampleRate;
+                var bufferSize = sampleRate * dur;
+                var buffer = c.createBuffer(1, bufferSize, sampleRate);
+                var data = buffer.getChannelData(0);
+                for (var i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                var noise = c.createBufferSource();
+                noise.buffer = buffer;
+
+                var filter = c.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.Q.value = 3.2;
+                filter.frequency.setValueAtTime(250, c.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(7500, c.currentTime + dur);
+
+                var gain = c.createGain();
+                gain.gain.setValueAtTime(0.01, c.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.65, c.currentTime + dur * 0.9);
+                gain.gain.linearRampToValueAtTime(0.0, c.currentTime + dur);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(c.destination);
+
+                noise.start(c.currentTime);
+                noise.stop(c.currentTime + dur);
+            }
+
+            // 2. CORTE CON IMPACTO (Drop Slam / Sub-Bass Boom)
+            function playDropImpact() {
+                var c = getAudioContext();
+                if (!c) return;
+                var now = c.currentTime;
+
+                // Sub-bajo descendente
+                var osc = c.createOscillator();
+                var oscGain = c.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(28, now + 0.85);
+
+                oscGain.gain.setValueAtTime(0.85, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+                osc.connect(oscGain);
+                oscGain.connect(c.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.9);
+
+                // Punch acústico sordo
+                var noiseBuf = c.createBuffer(1, c.sampleRate * 0.25, c.sampleRate);
+                var nData = noiseBuf.getChannelData(0);
+                for (var i = 0; i < nData.length; i++) nData[i] = Math.random() * 2 - 1;
+                var noiseSrc = c.createBufferSource();
+                noiseSrc.buffer = noiseBuf;
+
+                var nFilter = c.createBiquadFilter();
+                nFilter.type = 'lowpass';
+                nFilter.frequency.value = 1100;
+
+                var nGain = c.createGain();
+                nGain.gain.setValueAtTime(0.45, now);
+                nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+                noiseSrc.connect(nFilter);
+                nFilter.connect(nGain);
+                nGain.connect(c.destination);
+
+                noiseSrc.start(now);
+                noiseSrc.stop(now + 0.25);
+            }
+
+            // 3. FRENAZO DE VINILO (Vinyl Brake Friction & Scratch Audio)
+            function playVinylBrake(durationSeconds) {
+                var c = getAudioContext();
+                if (!c) return;
+                var now = c.currentTime;
+                var dur = Math.max(1, durationSeconds || 2);
+
+                var osc = c.createOscillator();
+                var gain = c.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(360, now);
+                osc.frequency.exponentialRampToValueAtTime(35, now + dur);
+
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                osc.connect(gain);
+                gain.connect(c.destination);
+                osc.start(now);
+                osc.stop(now + dur);
+
+                // Rozamiento de aguja
+                var sampleRate = c.sampleRate;
+                var bufferSize = sampleRate * dur;
+                var buf = c.createBuffer(1, bufferSize, sampleRate);
+                var d = buf.getChannelData(0);
+                for (var j = 0; j < bufferSize; j++) {
+                    d[j] = (Math.random() * 2 - 1) * 0.18;
+                }
+                var noiseSrc = c.createBufferSource();
+                noiseSrc.buffer = buf;
+                var f = c.createBiquadFilter();
+                f.type = 'lowpass';
+                f.frequency.setValueAtTime(2200, now);
+                f.frequency.exponentialRampToValueAtTime(250, now + dur);
+
+                var nGain = c.createGain();
+                nGain.gain.setValueAtTime(0.3, now);
+                nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                noiseSrc.connect(f);
+                f.connect(nGain);
+                nGain.connect(c.destination);
+
+                noiseSrc.start(now);
+                noiseSrc.stop(now + dur);
+            }
+
+            return {
+                playNoiseRiser: playNoiseRiser,
+                playDropImpact: playDropImpact,
+                playVinylBrake: playVinylBrake,
+                unlock: getAudioContext
+            };
+        })();
 
         /* =========================================================================
            INICIALIZACIÓN DE LA API DE YOUTUBE
@@ -1251,7 +1485,8 @@
                     var secondsUntilFade = timeLeft - triggerSecondsBeforeEnd;
 
                     if (autoDJActive) {
-                        headline.innerHTML = `Track activo: <strong>DECK ${sourceDeck}</strong> | Mezclando hacia <strong>DECK ${targetDeck}</strong>`;
+                        var fxBadge = (selectedTransitionFX === 'random') ? '🎲 FX' : (selectedTransitionFX === 'vinyl_brake' ? '🛑 Vinilo' : (selectedTransitionFX === 'noise_riser' ? '🌪️ Riser' : (selectedTransitionFX === 'drop_slam' ? '💥 Drop' : (selectedTransitionFX === 'stutter_gate' ? '⚡ Stutter' : '🎧 Suave'))));
+                        headline.innerHTML = `Track activo: <strong>DECK ${sourceDeck}</strong> | Mezclando hacia <strong>DECK ${targetDeck}</strong> (${fxBadge})`;
                         
                         if (secondsUntilFade > 0) {
                             countdownTimer.innerText = formatearSegundos(Math.ceil(secondsUntilFade));
@@ -1312,73 +1547,296 @@
             if (isCrossfading) return;
             isCrossfading = true;
 
+            // Desbloquear contexto de audio nativo
+            WebAudioFXEngine.unlock();
+
             var playerDesde = (desdeDeck === 'A') ? playerA : playerB;
             var playerHacia = (haciaDeck === 'A') ? playerA : playerB;
+            var cardDesde = document.getElementById('cardDeck' + desdeDeck);
+            var cardHacia = document.getElementById('cardDeck' + haciaDeck);
+            var studioBox = document.querySelector('.studio-container');
 
             var startVolDesde = (desdeDeck === 'A') ? volumeA : volumeB;
             var startVolHacia = (haciaDeck === 'A') ? volumeA : volumeB;
 
-            actualizarBadgeEstado(desdeDeck, 'Saliendo... 🔀', 'fading');
+            // Determinar efecto a utilizar (específico o aleatorio)
+            var fxPool = ['vinyl_brake', 'noise_riser', 'drop_slam', 'stutter_gate', 'smooth'];
+            var fxToUse = selectedTransitionFX;
+            if (fxToUse === 'random') {
+                fxToUse = fxPool[Math.floor(Math.random() * fxPool.length)];
+            }
+            currentActiveFX = fxToUse;
+
+            var fxNames = {
+                'smooth': '🎧 Suave',
+                'vinyl_brake': '🛑 Frenazo',
+                'noise_riser': '🌪️ Ruido Blanco',
+                'drop_slam': '💥 Drop Mix',
+                'stutter_gate': '⚡ Stutter Gate'
+            };
+
+            actualizarBadgeEstado(desdeDeck, fxNames[fxToUse] + ' 🔀', 'fading');
             actualizarBadgeEstado(haciaDeck, 'Entrando... 🔀', 'fading');
 
-            // 1. Iniciar la reproducción del Deck receptor con volumen 0
-            try {
-                isCueLoading[haciaDeck] = false; // Permitir reproducción del deck receptor
-                playerHacia.setVolume(0);
-                playerHacia.playVideo();
-            } catch (e) {
-                console.error("Error al iniciar reproducción de Deck destino:", e);
+            var headline = document.getElementById('liveStatusHeadline');
+            if (headline) {
+                var randomTag = (selectedTransitionFX === 'random') ? ' [🎲 Aleatorio]' : '';
+                headline.innerHTML = `Mezclando <strong>DECK ${desdeDeck} ➔ DECK ${haciaDeck}</strong> con <strong>${fxNames[fxToUse]}${randomTag}</strong>`;
             }
 
-            var startTime = Date.now();
-            var durationMs = Math.max(1000, fadeDurationSeconds * 1000);
+            isCueLoading[haciaDeck] = false; // Permitir reproducción del deck receptor
+            var durationSec = Math.max(1, fadeDurationSeconds);
 
-            if (crossfadeInterval) clearInterval(crossfadeInterval);
+            // =================================================================
+            // DISPARO DE COMPORTAMIENTOS SEGÚN EL EFECTO SELECCIONADO
+            // =================================================================
 
-            crossfadeInterval = setInterval(function() {
-                var elapsed = Date.now() - startTime;
-                var progress = Math.min(1, elapsed / durationMs);
+            if (fxToUse === 'vinyl_brake') {
+                // EFECTO 1: FRENAZO DE VINILO
+                var brakeDur = Math.min(3, durationSec);
+                if (cardDesde) cardDesde.classList.add('fx-vinyl-brake');
+                WebAudioFXEngine.playVinylBrake(brakeDur);
 
-                // Curva de volumen cruzado (0 a 100)
-                var currentVolDesde = Math.round(startVolDesde * (1 - progress));
-                var currentVolHacia = Math.round(100 * progress);
+                try {
+                    if (playerDesde && typeof playerDesde.setPlaybackRate === 'function') {
+                        playerDesde.setPlaybackRate(0.5);
+                    }
+                } catch(e) {}
 
-                var newVolA = (desdeDeck === 'A') ? currentVolDesde : currentVolHacia;
-                var newVolB = (desdeDeck === 'A') ? currentVolHacia : currentVolDesde;
+                var brakeStart = Date.now();
+                if (crossfadeInterval) clearInterval(crossfadeInterval);
 
-                aplicarNivelesVolumen(newVolA, newVolB);
+                crossfadeInterval = setInterval(function() {
+                    var elapsed = (Date.now() - brakeStart) / 1000;
+                    var p = Math.min(1, elapsed / brakeDur);
 
-                // Actualizar fader central para reflejar la mezcla
-                var faderPos = (desdeDeck === 'A') ? Math.round(progress * 100) : Math.round((1 - progress) * 100);
-                document.getElementById('masterCrossfader').value = faderPos;
+                    if (p > 0.5 && playerDesde) {
+                        try { playerDesde.setPlaybackRate(0.25); } catch(e) {}
+                    }
 
-                if (progress >= 1) {
-                    clearInterval(crossfadeInterval);
-                    crossfadeInterval = null;
-                    isCrossfading = false;
+                    var currentVolDesde = Math.round(startVolDesde * Math.pow(1 - p, 2));
+                    var newVolA = (desdeDeck === 'A') ? currentVolDesde : 0;
+                    var newVolB = (desdeDeck === 'A') ? 0 : currentVolDesde;
+                    aplicarNivelesVolumen(newVolA, newVolB);
 
-                    // Pausar el deck saliente y asegurar volumen exacto
+                    var faderPos = (desdeDeck === 'A') ? Math.round(p * 50) : Math.round(100 - p * 50);
+                    document.getElementById('masterCrossfader').value = faderPos;
+
+                    if (p >= 1) {
+                        clearInterval(crossfadeInterval);
+                        crossfadeInterval = null;
+
+                        try {
+                            playerDesde.setPlaybackRate(1.0);
+                            playerDesde.setVolume(0);
+                            playerDesde.pauseVideo();
+                            playerHacia.setPlaybackRate(1.0);
+                            playerHacia.setVolume(100);
+                            playerHacia.playVideo();
+                        } catch(e) {}
+
+                        aplicarNivelesVolumen((desdeDeck === 'A' ? 0 : 100), (desdeDeck === 'A' ? 100 : 0));
+                        document.getElementById('masterCrossfader').value = (desdeDeck === 'A' ? 100 : 0);
+                        if (cardHacia) cardHacia.classList.add('fx-strobe-flash');
+
+                        finalizarCrossfade(desdeDeck, haciaDeck);
+                    }
+                }, 50);
+
+            } else if (fxToUse === 'noise_riser') {
+                // EFECTO 2: RUIDO BLANCO / RISER SWEEP
+                if (cardDesde) cardDesde.classList.add('fx-noise-riser');
+                if (cardHacia) cardHacia.classList.add('fx-noise-riser');
+                WebAudioFXEngine.playNoiseRiser(durationSec);
+
+                try {
+                    playerHacia.setVolume(0);
+                    playerHacia.playVideo();
+                } catch(e) {}
+
+                var riserStart = Date.now();
+                var durationMs = durationSec * 1000;
+                if (crossfadeInterval) clearInterval(crossfadeInterval);
+
+                crossfadeInterval = setInterval(function() {
+                    var elapsed = Date.now() - riserStart;
+                    var p = Math.min(1, elapsed / durationMs);
+
+                    var currentVolDesde = (p < 0.7) ? Math.round(startVolDesde * (1 - p * 0.5)) : Math.round(startVolDesde * (1 - p) * 1.5);
+                    var currentVolHacia = (p < 0.4) ? Math.round(100 * p * 0.4) : Math.round(100 * p);
+
+                    currentVolDesde = Math.max(0, Math.min(100, currentVolDesde));
+                    currentVolHacia = Math.max(0, Math.min(100, currentVolHacia));
+
+                    var newVolA = (desdeDeck === 'A') ? currentVolDesde : currentVolHacia;
+                    var newVolB = (desdeDeck === 'A') ? currentVolHacia : currentVolDesde;
+                    aplicarNivelesVolumen(newVolA, newVolB);
+
+                    var faderPos = (desdeDeck === 'A') ? Math.round(p * 100) : Math.round((1 - p) * 100);
+                    document.getElementById('masterCrossfader').value = faderPos;
+
+                    if (p >= 1) {
+                        clearInterval(crossfadeInterval);
+                        crossfadeInterval = null;
+
+                        try {
+                            playerDesde.setVolume(0);
+                            playerDesde.pauseVideo();
+                            playerHacia.setVolume(100);
+                        } catch(e) {}
+
+                        if (studioBox) studioBox.classList.add('fx-screen-shake');
+                        if (cardHacia) cardHacia.classList.add('fx-strobe-flash');
+                        finalizarCrossfade(desdeDeck, haciaDeck);
+                    }
+                }, 50);
+
+            } else if (fxToUse === 'drop_slam') {
+                // EFECTO 3: CORTE CON IMPACTO (DROP MIX / SLAM)
+                var waitTime = Math.max(400, (durationSec - 0.5) * 1000);
+                if (crossfadeInterval) clearInterval(crossfadeInterval);
+
+                crossfadeInterval = setTimeout(function() {
                     try {
                         playerDesde.setVolume(0);
                         playerDesde.pauseVideo();
                         playerHacia.setVolume(100);
-                    } catch (e) {}
+                        playerHacia.playVideo();
+                    } catch(e) {}
 
-                    actualizarBadgeEstado(desdeDeck, 'Pausado ⏸');
-                    actualizarBadgeEstado(haciaDeck, 'En Vivo ▶', 'playing');
+                    aplicarNivelesVolumen((desdeDeck === 'A' ? 0 : 100), (desdeDeck === 'A' ? 100 : 0));
+                    document.getElementById('masterCrossfader').value = (desdeDeck === 'A' ? 100 : 0);
 
-                    // Alternar speaker activo en UI
-                    document.getElementById('cardDeck' + desdeDeck).classList.remove('is-active-speaker');
-                    document.getElementById('cardDeck' + haciaDeck).classList.add('is-active-speaker');
+                    WebAudioFXEngine.playDropImpact();
+                    if (studioBox) studioBox.classList.add('fx-screen-shake');
+                    if (cardHacia) cardHacia.classList.add('fx-strobe-flash');
 
-                    // Si el modo Ping-Pong está activo, alternar la dirección automáticamente
-                    var pingPong = document.getElementById('chkPingPong').checked;
-                    if (pingPong) {
-                        var proximaDireccion = (haciaDeck === 'A') ? 'A_to_B' : 'B_to_A';
-                        setDirection(proximaDireccion);
+                    finalizarCrossfade(desdeDeck, haciaDeck);
+                }, waitTime);
+
+            } else if (fxToUse === 'stutter_gate') {
+                // EFECTO 4: STUTTER GATE (CORTES RÍTMICOS)
+                if (cardDesde) cardDesde.classList.add('fx-stutter-gate');
+                var stutterStart = Date.now();
+                var stutterMs = durationSec * 1000;
+                var pulseInterval = stutterMs / 8;
+
+                try {
+                    playerHacia.setVolume(0);
+                    playerHacia.playVideo();
+                } catch(e) {}
+
+                if (crossfadeInterval) clearInterval(crossfadeInterval);
+
+                crossfadeInterval = setInterval(function() {
+                    var elapsed = Date.now() - stutterStart;
+                    var p = Math.min(1, elapsed / stutterMs);
+
+                    var pulsePhase = (elapsed % pulseInterval) / pulseInterval;
+                    var gateOn = pulsePhase < 0.65;
+                    var currentVolDesde = gateOn ? Math.round(startVolDesde * (1 - p)) : 0;
+                    var currentVolHacia = Math.round(100 * p);
+
+                    var newVolA = (desdeDeck === 'A') ? currentVolDesde : currentVolHacia;
+                    var newVolB = (desdeDeck === 'A') ? currentVolHacia : currentVolDesde;
+                    aplicarNivelesVolumen(newVolA, newVolB);
+
+                    var faderPos = (desdeDeck === 'A') ? Math.round(p * 100) : Math.round((1 - p) * 100);
+                    document.getElementById('masterCrossfader').value = faderPos;
+
+                    if (p >= 1) {
+                        clearInterval(crossfadeInterval);
+                        crossfadeInterval = null;
+
+                        try {
+                            playerDesde.setVolume(0);
+                            playerDesde.pauseVideo();
+                            playerHacia.setVolume(100);
+                        } catch(e) {}
+
+                        if (cardHacia) cardHacia.classList.add('fx-strobe-flash');
+                        finalizarCrossfade(desdeDeck, haciaDeck);
                     }
-                }
-            }, 50);
+                }, 40);
+
+            } else {
+                // EFECTO 5: CROSSFADE SUAVE ESTÁNDAR
+                try {
+                    playerHacia.setVolume(0);
+                    playerHacia.playVideo();
+                } catch (e) {}
+
+                var startTime = Date.now();
+                var durationMs = durationSec * 1000;
+
+                if (crossfadeInterval) clearInterval(crossfadeInterval);
+
+                crossfadeInterval = setInterval(function() {
+                    var elapsed = Date.now() - startTime;
+                    var progress = Math.min(1, elapsed / durationMs);
+
+                    var currentVolDesde = Math.round(startVolDesde * (1 - progress));
+                    var currentVolHacia = Math.round(100 * progress);
+
+                    var newVolA = (desdeDeck === 'A') ? currentVolDesde : currentVolHacia;
+                    var newVolB = (desdeDeck === 'A') ? currentVolHacia : currentVolDesde;
+
+                    aplicarNivelesVolumen(newVolA, newVolB);
+
+                    var faderPos = (desdeDeck === 'A') ? Math.round(progress * 100) : Math.round((1 - progress) * 100);
+                    document.getElementById('masterCrossfader').value = faderPos;
+
+                    if (progress >= 1) {
+                        clearInterval(crossfadeInterval);
+                        crossfadeInterval = null;
+
+                        try {
+                            playerDesde.setVolume(0);
+                            playerDesde.pauseVideo();
+                            playerHacia.setVolume(100);
+                        } catch (e) {}
+
+                        finalizarCrossfade(desdeDeck, haciaDeck);
+                    }
+                }, 50);
+            }
+        }
+
+        function finalizarCrossfade(desdeDeck, haciaDeck) {
+            isCrossfading = false;
+            crossfadeInterval = null;
+
+            var playerDesde = (desdeDeck === 'A') ? playerA : playerB;
+            var playerHacia = (haciaDeck === 'A') ? playerA : playerB;
+
+            // Restablecer velocidad normal 1.0x en ambos
+            try {
+                if (playerDesde && typeof playerDesde.setPlaybackRate === 'function') playerDesde.setPlaybackRate(1.0);
+                if (playerHacia && typeof playerHacia.setPlaybackRate === 'function') playerHacia.setPlaybackRate(1.0);
+            } catch(e) {}
+
+            // Limpiar clases de animación visual
+            var cardA = document.getElementById('cardDeckA');
+            var cardB = document.getElementById('cardDeckB');
+            var studioBox = document.querySelector('.studio-container');
+
+            if (cardA) cardA.classList.remove('fx-vinyl-brake', 'fx-noise-riser', 'fx-stutter-gate', 'fx-strobe-flash');
+            if (cardB) cardB.classList.remove('fx-vinyl-brake', 'fx-noise-riser', 'fx-stutter-gate', 'fx-strobe-flash');
+            if (studioBox) studioBox.classList.remove('fx-screen-shake');
+
+            actualizarBadgeEstado(desdeDeck, 'Pausado ⏸');
+            actualizarBadgeEstado(haciaDeck, 'En Vivo ▶', 'playing');
+
+            // Alternar speaker activo en UI
+            document.getElementById('cardDeck' + desdeDeck).classList.remove('is-active-speaker');
+            document.getElementById('cardDeck' + haciaDeck).classList.add('is-active-speaker');
+
+            // Si el modo Ping-Pong está activo, alternar la dirección automáticamente
+            var pingPong = document.getElementById('chkPingPong').checked;
+            if (pingPong) {
+                var proximaDireccion = (haciaDeck === 'A') ? 'A_to_B' : 'B_to_A';
+                setDirection(proximaDireccion);
+            }
         }
 
         function aplicarNivelesVolumen(volA, volB) {
@@ -1497,6 +1955,46 @@
                     btn.classList.remove('active');
                 }
             });
+        }
+
+        function seleccionarFX(fx) {
+            selectedTransitionFX = fx;
+
+            var names = {
+                'smooth': '🎧 SUAVE',
+                'vinyl_brake': '🛑 VINILO',
+                'noise_riser': '🌪️ RISER',
+                'drop_slam': '💥 DROP',
+                'stutter_gate': '⚡ STUTTER',
+                'random': '🎲 ALEATORIO'
+            };
+
+            var descs = {
+                'smooth': '💡 <em>Fundido cruzado suave y progresivo de volumen.</em>',
+                'vinyl_brake': '💡 <em>Frena y desacelera el video como tocadiscos con sonido de vinilo.</em>',
+                'noise_riser': '💡 <em>Sintetiza una cortina de ruido blanco ascendente que cubre el cambio.</em>',
+                'drop_slam': '💡 <em>Corte instantáneo en seco con impacto de bajo y flash estroboscópico.</em>',
+                'stutter_gate': '💡 <em>Pulsos rítmicos de volumen descendente antes de cortar.</em>',
+                'random': '💡 <em>Escoge un efecto al azar en cada transición automática.</em>'
+            };
+
+            var lbl = document.getElementById('lblSelectedFX');
+            var desc = document.getElementById('descSelectedFX');
+            if (lbl) lbl.innerText = names[fx] || fx.toUpperCase();
+            if (desc) desc.innerHTML = descs[fx] || '';
+
+            // Actualizar botones chips
+            var chips = document.querySelectorAll('#chipsFX .chip-btn');
+            chips.forEach(function(btn) {
+                if (btn.getAttribute('data-fx') === fx) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Desbloquear audio context si el usuario interactuó
+            WebAudioFXEngine.unlock();
         }
 
         /* =========================================================================
