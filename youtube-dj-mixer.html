@@ -2584,7 +2584,7 @@
 
         body.view-mode-ytmusic .deck-card {
             position: absolute;
-            top: 50%;
+            top: 42%;
             left: 50%;
             transform: translate(-50%, -50%);
             width: 94%;
@@ -2643,27 +2643,9 @@
             transform: none !important;
         }
 
-        /* OVERLAY FLOTANTE CONSOLA DECK EN EL VIDEO */
+        /* OVERLAY FLOTANTE CONSOLA DECK EN EL VIDEO (OCULTO EN MODO LINEAL) */
         .ytm-video-overlay-bar {
-            position: absolute;
-            top: 28px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(10, 10, 14, 0.75);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 20px;
-            padding: 5px 14px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-            opacity: 0.9;
-            transition: opacity 0.2s;
-        }
-        .ytm-video-overlay-bar:hover {
-            opacity: 1;
+            display: none !important;
         }
         .ytm-active-deck-tag {
             font-size: 11px;
@@ -2710,16 +2692,16 @@
             width: 440px;
             min-width: 400px;
             max-width: 460px;
-            background: #08080a;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
+            background: #030303;
+            border: none;
+            border-radius: 0;
             display: flex;
             flex-direction: column;
-            height: calc(100% - 16px);
-            margin: 8px 0;
+            height: 100%;
+            margin: 0;
             overflow: hidden;
             z-index: 5;
-            box-shadow: 0 6px 26px rgba(0, 0, 0, 0.5);
+            box-shadow: none;
         }
 
         /* PESTAÑAS SUPERIORES (IMAGEN 1) */
@@ -2728,7 +2710,7 @@
             align-items: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             padding: 0 16px;
-            background: #08080a;
+            background: #030303;
             gap: 14px;
             flex-shrink: 0;
             white-space: nowrap;
@@ -3013,17 +2995,18 @@
         .ytm-queue-scroll-list {
             flex: 1;
             overflow-y: auto;
-            padding: 4px 10px 14px;
+            padding: 0 4px 14px;
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 0;
         }
         .ytm-queue-item {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 6px 8px;
-            border-radius: 6px;
+            padding: 8px 10px;
+            border-radius: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             cursor: pointer;
             transition: background 0.12s;
             position: relative;
@@ -3034,6 +3017,7 @@
         .ytm-queue-item.is-active {
             background: rgba(255, 255, 255, 0.12);
             border-left: 3px solid #3ea6ff;
+            border-bottom: 1px solid rgba(62, 166, 255, 0.25);
         }
         .ytm-item-playing-overlay {
             position: absolute;
@@ -4188,11 +4172,6 @@
                 <div class="ytm-quick-add-wrap">
                     <span class="ytm-add-icon">➕</span>
                     <input type="text" id="ytmTrackUrlInput" class="ytm-quick-add-input" placeholder="Añadir enlace o ID de YouTube a la cola..." onkeydown="if(event.key==='Enter') ytmAgregarTracks()" />
-                    <select id="ytmTargetDeckSelect" class="ytm-target-select-compact" title="Destino de la canción">
-                        <option value="auto">🎯 Auto</option>
-                        <option value="A">Deck A</option>
-                        <option value="B">Deck B</option>
-                    </select>
                     <button type="button" class="ytm-btn-add-submit" onclick="ytmAgregarTracks()" title="Cargar a la cola">
                         Cargar
                     </button>
@@ -5336,12 +5315,17 @@
             // y prepararla en CUE silenciosa a 00:00 para la siguiente mezcla
             avanzarSiguienteTrackEnCola(desdeDeck, true);
 
-            // Si el modo Ping-Pong está activo, alternar la dirección automáticamente
-            var pingPong = document.getElementById('chkPingPong').checked;
-            if (pingPong) {
+            // Si el modo Ping-Pong está activo o estamos en modo YouTube Music, alternar la dirección automáticamente
+            var pingPongElem = document.getElementById('chkPingPong');
+            var pingPong = pingPongElem ? pingPongElem.checked : true;
+            if (pingPong || currentStudioViewMode === 'ytmusic') {
                 var proximaDireccion = (haciaDeck === 'A') ? 'A_to_B' : 'B_to_A';
                 setDirection(proximaDireccion);
             }
+
+            if (typeof ytmActualizarDeckVisible === 'function') ytmActualizarDeckVisible();
+            if (typeof renderizarYtmQueue === 'function') renderizarYtmQueue();
+            if (typeof ytmActualizarPlayState === 'function') ytmActualizarPlayState();
         }
 
         function aplicarNivelesVolumen(volA, volB) {
@@ -6588,7 +6572,6 @@
                         <div class="ytm-item-thumb-box">
                             <img class="ytm-item-thumb" src="${it.thumbnail}" alt="Thumb" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${it.id}/hqdefault.jpg'" />
                             ${isCurrent ? '<div class="ytm-item-playing-overlay">▶</div>' : ''}
-                            <span class="ytm-item-deck-badge ${it.deck === 'A' ? 'deck-a' : 'deck-b'}">${it.deck}</span>
                         </div>
                         <div class="ytm-item-info">
                             <div class="ytm-item-title ${isCurrent ? 'is-active-title' : ''}" title="${safeItTitle}">${safeItTitle}</div>
@@ -6604,18 +6587,37 @@
 
         function ytmPlaySpecificTrack(deck, index) {
             reproducirTrackDePlaylist(deck, index);
-            if (deck === 'A' && volumeA < 50) {
+            if (deck === 'A') {
                 aplicarNivelesVolumen(100, 0);
                 var xf = document.getElementById('masterCrossfader');
                 if (xf) xf.value = 0;
                 var ytmXf = document.getElementById('ytmCrossfader');
                 if (ytmXf) ytmXf.value = 0;
-            } else if (deck === 'B' && volumeB < 50) {
+                setDirection('A_to_B');
+
+                // Precargar la siguiente canción de la lista lineal en el deck alterno
+                if (playlists['B'] && index < playlists['B'].length) {
+                    currentTrackIndex['B'] = index;
+                    isCueLoading['B'] = true;
+                    crearOActualizarPlayer('B', playlists['B'][index].id, true);
+                    renderizarPlaylistUI('B');
+                }
+            } else if (deck === 'B') {
                 aplicarNivelesVolumen(0, 100);
                 var xf = document.getElementById('masterCrossfader');
                 if (xf) xf.value = 100;
                 var ytmXf = document.getElementById('ytmCrossfader');
                 if (ytmXf) ytmXf.value = 100;
+                setDirection('B_to_A');
+
+                // Precargar la siguiente canción de la lista lineal en el deck alterno
+                var nextA = index + 1;
+                if (playlists['A'] && nextA < playlists['A'].length) {
+                    currentTrackIndex['A'] = nextA;
+                    isCueLoading['A'] = true;
+                    crearOActualizarPlayer('A', playlists['A'][nextA].id, true);
+                    renderizarPlaylistUI('A');
+                }
             }
             if (ytmVideoViewMode === 'auto') {
                 ytmActualizarDeckVisible();
