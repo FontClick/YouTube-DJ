@@ -1255,18 +1255,28 @@
             display: none !important;
         }
 
+        /* URL INPUT BAR SIEMPRE VISIBLE EN CADA DECK */
+        .deck-url-bar {
+            width: 100%;
+            margin-top: 2px;
+        }
+        .deck-url-bar .input-with-button {
+            display: flex;
+            gap: 8px;
+        }
+
         /* =========================================================================
            VISTA CONSOLA DJ HARDWARE (ESTILO DECK FÍSICO / PIONEER / EDJING)
            ========================================================================= */
         body.view-mode-hardware .decks-workspace {
             display: grid;
-            grid-template-columns: minmax(380px, 1fr) 260px minmax(380px, 1fr);
+            grid-template-columns: minmax(380px, 1fr) 340px minmax(380px, 1fr);
             gap: 16px;
             background: radial-gradient(ellipse at 50% 0%, #171a23 0%, #0d0f14 100%);
             border: 2px solid #232838;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 60px rgba(0,0,0,0.9);
             border-radius: 24px;
-            padding: 18px;
+            padding: 16px;
             position: relative;
         }
 
@@ -1454,19 +1464,49 @@
             box-shadow: 0 0 8px rgba(0, 210, 255, 0.25);
         }
 
+        /* DECK MAIN BODY: SIDE-BY-SIDE TEMPO + JOG WHEEL PLATTER */
+        .deck-main-body {
+            width: 100%;
+        }
+        body.view-mode-hardware .deck-main-body {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 4px 0;
+            width: 100%;
+        }
+        body.view-mode-hardware .deck-b .deck-main-body {
+            flex-direction: row-reverse;
+        }
+        body.view-mode-hardware .hw-side-tempo-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 58px;
+            flex-shrink: 0;
+        }
+        body.view-mode-hardware .deck-center-platter-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
         /* JOG WHEEL PLATTER CIRCULAR MASK & STYLING */
         body.view-mode-hardware .video-player-frame {
-            width: 290px;
-            height: 290px;
-            min-height: 290px;
-            max-width: 290px;
-            max-height: 290px;
+            width: 270px;
+            height: 270px;
+            min-height: 270px;
+            max-width: 270px;
+            max-height: 270px;
             border-radius: 50%;
-            margin: 4px auto;
+            margin: 0 auto;
             position: relative;
             overflow: hidden;
             background: #050608;
-            /* Textured Jog Wheel Rim */
             box-shadow: 
                 0 0 0 6px #12141c,
                 0 0 0 10px #242938,
@@ -1474,13 +1514,14 @@
                 0 0 0 14px rgba(0,0,0,0.85),
                 0 14px 34px rgba(0,0,0,0.9);
             border: 2px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         body.view-mode-hardware .deck-a .video-player-frame {
-            border-color: rgba(0, 230, 118, 0.35);
+            border-color: rgba(0, 230, 118, 0.4);
         }
         body.view-mode-hardware .deck-b .video-player-frame {
-            border-color: rgba(0, 210, 255, 0.35);
+            border-color: rgba(0, 210, 255, 0.4);
         }
         body.view-mode-hardware .deck-a.is-active-speaker .video-player-frame {
             box-shadow: 
@@ -1507,6 +1548,32 @@
             transform: translate(-50%, -50%);
             border-radius: 50%;
             object-fit: cover;
+        }
+
+        /* PLACEHOLDER IN HARDWARE JOG WHEEL */
+        body.view-mode-hardware .deck-empty-placeholder {
+            background: radial-gradient(circle at center, #131722 0%, #06070a 100%);
+            border: none;
+            border-radius: 50%;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 32px;
+        }
+        body.view-mode-hardware .deck-empty-placeholder .placeholder-vinyl-icon {
+            font-size: 26px;
+            margin-bottom: 2px;
+            animation: slowSpin 14s linear infinite;
+        }
+        body.view-mode-hardware .deck-empty-placeholder .placeholder-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-dim);
+        }
+        body.view-mode-hardware .deck-empty-placeholder .placeholder-sub {
+            display: none !important;
         }
 
         /* VINYL RECORD OVERLAY (SOLO MÚSICA MODE) */
@@ -1562,8 +1629,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 96px;
-            height: 96px;
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 35%, #1d212b 0%, #0d0f14 70%, #040507 100%);
             border: 3px solid #2d3345;
@@ -1581,7 +1648,7 @@
         }
         .jog-center-hub .bpm-digits {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
             letter-spacing: -0.5px;
             line-height: 1;
@@ -1593,7 +1660,7 @@
             font-weight: 700;
             color: var(--text-muted);
             letter-spacing: 0.6px;
-            margin-top: 3px;
+            margin-top: 2px;
             display: flex;
             align-items: center;
             gap: 3px;
@@ -1607,28 +1674,7 @@
             text-transform: uppercase;
         }
 
-        /* HARDWARE DECK BODY LAYOUT: SIDE TEMPO + PLATTER */
-        .hw-deck-body-layout {
-            display: grid;
-            grid-template-columns: 52px 1fr;
-            gap: 12px;
-            align-items: center;
-        }
-        .deck-b .hw-deck-body-layout {
-            grid-template-columns: 1fr 52px;
-        }
-        .hw-side-tempo-column {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-        .deck-b .hw-side-tempo-column {
-            order: 2;
-        }
-        .deck-b .hw-deck-center-platter {
-            order: 1;
-        }
+        /* SIDE TEMPO COLUMN */
         .hw-tempo-top-btns {
             display: flex;
             gap: 4px;
@@ -1667,18 +1713,18 @@
             writing-mode: bt-lr;
             -webkit-appearance: slider-vertical;
             width: 18px;
-            height: 125px;
+            height: 115px;
             cursor: pointer;
         }
         .hw-tempo-nudge-btn {
             width: 24px;
-            height: 20px;
+            height: 18px;
             border-radius: 4px;
             background: #181b24;
             border: 1px solid #2b3042;
             color: #fff;
             font-weight: 800;
-            font-size: 13px;
+            font-size: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1760,20 +1806,21 @@
         .hw-deck-bottom-bar {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-top: 4px;
+            gap: 10px;
+            margin-top: 2px;
+            width: 100%;
         }
         .deck-b .hw-deck-bottom-bar {
             flex-direction: row-reverse;
         }
         .hw-big-play-btn {
-            width: 58px;
-            height: 58px;
+            width: 52px;
+            height: 52px;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 24px;
             cursor: pointer;
             transition: var(--transition-smooth);
             border: 2px solid;
@@ -1803,22 +1850,22 @@
             flex: 1;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 6px;
+            gap: 5px;
         }
         .hw-pad-btn {
             background: #11131a;
             border: 1px solid #232734;
             color: var(--text-muted);
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 800;
-            padding: 10px 4px;
+            padding: 8px 2px;
             border-radius: 8px;
             cursor: pointer;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 3px;
+            gap: 2px;
+            white-space: nowrap !important;
             transition: var(--transition-smooth);
         }
         .hw-pad-btn:hover {
@@ -1827,11 +1874,11 @@
             border-color: #3b435a;
         }
         .hw-pad-cola {
-            border-color: rgba(0, 210, 255, 0.3);
+            border-color: rgba(0, 210, 255, 0.4);
             color: #00d2ff;
         }
         .deck-a .hw-pad-cola {
-            border-color: rgba(0, 230, 118, 0.3);
+            border-color: rgba(0, 230, 118, 0.4);
             color: #00e676;
         }
         .pad-led {
@@ -1843,12 +1890,12 @@
         .hw-mixer-chassis {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            background: #13151e;
+            gap: 8px;
+            background: #10121a;
             border: 1px solid #232838;
-            border-radius: 20px;
-            padding: 14px 12px;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 30px rgba(0,0,0,0.7);
+            border-radius: 14px;
+            padding: 10px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
         }
         .hw-mixer-top-loads {
             display: flex;
@@ -1856,8 +1903,8 @@
             align-items: center;
         }
         .hw-circle-load {
-            width: 44px;
-            height: 44px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             background: #0f1118;
             border: 2px solid;
@@ -1865,7 +1912,7 @@
             align-items: center;
             justify-content: center;
             gap: 2px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 900;
             cursor: pointer;
             transition: var(--transition-smooth);
@@ -1889,7 +1936,7 @@
             box-shadow: 0 0 16px rgba(0, 210, 255, 0.5);
         }
         .hw-mixer-vol-tag {
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 800;
             color: var(--text-dim);
             letter-spacing: 1px;
@@ -1900,49 +1947,41 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #0c0e14;
-            border: 1px solid #1c202c;
-            border-radius: 14px;
-            padding: 10px 8px;
+            background: #090a0e;
+            border: 1px solid #1a1c24;
+            border-radius: 12px;
+            padding: 8px 10px;
         }
         .hw-vert-fader-column {
             display: flex;
             flex-direction: column;
             align-items: center;
-            position: relative;
         }
         .hw-vert-vol-slider {
             writing-mode: bt-lr;
             -webkit-appearance: slider-vertical;
             width: 22px;
-            height: 140px;
+            height: 120px;
             cursor: pointer;
         }
-        .slider-a::-webkit-slider-thumb {
-            background: #00e676;
-        }
-        .slider-b::-webkit-slider-thumb {
-            background: #00d2ff;
-        }
-
         .hw-dual-led-ladder {
             display: flex;
             gap: 8px;
-            background: #07080b;
+            background: #050608;
             padding: 6px 10px;
             border-radius: 8px;
-            border: 1px solid #161922;
+            border: 1px solid #14161f;
         }
         .hw-led-col {
             display: flex;
             flex-direction: column-reverse;
-            gap: 3px;
+            gap: 2px;
         }
         .led-dot {
             width: 12px;
-            height: 5px;
-            border-radius: 2px;
-            background: #171922;
+            height: 4px;
+            border-radius: 1px;
+            background: #151821;
             transition: background 0.08s ease, box-shadow 0.08s ease;
         }
         .led-dot.green.lit {
@@ -1962,164 +2001,34 @@
             box-shadow: 0 0 8px #ff1744;
         }
 
-        /* HARDWARE SAMPLER / TRIGGER ROW */
-        .hw-sampler-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+        /* IN CLASSIC MODE: RESTORE FULL CONTAINER SIZES */
+        body.view-mode-classic .hw-deck-body-layout,
+        body.view-mode-classic .deck-main-body {
+            display: block !important;
         }
-        .hw-sampler-btn {
-            background: #181b24;
-            border: 1px solid #282f42;
-            color: #fff;
-            border-radius: 8px;
-            padding: 8px 4px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: var(--transition-smooth);
+        body.view-mode-classic .hw-side-tempo-column {
+            display: none !important;
         }
-        .hw-sampler-btn:hover {
-            background: #252b3d;
-            border-color: #3b4662;
-            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
-        }
-        .hw-sampler-btn small {
-            font-size: 9px;
-            color: var(--cyan-primary);
-        }
-
-        .hw-fx-compact-strip {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #0c0e14;
-            border: 1px solid #1c202c;
-            border-radius: 8px;
-            padding: 6px 10px;
-        }
-        .hw-fx-pill {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .hw-fx-pill strong {
-            color: var(--amber-accent);
-        }
-        .hw-timer-pill {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            font-weight: 800;
-            color: #00e676;
-        }
-
-        /* HARDWARE CROSSFADER CHASSIS */
-        .hw-crossfader-chassis {
-            background: #090a0f;
-            border: 1px solid #1a1e29;
-            border-radius: 12px;
-            padding: 8px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .hw-cf-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 10px;
-            font-weight: 800;
-        }
-        .hw-cf-deck-a { color: #00e676; }
-        .hw-cf-deck-b { color: #00d2ff; }
-        .hw-cf-center { color: var(--text-dim); }
-        .hw-cf-slider-track {
+        body.view-mode-classic .deck-center-platter-wrap {
+            display: block;
             width: 100%;
         }
-        #hwMasterCrossfader {
-            width: 100%;
-            -webkit-appearance: none;
-            appearance: none;
-            height: 8px;
-            border-radius: 4px;
-            background: linear-gradient(to right, #00e676 0%, #1e2230 50%, #00d2ff 100%);
-            outline: none;
-            cursor: pointer;
+        body.view-mode-classic .video-player-frame {
+            width: 100% !important;
+            height: 310px !important;
+            min-height: 250px !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            border-radius: var(--radius-sm) !important;
+            box-shadow: none !important;
+            margin: 0 !important;
         }
-        #hwMasterCrossfader::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 30px;
-            border-radius: 4px;
-            background: linear-gradient(180deg, #e0e4ec 0%, #7d8495 100%);
-            border: 1px solid #fff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.8);
-            cursor: ew-resize;
-        }
-
-        /* SLIDE-OUT HARDWARE QUEUE DRAWER */
-        .hw-queue-drawer {
-            position: absolute;
-            bottom: 8px;
-            left: 8px;
-            right: 8px;
-            background: #11141c;
-            border: 2px solid #2d3448;
-            border-radius: 16px;
-            padding: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.95);
-            z-index: 50;
-            display: none;
-            flex-direction: column;
-            gap: 8px;
-            animation: slideUpDrawer 0.22s ease-out;
-        }
-        .hw-queue-drawer.is-open {
-            display: flex;
-        }
-        @keyframes slideUpDrawer {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        .hw-drawer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-            font-weight: 800;
-            color: #fff;
-        }
-        .hw-drawer-close {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 16px;
-            cursor: pointer;
-            padding: 2px 6px;
-        }
-        .hw-drawer-close:hover {
-            color: #ff0055;
-        }
-        .hw-drawer-input-row {
-            display: flex;
-            gap: 6px;
-        }
-        .hw-drawer-items-scroll {
-            max-height: 180px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+        body.view-mode-classic .video-player-frame iframe {
+            width: 100% !important;
+            height: 100% !important;
+            position: static !important;
+            transform: none !important;
+            border-radius: var(--radius-sm) !important;
         }
     </style>
 
@@ -2218,6 +2127,7 @@
             
             <!-- ================= DECK A ================= -->
             <div class="deck-card deck-a is-active-speaker" id="cardDeckA">
+                <!-- 1. ENCABEZADO -->
                 <div class="deck-header-row">
                     <div class="deck-title-group">
                         <span class="deck-badge">DECK A</span>
@@ -2226,16 +2136,26 @@
                     <span id="channelVolA" class="channel-vol-display">100% VOL</span>
                 </div>
 
-                <!-- SELECTOR DE MODO DE PLATO: VIDEO EN PLATO vs SOLO MÚSICA (HARDWARE ONLY) -->
+                <!-- 2. SELECTOR DE MODO DE PLATO (HARDWARE ONLY) -->
                 <div class="hw-platter-mode-row hw-only">
                     <button type="button" class="btn-platter-mode active" id="btnPlatterVideoA" onclick="setPlatterMode('A', 'video')">📹 Video en Plato</button>
                     <button type="button" class="btn-platter-mode" id="btnPlatterAudioA" onclick="setPlatterMode('A', 'audio')">🎵 Solo Música (Vinilo)</button>
                 </div>
 
-                <!-- DISPOSICIÓN HARDWARE: COLUMNA TEMPO + PLATO CIRCULAR JOG WHEEL -->
-                <div class="hw-deck-body-layout hw-only">
-                    <!-- COLUMNA LATERAL TEMPO / PITCH / SYNC / CUE -->
-                    <div class="hw-side-tempo-column">
+                <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-url-bar">
+                    <div class="input-with-button">
+                        <input type="text" id="urlInputA" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('A')">
+                        <button type="button" class="btn-load-track" onclick="agregarTrackOLista('A')">
+                            ➕ Cargar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. CUERPO PRINCIPAL: COLUMNA TEMPO + JOG WHEEL PLATTER ALINEADOS -->
+                <div class="deck-main-body">
+                    <!-- COLUMNA TEMPO / PITCH / SYNC / CUE (HW ONLY) -->
+                    <div class="hw-side-tempo-column hw-only">
                         <div class="hw-tempo-top-btns">
                             <button type="button" class="hw-mini-btn" title="Pitch Lock">🔒</button>
                             <button type="button" class="hw-mini-btn" title="Reset Tempo" onclick="resetTempoDeck('A')">↺</button>
@@ -2256,34 +2176,31 @@
                         </div>
                     </div>
 
-                    <!-- PLATO JOG WHEEL CIRCULAR (ALOJA EL REPRODUCTOR YOUTUBE COMPARTIDO) -->
-                    <div class="hw-deck-center-platter">
-                        <!-- El contenedor .video-player-frame se adapta dinámicamente -->
-                    </div>
-                </div>
+                    <!-- PLATTER CIRCULAR / PANTALLA RECTANGULAR COMPARTIDA -->
+                    <div class="deck-center-platter-wrap">
+                        <div class="video-player-frame" id="frameWrapperA">
+                            <div id="playerContainerA" class="yt-target">
+                                <div class="deck-empty-placeholder" id="placeholderDeckA">
+                                    <div class="placeholder-vinyl-icon">💿</div>
+                                    <div class="placeholder-title">DECK A Vacío</div>
+                                    <div class="placeholder-sub classic-only">Pega una URL de YouTube para cargar</div>
+                                </div>
+                            </div>
 
-                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE (COMPARTIDO ENTRE VISTAS) -->
-                <div class="video-player-frame" id="frameWrapperA">
-                    <div id="playerContainerA" class="yt-target">
-                        <div class="deck-empty-placeholder" id="placeholderDeckA">
-                            <div class="placeholder-vinyl-icon">💿</div>
-                            <div class="placeholder-title">DECK A Vacío</div>
-                            <div class="placeholder-sub">Pega una URL de YouTube para cargar</div>
+                            <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
+                            <div class="platter-vinyl-overlay" id="vinylOverlayA"></div>
+
+                            <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
+                            <div class="jog-center-hub hw-only" id="jogHubA">
+                                <div class="bpm-digits" id="jogBpmA">87.9</div>
+                                <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
+                                <div class="jog-hub-sub" id="jogStatusA">READY</div>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
-                    <div class="platter-vinyl-overlay" id="vinylOverlayA"></div>
-
-                    <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
-                    <div class="jog-center-hub hw-only" id="jogHubA">
-                        <div class="bpm-digits" id="jogBpmA">87.9</div>
-                        <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
-                        <div class="jog-hub-sub" id="jogStatusA">READY</div>
-                    </div>
                 </div>
 
-                <!-- RELOJ Y TIEMPO (CLASSIC ONLY) -->
+                <!-- 5. RELOJ Y TIEMPO (CLASSIC ONLY) -->
                 <div class="time-tracker-box classic-only">
                     <div class="time-text-row">
                         <span class="time-current" id="timeCurrentA">00:00</span>
@@ -2294,7 +2211,7 @@
                     </div>
                 </div>
 
-                <!-- VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
+                <!-- 6. VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
                 <div class="vol-meter-card classic-only">
                     <div class="vol-meta-row">
                         <span class="vol-meta-label">VOLUMEN REAL YOUTUBE</span>
@@ -2305,42 +2222,17 @@
                     </div>
                 </div>
 
-                <!-- CONTROLES CLÁSICOS DE TRANSPORTE Y CARGA (CLASSIC ONLY) -->
-                <div class="deck-controls-bottom classic-only">
-                    <div class="deck-actions-group">
-                        <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('A')">
-                            <span id="playIconA">▶</span> <span id="playTextA">Play</span>
-                        </button>
-                        <button type="button" class="btn-transport" onclick="reiniciarDeck('A')">
-                            <span>⏮</span> Reiniciar
-                        </button>
-                    </div>
-
-                    <div class="deck-load-form">
-                        <div class="input-with-button">
-                            <input type="text" id="urlInputA" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('A')">
-                            <button type="button" class="btn-load-track" onclick="agregarTrackOLista('A')">
-                                ➕ Agregar
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- PLAYLIST / COLA DE REPRODUCCIÓN CONTINUA DECK A -->
-                    <div class="deck-playlist-box">
-                        <div class="playlist-header-row">
-                            <div class="playlist-header-left">
-                                <span>📋 COLA CONTINUA</span>
-                                <span id="queueCountA" class="queue-count-pill">0 temas</span>
-                            </div>
-                            <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('A')" title="Vaciar cola de Deck A">🗑️ Limpiar</button>
-                        </div>
-                        <div class="playlist-items-scroll" id="playlistItemsA">
-                            <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
-                        </div>
-                    </div>
+                <!-- 7. BOTONES CLÁSICOS DE TRANSPORTE (CLASSIC ONLY) -->
+                <div class="deck-actions-group classic-only">
+                    <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('A')">
+                        <span id="playIconA">▶</span> <span id="playTextA">Play</span>
+                    </button>
+                    <button type="button" class="btn-transport" onclick="reiniciarDeck('A')">
+                        <span>⏮</span> Reiniciar
+                    </button>
                 </div>
 
-                <!-- HARDWARE BOTTOM CONTROLS: BIG PLAY BUTTON + PADS BAR (HW ONLY) -->
+                <!-- 8. CONTROLES DE HARDWARE: BOTÓN PLAY GIGANTE + PADS (HW ONLY) -->
                 <div class="hw-deck-bottom-bar hw-only">
                     <button type="button" class="hw-big-play-btn play-a" id="hwBigPlayA" onclick="togglePlayDeck('A')">
                         <span id="hwPlayIconA">▶</span>
@@ -2350,29 +2242,30 @@
                         <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
                         <button type="button" class="hw-pad-btn" onclick="triggerCueSet('A')">HOT CUE</button>
-                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="toggleHwQueueDrawer('A')">📋 COLA (<span id="hwQueueBadgeA">0</span>)</button>
+                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxA').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeA">0</span>)</button>
                     </div>
                 </div>
 
-                <!-- SLIDE-OUT HARDWARE QUEUE DRAWER DECK A -->
-                <div class="hw-queue-drawer" id="hwQueueDrawerA">
-                    <div class="hw-drawer-header">
-                        <span>📋 COLA CONTINUA - DECK A</span>
-                        <button type="button" class="hw-drawer-close" onclick="toggleHwQueueDrawer('A')">✕</button>
+                <!-- 9. PLAYLIST / COLA DE REPRODUCCIÓN CONTINUA (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-playlist-box" id="playlistBoxA">
+                    <div class="playlist-header-row">
+                        <div class="playlist-header-left">
+                            <span>📋 COLA CONTINUA</span>
+                            <span id="queueCountA" class="queue-count-pill">0 temas</span>
+                        </div>
+                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('A')" title="Vaciar cola de Deck A">🗑️ Limpiar</button>
                     </div>
-                    <div class="hw-drawer-input-row">
-                        <input type="text" id="hwUrlInputA" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOListaDesdeHw('A')">
-                        <button type="button" class="btn-load-track" onclick="agregarTrackOListaDesdeHw('A')">➕ Cargar</button>
+                    <div class="playlist-items-scroll" id="playlistItemsA">
+                        <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
                     </div>
-                    <div class="hw-drawer-items-scroll" id="hwPlaylistItemsA"></div>
                 </div>
             </div>
 
             <!-- ================= COCKPIT CENTRAL TOWER (340px) ================= -->
             <div class="cockpit-center-tower">
                 
-                <!-- 1. PANTALLA HUD CENTRAL DIGITAL (CLASSIC ONLY) -->
-                <div class="cockpit-hud-screen classic-only">
+                <!-- 1. PANTALLA HUD CENTRAL DIGITAL (EN AMBOS MODOS) -->
+                <div class="cockpit-hud-screen">
                     <div class="hud-top-meta">
                         <span class="hud-tag">MASTER HUD</span>
                         <span class="hud-fx-indicator" id="lblSelectedFX">🎲 ALEATORIO</span>
@@ -2385,116 +2278,18 @@
                     </div>
                 </div>
 
-                <!-- 2. GRAN BOTÓN SLAM DE MEZCLA (CLASSIC ONLY) -->
-                <div class="cockpit-slam-wrapper classic-only">
-                    <button type="button" class="btn-cockpit-slam" id="btnManualCrossfade" onclick="ejecutarCrossfadeManual()">
-                        <div class="slam-inner">
-                            <div class="slam-icon-badge">🔀</div>
-                            <div class="slam-text-group">
-                                <span id="btnManualCrossfadeText" class="slam-main-title">MEZCLAR AHORA (A ➔ B)</span>
-                                <span class="slam-sub-title">DISPARO MANUAL INMEDIATO ⚡</span>
-                            </div>
-                        </div>
-                    </button>
-                </div>
-
-                <!-- 3. MASTER CROSSFADER HORIZONTAL (CLASSIC ONLY) -->
-                <div class="cockpit-fader-card classic-only">
-                    <div class="fader-header">
-                        <span class="fader-title">CROSSFADER MAESTRO</span>
-                        <div class="fader-deck-tags">
-                            <span class="tag-a">A</span>
-                            <span class="tag-mid">MID</span>
-                            <span class="tag-b">B</span>
-                        </div>
-                    </div>
-                    <div class="fader-track-wrap">
-                        <input type="range" id="masterCrossfader" min="0" max="100" value="0" step="1" oninput="moverCrossfaderManual(this.value)">
-                    </div>
-                    <div class="fader-scale-ticks">
-                        <span>100% A</span>
-                        <span>50/50</span>
-                        <span>100% B</span>
-                    </div>
-                </div>
-
-                <!-- 4. MATRIZ DE EFECTOS (CLASSIC ONLY) -->
-                <div class="cockpit-sub-card classic-only">
-                    <div class="sub-card-title">
-                        <span>⚡ EFECTOS DE TRANSICIÓN (FX)</span>
-                    </div>
-                    <div class="cockpit-chips-grid" id="chipsFX">
-                        <button type="button" class="chip-btn" data-fx="smooth" onclick="seleccionarFX('smooth')">🎧 Suave</button>
-                        <button type="button" class="chip-btn" data-fx="vinyl_brake" onclick="seleccionarFX('vinyl_brake')">🛑 Vinilo</button>
-                        <button type="button" class="chip-btn" data-fx="noise_riser" onclick="seleccionarFX('noise_riser')">🌪️ Riser</button>
-                        <button type="button" class="chip-btn" data-fx="drop_slam" onclick="seleccionarFX('drop_slam')">💥 Drop</button>
-                        <button type="button" class="chip-btn" data-fx="stutter_gate" onclick="seleccionarFX('stutter_gate')">⚡ Stutter</button>
-                        <button type="button" class="chip-btn active chip-random" data-fx="random" onclick="seleccionarFX('random')">🎲 Aleatorio</button>
-                    </div>
-                    <div id="descSelectedFX" class="cockpit-fx-desc">
-                        💡 <em>Escoge un efecto al azar en cada transición automática.</em>
-                    </div>
-                </div>
-
-                <!-- 5. SELECTORES DE AUTOMATIZACIÓN RÁPIDA (CLASSIC ONLY) -->
-                <div class="cockpit-sub-card classic-only">
-                    <div class="sub-card-title">
-                        <span>⚙️ AJUSTES DE AUTO-DJ</span>
-                    </div>
-
-                    <div class="direction-button-group">
-                        <button type="button" id="btnDirAtoB" class="btn-direction active-a-to-b" onclick="setDirection('A_to_B')">
-                            <span>🔵 A ➔ B</span>
-                        </button>
-                        <button type="button" id="btnDirBtoA" class="btn-direction" onclick="setDirection('B_to_A')">
-                            <span>🟣 B ➔ A</span>
-                        </button>
-                    </div>
-
-                    <div class="setting-mini-row">
-                        <div class="setting-mini-label">
-                            <span>Iniciar mezcla:</span>
-                            <strong id="lblTriggerSeconds" class="config-label-highlight">20 seg</strong>
-                        </div>
-                        <input type="range" id="rngTriggerSeconds" min="3" max="45" value="20" step="1" oninput="actualizarTriggerSeconds(this.value)">
-                        <div class="quick-chips" id="chipsTrigger">
-                            <button type="button" class="chip-btn" data-val="5" onclick="actualizarTriggerSeconds(5)">5s</button>
-                            <button type="button" class="chip-btn" data-val="10" onclick="actualizarTriggerSeconds(10)">10s</button>
-                            <button type="button" class="chip-btn" data-val="15" onclick="actualizarTriggerSeconds(15)">15s</button>
-                            <button type="button" class="chip-btn active" data-val="20" onclick="actualizarTriggerSeconds(20)">20s</button>
-                            <button type="button" class="chip-btn" data-val="30" onclick="actualizarTriggerSeconds(30)">30s</button>
-                        </div>
-                    </div>
-
-                    <div class="setting-mini-row" style="margin-top: 6px;">
-                        <div class="setting-mini-label">
-                            <span>Duración crossfade:</span>
-                            <strong id="lblFadeDuration" class="config-label-highlight">12 seg</strong>
-                        </div>
-                        <input type="range" id="rngFadeDuration" min="1" max="20" value="12" step="1" oninput="actualizarFadeDuration(this.value)">
-                        <div class="quick-chips" id="chipsFade">
-                            <button type="button" class="chip-btn" data-val="3" onclick="actualizarFadeDuration(3)">3s</button>
-                            <button type="button" class="chip-btn" data-val="5" onclick="actualizarFadeDuration(5)">5s</button>
-                            <button type="button" class="chip-btn" data-val="8" onclick="actualizarFadeDuration(8)">8s</button>
-                            <button type="button" class="chip-btn active" data-val="12" onclick="actualizarFadeDuration(12)">12s (Club)</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ================= HARDWARE MIXER CHASSIS (HW ONLY) ================= -->
+                <!-- 2. HARDWARE MIXER CHASSIS: FADERS VERTICALES + LED VU METERS (HW ONLY) -->
                 <div class="hw-mixer-chassis hw-only">
-                    <!-- BOTONES SUPERIORES CIRCULARES + 🎵 -->
                     <div class="hw-mixer-top-loads">
-                        <button type="button" class="hw-circle-load load-a" onclick="toggleHwQueueDrawer('A')" title="Cargar canciones Deck A">
+                        <button type="button" class="hw-circle-load load-a" onclick="document.getElementById('urlInputA').focus()" title="Cargar canciones Deck A">
                             <span>+</span>🎵
                         </button>
-                        <span class="hw-mixer-vol-tag">VOL</span>
-                        <button type="button" class="hw-circle-load load-b" onclick="toggleHwQueueDrawer('B')" title="Cargar canciones Deck B">
+                        <span class="hw-mixer-vol-tag">VOLUMEN CANALES</span>
+                        <button type="button" class="hw-circle-load load-b" onclick="document.getElementById('urlInputB').focus()" title="Cargar canciones Deck B">
                             <span>+</span>🎵
                         </button>
                     </div>
 
-                    <!-- FADERS VERTICALES + VÚMETRO DOBLE LED ESTÉREO -->
                     <div class="hw-faders-and-meters-row">
                         <div class="hw-vert-fader-column fader-col-a">
                             <input type="range" class="hw-vert-vol-slider slider-a" id="hwVolSliderA" min="0" max="100" value="100" oninput="cambiarVolumenVertical('A', this.value)">
@@ -2536,38 +2331,103 @@
                             <input type="range" class="hw-vert-vol-slider slider-b" id="hwVolSliderB" min="0" max="100" value="0" oninput="cambiarVolumenVertical('B', this.value)">
                         </div>
                     </div>
+                </div>
 
-                    <!-- BOTONES SAMPLER / DISPARO AUTOMIX -->
-                    <div class="hw-sampler-row">
-                        <button type="button" class="hw-sampler-btn" onclick="ejecutarCrossfadeManual()">
-                            <span>MEZCLAR</span>
-                            <small id="hwMezclarSub">A ➔ B</small>
+                <!-- 3. GRAN BOTÓN SLAM DE MEZCLA (EN AMBOS MODOS) -->
+                <div class="cockpit-slam-wrapper">
+                    <button type="button" class="btn-cockpit-slam" id="btnManualCrossfade" onclick="ejecutarCrossfadeManual()">
+                        <div class="slam-inner">
+                            <div class="slam-icon-badge">🔀</div>
+                            <div class="slam-text-group">
+                                <span id="btnManualCrossfadeText" class="slam-main-title">MEZCLAR AHORA (A ➔ B)</span>
+                                <span class="slam-sub-title">DISPARO MANUAL INMEDIATO ⚡</span>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- 4. MASTER CROSSFADER HORIZONTAL (EN AMBOS MODOS) -->
+                <div class="cockpit-fader-card">
+                    <div class="fader-header">
+                        <span class="fader-title">CROSSFADER MAESTRO</span>
+                        <div class="fader-deck-tags">
+                            <span class="tag-a">A</span>
+                            <span class="tag-mid">MID</span>
+                            <span class="tag-b">B</span>
+                        </div>
+                    </div>
+                    <div class="fader-track-wrap">
+                        <input type="range" id="masterCrossfader" min="0" max="100" value="0" step="1" oninput="moverCrossfaderManual(this.value)">
+                    </div>
+                    <div class="fader-scale-ticks">
+                        <span>100% A</span>
+                        <span>50/50</span>
+                        <span>100% B</span>
+                    </div>
+                </div>
+
+                <!-- 5. MATRIZ DE EFECTOS DE TRANSICIÓN (FX) (EN AMBOS MODOS) -->
+                <div class="cockpit-sub-card">
+                    <div class="sub-card-title">
+                        <span>⚡ EFECTOS DE TRANSICIÓN (FX)</span>
+                    </div>
+                    <div class="cockpit-chips-grid" id="chipsFX">
+                        <button type="button" class="chip-btn" data-fx="smooth" onclick="seleccionarFX('smooth')">🎧 Suave</button>
+                        <button type="button" class="chip-btn" data-fx="vinyl_brake" onclick="seleccionarFX('vinyl_brake')">🛑 Vinilo</button>
+                        <button type="button" class="chip-btn" data-fx="noise_riser" onclick="seleccionarFX('noise_riser')">🌪️ Riser</button>
+                        <button type="button" class="chip-btn" data-fx="drop_slam" onclick="seleccionarFX('drop_slam')">💥 Drop</button>
+                        <button type="button" class="chip-btn" data-fx="stutter_gate" onclick="seleccionarFX('stutter_gate')">⚡ Stutter</button>
+                        <button type="button" class="chip-btn active chip-random" data-fx="random" onclick="seleccionarFX('random')">🎲 Aleatorio</button>
+                    </div>
+                    <div id="descSelectedFX" class="cockpit-fx-desc">
+                        💡 <em>Escoge un efecto al azar en cada transición automática.</em>
+                    </div>
+                </div>
+
+                <!-- 6. SELECTORES DE AUTOMATIZACIÓN RÁPIDA (DIRECCIÓN, TIEMPO, DURACIÓN) (EN AMBOS MODOS) -->
+                <div class="cockpit-sub-card">
+                    <div class="sub-card-title">
+                        <span>⚙️ AJUSTES DE AUTO-DJ</span>
+                    </div>
+
+                    <!-- DIRECCIÓN -->
+                    <div class="direction-button-group">
+                        <button type="button" id="btnDirAtoB" class="btn-direction active-a-to-b" onclick="setDirection('A_to_B')">
+                            <span>🔵 A ➔ B</span>
                         </button>
-                        <button type="button" class="hw-sampler-btn" onclick="WebAudioFXEngine.playDropImpact()">
-                            <span>SAMPLER</span>
-                            <small>💥 DROP</small>
+                        <button type="button" id="btnDirBtoA" class="btn-direction" onclick="setDirection('B_to_A')">
+                            <span>🟣 B ➔ A</span>
                         </button>
                     </div>
 
-                    <!-- SELECTOR DE EFECTO FX RÁPIDO & TIMER -->
-                    <div class="hw-fx-compact-strip">
-                        <button type="button" class="hw-fx-pill" id="hwFxPill" onclick="rotarFX()" title="Clic para alternar efecto de sonido">
-                            <span>FX:</span> <strong id="hwFxName">🎲 ALEATORIO</strong>
-                        </button>
-                        <div class="hw-timer-pill">
-                            <span id="hwCountdownDigits">--:--</span>
+                    <!-- DISPARO ANTES DEL FINAL -->
+                    <div class="setting-mini-row">
+                        <div class="setting-mini-label">
+                            <span>Iniciar mezcla:</span>
+                            <strong id="lblTriggerSeconds" class="config-label-highlight">20 seg</strong>
+                        </div>
+                        <input type="range" id="rngTriggerSeconds" min="3" max="45" value="20" step="1" oninput="actualizarTriggerSeconds(this.value)">
+                        <div class="quick-chips" id="chipsTrigger">
+                            <button type="button" class="chip-btn" data-val="5" onclick="actualizarTriggerSeconds(5)">5s</button>
+                            <button type="button" class="chip-btn" data-val="10" onclick="actualizarTriggerSeconds(10)">10s</button>
+                            <button type="button" class="chip-btn" data-val="15" onclick="actualizarTriggerSeconds(15)">15s</button>
+                            <button type="button" class="chip-btn active" data-val="20" onclick="actualizarTriggerSeconds(20)">20s</button>
+                            <button type="button" class="chip-btn" data-val="30" onclick="actualizarTriggerSeconds(30)">30s</button>
                         </div>
                     </div>
 
-                    <!-- CROSSFADER HORIZONTAL MAESTRO DE HARDWARE -->
-                    <div class="hw-crossfader-chassis">
-                        <div class="hw-cf-header">
-                            <span class="hw-cf-deck-a">&lt; A</span>
-                            <span class="hw-cf-center">MID</span>
-                            <span class="hw-cf-deck-b">B &gt;</span>
+                    <!-- DURACIÓN DEL FUNDIDO -->
+                    <div class="setting-mini-row" style="margin-top: 6px;">
+                        <div class="setting-mini-label">
+                            <span>Duración crossfade:</span>
+                            <strong id="lblFadeDuration" class="config-label-highlight">12 seg</strong>
                         </div>
-                        <div class="hw-cf-slider-track">
-                            <input type="range" id="hwMasterCrossfader" min="0" max="100" value="0" step="1" oninput="moverCrossfaderDesdeHw(this.value)">
+                        <input type="range" id="rngFadeDuration" min="1" max="20" value="12" step="1" oninput="actualizarFadeDuration(this.value)">
+                        <div class="quick-chips" id="chipsFade">
+                            <button type="button" class="chip-btn" data-val="3" onclick="actualizarFadeDuration(3)">3s</button>
+                            <button type="button" class="chip-btn" data-val="5" onclick="actualizarFadeDuration(5)">5s</button>
+                            <button type="button" class="chip-btn" data-val="8" onclick="actualizarFadeDuration(8)">8s</button>
+                            <button type="button" class="chip-btn active" data-val="12" onclick="actualizarFadeDuration(12)">12s (Club)</button>
                         </div>
                     </div>
                 </div>
@@ -2576,6 +2436,7 @@
 
             <!-- ================= DECK B ================= -->
             <div class="deck-card deck-b" id="cardDeckB">
+                <!-- 1. ENCABEZADO -->
                 <div class="deck-header-row">
                     <div class="deck-title-group">
                         <span class="deck-badge">DECK B</span>
@@ -2584,21 +2445,49 @@
                     <span id="channelVolB" class="channel-vol-display">0% VOL</span>
                 </div>
 
-                <!-- SELECTOR DE MODO DE PLATO: VIDEO EN PLATO vs SOLO MÚSICA (HARDWARE ONLY) -->
+                <!-- 2. SELECTOR DE MODO DE PLATO (HARDWARE ONLY) -->
                 <div class="hw-platter-mode-row hw-only">
                     <button type="button" class="btn-platter-mode active" id="btnPlatterVideoB" onclick="setPlatterMode('B', 'video')">📹 Video en Plato</button>
                     <button type="button" class="btn-platter-mode" id="btnPlatterAudioB" onclick="setPlatterMode('B', 'audio')">🎵 Solo Música (Vinilo)</button>
                 </div>
 
-                <!-- DISPOSICIÓN HARDWARE: PLATO CIRCULAR + COLUMNA TEMPO -->
-                <div class="hw-deck-body-layout hw-only">
-                    <!-- PLATO JOG WHEEL CIRCULAR DECK B -->
-                    <div class="hw-deck-center-platter">
-                        <!-- El contenedor .video-player-frame se adapta dinámicamente -->
+                <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-url-bar">
+                    <div class="input-with-button">
+                        <input type="text" id="urlInputB" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('B')">
+                        <button type="button" class="btn-load-track" onclick="agregarTrackOLista('B')">
+                            ➕ Cargar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. CUERPO PRINCIPAL: JOG WHEEL PLATTER + COLUMNA TEMPO ALINEADOS -->
+                <div class="deck-main-body">
+                    <!-- PLATTER CIRCULAR / PANTALLA RECTANGULAR COMPARTIDA -->
+                    <div class="deck-center-platter-wrap">
+                        <div class="video-player-frame" id="frameWrapperB">
+                            <div id="playerContainerB" class="yt-target">
+                                <div class="deck-empty-placeholder" id="placeholderDeckB">
+                                    <div class="placeholder-vinyl-icon">💿</div>
+                                    <div class="placeholder-title">DECK B Vacío</div>
+                                    <div class="placeholder-sub classic-only">Pega una URL de YouTube para cargar</div>
+                                </div>
+                            </div>
+
+                            <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
+                            <div class="platter-vinyl-overlay" id="vinylOverlayB"></div>
+
+                            <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
+                            <div class="jog-center-hub hw-only" id="jogHubB">
+                                <div class="bpm-digits" id="jogBpmB">87.9</div>
+                                <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
+                                <div class="jog-hub-sub" id="jogStatusB">READY</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- COLUMNA LATERAL TEMPO / PITCH / SYNC / CUE -->
-                    <div class="hw-side-tempo-column">
+                    <!-- COLUMNA TEMPO / PITCH / SYNC / CUE (HW ONLY) -->
+                    <div class="hw-side-tempo-column hw-only">
                         <div class="hw-tempo-top-btns">
                             <button type="button" class="hw-mini-btn" title="Pitch Lock">🔒</button>
                             <button type="button" class="hw-mini-btn" title="Reset Tempo" onclick="resetTempoDeck('B')">↺</button>
@@ -2620,28 +2509,7 @@
                     </div>
                 </div>
 
-                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE (COMPARTIDO ENTRE VISTAS) -->
-                <div class="video-player-frame" id="frameWrapperB">
-                    <div id="playerContainerB" class="yt-target">
-                        <div class="deck-empty-placeholder" id="placeholderDeckB">
-                            <div class="placeholder-vinyl-icon">💿</div>
-                            <div class="placeholder-title">DECK B Vacío</div>
-                            <div class="placeholder-sub">Pega una URL de YouTube para cargar</div>
-                        </div>
-                    </div>
-
-                    <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
-                    <div class="platter-vinyl-overlay" id="vinylOverlayB"></div>
-
-                    <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
-                    <div class="jog-center-hub hw-only" id="jogHubB">
-                        <div class="bpm-digits" id="jogBpmB">87.9</div>
-                        <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
-                        <div class="jog-hub-sub" id="jogStatusB">READY</div>
-                    </div>
-                </div>
-
-                <!-- RELOJ Y TIEMPO (CLASSIC ONLY) -->
+                <!-- 5. RELOJ Y TIEMPO (CLASSIC ONLY) -->
                 <div class="time-tracker-box classic-only">
                     <div class="time-text-row">
                         <span class="time-current" id="timeCurrentB">00:00</span>
@@ -2652,7 +2520,7 @@
                     </div>
                 </div>
 
-                <!-- VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
+                <!-- 6. VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
                 <div class="vol-meter-card classic-only">
                     <div class="vol-meta-row">
                         <span class="vol-meta-label">VOLUMEN REAL YOUTUBE</span>
@@ -2663,66 +2531,42 @@
                     </div>
                 </div>
 
-                <!-- CONTROLES CLÁSICOS DE TRANSPORTE Y CARGA (CLASSIC ONLY) -->
-                <div class="deck-controls-bottom classic-only">
-                    <div class="deck-actions-group">
-                        <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('B')">
-                            <span id="playIconB">▶</span> <span id="playTextB">Play</span>
-                        </button>
-                        <button type="button" class="btn-transport" onclick="reiniciarDeck('B')">
-                            <span>⏮</span> Reiniciar
-                        </button>
-                    </div>
-
-                    <div class="deck-load-form">
-                        <div class="input-with-button">
-                            <input type="text" id="urlInputB" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('B')">
-                            <button type="button" class="btn-load-track" onclick="agregarTrackOLista('B')">
-                                ➕ Agregar
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- PLAYLIST / COLA DE REPRODUCCIÓN CONTINUA DECK B -->
-                    <div class="deck-playlist-box">
-                        <div class="playlist-header-row">
-                            <div class="playlist-header-left">
-                                <span>📋 COLA CONTINUA</span>
-                                <span id="queueCountB" class="queue-count-pill">0 temas</span>
-                            </div>
-                            <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('B')" title="Vaciar cola de Deck B">🗑️ Limpiar</button>
-                        </div>
-                        <div class="playlist-items-scroll" id="playlistItemsB">
-                            <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
-                        </div>
-                    </div>
+                <!-- 7. BOTONES CLÁSICOS DE TRANSPORTE (CLASSIC ONLY) -->
+                <div class="deck-actions-group classic-only">
+                    <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('B')">
+                        <span id="playIconB">▶</span> <span id="playTextB">Play</span>
+                    </button>
+                    <button type="button" class="btn-transport" onclick="reiniciarDeck('B')">
+                        <span>⏮</span> Reiniciar
+                    </button>
                 </div>
 
-                <!-- HARDWARE BOTTOM CONTROLS: BIG PLAY BUTTON + PADS BAR (HW ONLY) -->
+                <!-- 8. CONTROLES DE HARDWARE: BOTÓN PLAY GIGANTE + PADS (HW ONLY) -->
                 <div class="hw-deck-bottom-bar hw-only">
-                    <button type="button" class="hw-big-play-btn play-b" id="hwBigPlayB" onclick="togglePlayDeck('B')">
-                        <span id="hwPlayIconB">▶</span>
-                    </button>
                     <div class="hw-pad-bar">
-                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="toggleHwQueueDrawer('B')">📋 COLA (<span id="hwQueueBadgeB">0</span>)</button>
+                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxB').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeB">0</span>)</button>
                         <button type="button" class="hw-pad-btn" onclick="triggerCueSet('B')">HOT CUE</button>
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
                         <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>
                     </div>
+                    <button type="button" class="hw-big-play-btn play-b" id="hwBigPlayB" onclick="togglePlayDeck('B')">
+                        <span id="hwPlayIconB">▶</span>
+                    </button>
                 </div>
 
-                <!-- SLIDE-OUT HARDWARE QUEUE DRAWER DECK B -->
-                <div class="hw-queue-drawer" id="hwQueueDrawerB">
-                    <div class="hw-drawer-header">
-                        <span>📋 COLA CONTINUA - DECK B</span>
-                        <button type="button" class="hw-drawer-close" onclick="toggleHwQueueDrawer('B')">✕</button>
+                <!-- 9. PLAYLIST / COLA DE REPRODUCCIÓN CONTINUA (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-playlist-box" id="playlistBoxB">
+                    <div class="playlist-header-row">
+                        <div class="playlist-header-left">
+                            <span>📋 COLA CONTINUA</span>
+                            <span id="queueCountB" class="queue-count-pill">0 temas</span>
+                        </div>
+                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('B')" title="Vaciar cola de Deck B">🗑️ Limpiar</button>
                     </div>
-                    <div class="hw-drawer-input-row">
-                        <input type="text" id="hwUrlInputB" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOListaDesdeHw('B')">
-                        <button type="button" class="btn-load-track" onclick="agregarTrackOListaDesdeHw('B')">➕ Cargar</button>
+                    <div class="playlist-items-scroll" id="playlistItemsB">
+                        <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
                     </div>
-                    <div class="hw-drawer-items-scroll" id="hwPlaylistItemsB"></div>
                 </div>
             </div>
 
