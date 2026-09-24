@@ -4978,7 +4978,7 @@
             }
 
             if (typeof ytmActualizarPlayState === 'function') {
-                ytmActualizarPlayState();
+                ytmActualizarPlayState(state === 1);
             }
         }
 
@@ -4999,6 +4999,10 @@
             // Actualizar tiempos y barras de progreso de los Decks que estén cargados
             if (playerA) actualizarTiempoDeck('A', playerA);
             if (playerB) actualizarTiempoDeck('B', playerB);
+
+            if (currentStudioViewMode === 'ytmusic') {
+                ytmActualizarPlayState();
+            }
 
             if (currentStudioViewMode === 'hardware') {
                 actualizarLedVuMeters();
@@ -5735,16 +5739,21 @@
         function togglePlayDeck(deck) {
             var player = (deck === 'A') ? playerA : playerB;
             if (!player || typeof player.getPlayerState !== 'function') {
-                alert("Primero ingresa una URL de YouTube en el DECK " + deck + " para reproducir.");
+                mostrarNotificacionFeedback("Carga primero una pista en DECK " + deck);
                 return;
             }
 
             isCueLoading[deck] = false; // Permitir reproducción manual intencional
-            var state = player.getPlayerState();
-            if (state === YT.PlayerState.PLAYING) {
-                player.pauseVideo();
+            var state = -1;
+            try {
+                state = player.getPlayerState();
+            } catch (e) {}
+
+            var isCurrentlyPlaying = (state === 1 || state === 3 || (window.YT && state === YT.PlayerState.PLAYING));
+            if (isCurrentlyPlaying) {
+                if (typeof player.pauseVideo === 'function') player.pauseVideo();
             } else {
-                player.playVideo();
+                if (typeof player.playVideo === 'function') player.playVideo();
             }
         }
 
@@ -6497,15 +6506,19 @@
             }
         }
 
-        function ytmActualizarGiroPlato() {
+        function ytmActualizarGiroPlato(forcedPlaying) {
             var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
-            var player = (activeDeck === 'A') ? playerA : playerB;
             var isPlaying = false;
-            try {
-                if (player && typeof player.getPlayerState === 'function') {
-                    isPlaying = (player.getPlayerState() === YT.PlayerState.PLAYING);
-                }
-            } catch (e) {}
+
+            if (typeof forcedPlaying === 'boolean') {
+                isPlaying = forcedPlaying;
+            } else {
+                var stA = -1, stB = -1;
+                try { if (playerA && typeof playerA.getPlayerState === 'function') stA = playerA.getPlayerState(); } catch(e){}
+                try { if (playerB && typeof playerB.getPlayerState === 'function') stB = playerB.getPlayerState(); } catch(e){}
+                var activeSt = (activeDeck === 'A') ? stA : stB;
+                isPlaying = (activeSt === 1 || activeSt === 3 || stA === 1 || stB === 1);
+            }
 
             var vinylDisc = document.getElementById('ytmVinylDisc');
             var rotator = document.getElementById('ytmJogRotator');
@@ -6604,25 +6617,39 @@
             ytmActualizarPlayState();
         }
 
-        function ytmActualizarPlayState() {
+        function ytmActualizarPlayState(forcedPlaying) {
             var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
-            var player = (activeDeck === 'A') ? playerA : playerB;
             var isPlaying = false;
-            try {
-                if (player && typeof player.getPlayerState === 'function') {
-                    isPlaying = (player.getPlayerState() === YT.PlayerState.PLAYING);
-                }
-            } catch (e) {}
+
+            if (typeof forcedPlaying === 'boolean') {
+                isPlaying = forcedPlaying;
+            } else {
+                var stA = -1, stB = -1;
+                try { if (playerA && typeof playerA.getPlayerState === 'function') stA = playerA.getPlayerState(); } catch(e){}
+                try { if (playerB && typeof playerB.getPlayerState === 'function') stB = playerB.getPlayerState(); } catch(e){}
+                var activeSt = (activeDeck === 'A') ? stA : stB;
+                isPlaying = (activeSt === 1 || activeSt === 3 || stA === 1 || stB === 1);
+            }
 
             var playSvg = document.getElementById('ytmPlaySvg');
             var pauseSvg = document.getElementById('ytmPauseSvg');
             var cardPlayIcon = document.getElementById('ytmCurrentPlayIcon');
+            var bottomBtn = document.getElementById('ytmBottomPlayBtn');
 
-            if (playSvg) playSvg.style.display = isPlaying ? 'none' : 'block';
-            if (pauseSvg) pauseSvg.style.display = isPlaying ? 'block' : 'none';
-            if (cardPlayIcon) cardPlayIcon.innerText = isPlaying ? '❚❚' : '▶';
+            if (playSvg) {
+                playSvg.style.setProperty('display', isPlaying ? 'none' : 'block', 'important');
+            }
+            if (pauseSvg) {
+                pauseSvg.style.setProperty('display', isPlaying ? 'block' : 'none', 'important');
+            }
+            if (cardPlayIcon) {
+                cardPlayIcon.innerText = isPlaying ? '❚❚' : '▶';
+            }
+            if (bottomBtn) {
+                bottomBtn.title = isPlaying ? 'Pausar' : 'Reproducir';
+            }
 
-            ytmActualizarGiroPlato();
+            ytmActualizarGiroPlato(isPlaying);
             ytmActualizarPortadaPlato();
         }
 
@@ -7005,8 +7032,33 @@
 
         function ytmTogglePlayActiveDeck() {
             var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
+            var player = (activeDeck === 'A') ? playerA : playerB;
+            var isCurrentlyPlaying = false;
+
+            try {
+                if (player && typeof player.getPlayerState === 'function') {
+                    var st = player.getPlayerState();
+                    if (st === 1 || st === 3) isCurrentlyPlaying = true;
+                }
+            } catch(e) {}
+
+            var pauseSvg = document.getElementById('ytmPauseSvg');
+            if (pauseSvg && (pauseSvg.style.display === 'block' || window.getComputedStyle(pauseSvg).display === 'block')) {
+                isCurrentlyPlaying = true;
+            }
+
+            var willPlay = !isCurrentlyPlaying;
+
+            // 1. Cambio visual optimista INMEDIATO (0ms de retraso)
+            ytmActualizarPlayState(willPlay);
+
+            // 2. Orden real al player de YouTube
             togglePlayDeck(activeDeck);
-            setTimeout(ytmActualizarPlayState, 150);
+
+            // 3. Verificaciones de sincronización
+            setTimeout(function() { ytmActualizarPlayState(); }, 120);
+            setTimeout(function() { ytmActualizarPlayState(); }, 350);
+            setTimeout(function() { ytmActualizarPlayState(); }, 700);
         }
 
         function ytmPreviousTrack() {
