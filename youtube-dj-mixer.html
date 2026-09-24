@@ -6904,25 +6904,32 @@
 
         function ytmToggleRepeat() {
             ytmRepeatMode = !ytmRepeatMode;
-            ytmActualizarRepeatShuffleUI();
             if (ytmRepeatMode) {
-                mostrarNotificacionFeedback('🔁 Bucle de lista activado (1 ➔ 2 ➔ ... ➔ 1)');
+                ytmShuffleMode = false; // Mutuamente exclusivo: desactiva aleatorio
+                mostrarNotificacionFeedback('🔁 Modo Repetición en bucle activado (1 ➔ 2 ➔ ... ➔ 1)');
             } else {
-                mostrarNotificacionFeedback('🔁 Repetición de lista desactivada');
+                mostrarNotificacionFeedback('🔁 Repetición desactivada');
             }
+            ytmActualizarRepeatShuffleUI();
         }
 
         function ytmToggleShuffle() {
             ytmShuffleMode = !ytmShuffleMode;
-            ytmActualizarRepeatShuffleUI();
             if (ytmShuffleMode) {
+                ytmRepeatMode = false; // Mutuamente exclusivo: desactiva repetición
                 mostrarNotificacionFeedback('🔀 Modo Aleatorio activado: Mezcla al azar');
             } else {
-                mostrarNotificacionFeedback('➡️ Modo Secuencial activado');
+                ytmRepeatMode = true; // Al apagar aleatorio, vuelve al bucle secuencial por defecto
+                mostrarNotificacionFeedback('🔁 Modo Bucle Secuencial activado');
             }
+            ytmActualizarRepeatShuffleUI();
         }
 
         function ytmActualizarRepeatShuffleUI() {
+            // Regla estricta: nunca pueden estar activos ambos simultáneamente
+            if (ytmRepeatMode && ytmShuffleMode) {
+                ytmShuffleMode = false;
+            }
             var repBtn = document.getElementById('ytmBtnRepeat');
             var shufBtn = document.getElementById('ytmBtnShuffle');
             if (repBtn) {
