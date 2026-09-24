@@ -2430,6 +2430,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            margin-right: 12px;
         }
         .ytm-view-pill {
             background: rgba(255, 255, 255, 0.08);
@@ -2459,6 +2460,7 @@
             overflow: hidden;
             position: relative;
             transition: height 0.25s ease;
+            padding-right: 20px;
         }
 
         /* 2a. LEFT SIDEBAR */
@@ -2705,15 +2707,19 @@
 
         /* 2c. RIGHT SIDEBAR ESTILO YOUTUBE MUSIC (IMAGEN 1): TABS | CAMPO AGREGAR COLA ARRIBA | COLA */
         .ytm-right-sidebar {
-            width: 400px;
+            width: 440px;
             min-width: 400px;
-            background: #030303;
-            border-left: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 460px;
+            background: #08080a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
             display: flex;
             flex-direction: column;
-            height: 100%;
+            height: calc(100% - 16px);
+            margin: 8px 0;
             overflow: hidden;
             z-index: 5;
+            box-shadow: 0 6px 26px rgba(0, 0, 0, 0.5);
         }
 
         /* PESTAÑAS SUPERIORES (IMAGEN 1) */
@@ -2722,23 +2728,25 @@
             align-items: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             padding: 0 16px;
-            background: #030303;
-            gap: 16px;
+            background: #08080a;
+            gap: 14px;
             flex-shrink: 0;
+            white-space: nowrap;
         }
         .ytm-tab-btn {
             background: transparent;
             border: none;
             color: #909090;
             font-family: inherit;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
             padding: 14px 2px;
             cursor: pointer;
             position: relative;
             transition: color 0.2s;
             text-transform: uppercase;
+            white-space: nowrap;
         }
         .ytm-tab-btn:hover {
             color: #ffffff;
@@ -3024,7 +3032,23 @@
             background: #18181a;
         }
         .ytm-queue-item.is-active {
-            background: #222226;
+            background: rgba(255, 255, 255, 0.12);
+            border-left: 3px solid #3ea6ff;
+        }
+        .ytm-item-playing-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3ea6ff;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .ytm-item-title.is-active-title {
+            color: #3ea6ff !important;
+            font-weight: 700;
         }
         .ytm-item-thumb-box {
             position: relative;
@@ -3593,7 +3617,7 @@
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
                         <span>Inicio</span>
                     </button>
-                    <button type="button" class="ytm-nav-item" onclick="ytmCargarMixEjemplo()">
+                    <button type="button" class="ytm-nav-item" onclick="document.getElementById('ytmTrackUrlInput').focus()">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
                         <span>Explorar</span>
                     </button>
@@ -3610,19 +3634,19 @@
                 <div class="ytm-side-divider"></div>
 
                 <div class="ytm-side-btn-wrap">
-                    <button type="button" class="ytm-btn-new-playlist" onclick="ytmCargarMixEjemplo()">
+                    <button type="button" class="ytm-btn-new-playlist" onclick="document.getElementById('ytmTrackUrlInput').focus()">
                         <span>➕</span> Nueva lista
                     </button>
                 </div>
 
                 <div class="ytm-playlists-group">
-                    <div class="ytm-playlist-entry" onclick="ytmCargarMixEjemplo()" title="Cargar mix salsa/bachata favorito">
+                    <div class="ytm-playlist-entry" onclick="document.getElementById('ytmTrackUrlInput').focus()" title="Añadir canciones a la sesión">
                         <div class="ytm-entry-title">📌 Música que me gusta</div>
-                        <div class="ytm-entry-sub">Lista creada automáticamente</div>
+                        <div class="ytm-entry-sub">Lista de la sesión</div>
                     </div>
-                    <div class="ytm-playlist-entry" onclick="ytmCargarMixEjemplo()">
-                        <div class="ytm-entry-title">🎵 Musica que me gusta</div>
-                        <div class="ytm-entry-sub">Hallking Quesada</div>
+                    <div class="ytm-playlist-entry" onclick="document.getElementById('ytmTrackUrlInput').focus()">
+                        <div class="ytm-entry-title">🎵 Sesión DJ Flow</div>
+                        <div class="ytm-entry-sub">En vivo</div>
                     </div>
                     <div class="ytm-playlist-entry">
                         <div class="ytm-entry-title">🕒 Episodios para más tarde</div>
@@ -4179,7 +4203,7 @@
             <div class="ytm-source-row">
                 <div class="ytm-source-info">
                     <span class="ytm-source-label">Reproduciendo de</span>
-                    <span class="ytm-source-name" id="ytmSourceName">Mix SALSA, BACHATA, TIPICO, EN VIVO DESDE CABRE...</span>
+                    <span class="ytm-source-name" id="ytmSourceName">Ninguna lista activa</span>
                 </div>
                 <button type="button" class="ytm-btn-save-pill" onclick="mostrarNotificacionFeedback('¡Lista guardada en tus favoritas!')">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg>
@@ -4205,10 +4229,10 @@
                     <span id="ytmCurrentPlayIcon">▶</span>
                 </div>
                 <div class="ytm-current-meta">
-                    <div class="ytm-current-title" id="ytmCurrentTitle">SALSA, BACHATA, TIPICO, EN VIVO DESDE CABRE...</div>
-                    <div class="ytm-current-artist" id="ytmCurrentArtist">Dj_JoeCatador Music Live</div>
+                    <div class="ytm-current-title" id="ytmCurrentTitle">La cola está vacía</div>
+                    <div class="ytm-current-artist" id="ytmCurrentArtist">Añade música arriba</div>
                 </div>
-                <div class="ytm-current-dur" id="ytmCurrentDuration">1:25:33</div>
+                <div class="ytm-current-dur" id="ytmCurrentDuration">--:--</div>
             </div>
 
             <!-- SUBTÍTULO DE COLA ACTIVADA -->
@@ -4218,7 +4242,11 @@
 
             <!-- LISTA DE COLA CON MINIATURAS (IMAGEN 1) -->
             <div class="ytm-queue-scroll-list" id="ytmQueueList">
-                <!-- Rellenado dinámicamente por renderizarYtmQueue() -->
+                <div style="padding: 40px 16px; text-align: center; color: #717171; font-size: 13px;">
+                    <div style="font-size: 32px; margin-bottom: 8px; opacity: 0.5;">🎵</div>
+                    <strong style="color: #ffffff; display: block; margin-bottom: 4px; font-size: 14px;">La cola está vacía</strong>
+                    Añade enlaces o IDs de YouTube en el campo superior para comenzar tu sesión.
+                </div>
             </div>
         </aside>
 
@@ -4248,16 +4276,16 @@
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                     </button>
                     <div class="ytm-time-display">
-                        <span id="ytmTimeCurrent">0:01</span> / <span id="ytmTimeDuration">1:25:33</span>
+                        <span id="ytmTimeCurrent">0:00</span> / <span id="ytmTimeDuration">0:00</span>
                     </div>
                 </div>
 
                 <!-- CENTRO: THUMBNAIL RECTANGULAR, TÍTULO, SUBTÍTULO, LIKE, DISLIKE, 3-DOTS (IMAGEN 2) -->
                 <div class="ytm-player-center">
-                    <img id="ytmBottomThumb" class="ytm-bottom-thumb" src="https://img.youtube.com/vi/1b132r2bWd8/mqdefault.jpg" alt="Thumb" />
+                    <img id="ytmBottomThumb" class="ytm-bottom-thumb" src="https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg" alt="Thumb" />
                     <div class="ytm-bottom-meta">
-                        <div class="ytm-bottom-track-title" id="ytmBottomTitle">SALSA, BACHATA, TIPICO, EN VIVO DESDE CABRERA FIESTA PRIVADA EN VIVO DJ JOE CATADOR</div>
-                        <div class="ytm-bottom-track-sub" id="ytmBottomArtist">Dj_JoeCatador Music Live • 5,7 M de visualizaciones • 27 K Me gusta</div>
+                        <div class="ytm-bottom-track-title" id="ytmBottomTitle">Sin Pista</div>
+                        <div class="ytm-bottom-track-sub" id="ytmBottomArtist">DjFlow Live Studio</div>
                     </div>
                     <button type="button" class="ytm-action-icon-btn" id="ytmBtnLike" onclick="ytmToggleLike(true)" title="Me gusta">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
@@ -4265,7 +4293,7 @@
                     <button type="button" class="ytm-action-icon-btn" id="ytmBtnDislike" onclick="ytmToggleLike(false)" title="No me gusta">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path></svg>
                     </button>
-                    <button type="button" class="ytm-action-icon-btn" onclick="ytmCargarMixEjemplo()" title="Opciones / Más">
+                    <button type="button" class="ytm-action-icon-btn" onclick="document.getElementById('ytmTrackUrlInput').focus()" title="Añadir pista / Opciones">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                     </button>
                 </div>
@@ -5602,7 +5630,10 @@
         }
 
         function eliminarTrackDePlaylist(deck, index, event) {
-            if (event) event.stopPropagation();
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
             if (!playlists[deck] || index < 0 || index >= playlists[deck].length) return;
 
             var esActual = (index === currentTrackIndex[deck]);
@@ -5624,6 +5655,9 @@
             }
 
             renderizarPlaylistUI(deck);
+            if (typeof renderizarYtmQueue === 'function') {
+                renderizarYtmQueue();
+            }
         }
 
         function limpiarPlaylist(deck) {
@@ -5633,6 +5667,9 @@
             currentTrackIndex[deck] = -1;
             renderizarPlaylistUI(deck);
             actualizarBadgeEstado(deck, 'Sin Pista');
+            if (typeof renderizarYtmQueue === 'function') {
+                renderizarYtmQueue();
+            }
         }
 
         function avanzarSiguienteTrackEnCola(deck, cargarEnCue) {
@@ -5852,14 +5889,10 @@
                 // En Vista YouTube Music NUNCA debe girar el video
                 if (frameA) frameA.classList.remove('is-spinning-platter');
                 if (frameB) frameB.classList.remove('is-spinning-platter');
-                if (playlists['A'].length === 0 && playlists['B'].length === 0) {
-                    ytmCargarMixEjemplo();
-                } else {
-                    ytmActualizarDeckVisible();
-                    renderizarYtmQueue();
-                    ytmSincronizarControlesDJ();
-                    ytmActualizarPlayState();
-                }
+                ytmActualizarDeckVisible();
+                renderizarYtmQueue();
+                ytmSincronizarControlesDJ();
+                ytmActualizarPlayState();
             } else { // 'classic'
                 if (waveformAnimId) {
                     cancelAnimationFrame(waveformAnimId);
@@ -6448,7 +6481,7 @@
                 ytmAgregarTracks();
                 searchIn.value = '';
             } else {
-                ytmCargarMixEjemplo();
+                mostrarNotificacionFeedback('Por favor ingresa una URL o ID de YouTube válida');
                 searchIn.value = '';
             }
         }
@@ -6484,87 +6517,81 @@
             if (curTrack) {
                 var thumbUrl = curTrack.thumbnail || ('https://img.youtube.com/vi/' + curTrack.id + '/mqdefault.jpg');
                 var safeTitle = curTrack.title;
-                var safeAuthor = curTrack.author || 'Dj_JoeCatador Music Live';
-                var durText = curTrack.duration || '1:25:33';
+                var safeAuthor = curTrack.author || 'DjFlow';
+                var durText = curTrack.duration || '04:00';
 
                 if (cardTitle) cardTitle.innerText = safeTitle;
                 if (cardArtist) cardArtist.innerText = safeAuthor;
                 if (cardDur) cardDur.innerText = durText;
                 if (bTitle) bTitle.innerText = safeTitle;
-                if (bArtist) bArtist.innerText = safeAuthor + ' • 5,7 M de visualizaciones • 27 K Me gusta';
+                if (bArtist) bArtist.innerText = safeAuthor;
                 if (bThumb) bThumb.src = thumbUrl;
-                if (sourceName) sourceName.innerText = 'Mix ' + safeTitle;
+                if (sourceName) sourceName.innerText = 'Reproduciendo: ' + safeTitle;
             } else {
-                if (cardTitle) cardTitle.innerText = 'Carga pistas para comenzar';
-                if (cardArtist) cardArtist.innerText = 'DjFlow Live Studio';
-                if (bTitle) bTitle.innerText = 'Sin Pista';
-                if (bArtist) bArtist.innerText = 'DjFlow Live Studio';
+                if (cardTitle) cardTitle.innerText = 'La cola está vacía';
+                if (cardArtist) cardArtist.innerText = 'Añade música arriba';
+                if (cardDur) cardDur.innerText = '--:--';
+                if (bTitle) bTitle.innerText = 'DjFlow Studio';
+                if (bArtist) bArtist.innerText = 'Sin Pista';
+                if (bThumb) bThumb.src = '';
+                if (sourceName) sourceName.innerText = 'Cola vacía';
             }
 
-            // 2. Construir la lista de pistas siguientes (intercaladas / en secuencia)
-            var upcomingItems = [];
-
-            // Pistas restantes Deck A
-            var startA = Math.max(0, currentTrackIndex['A'] + 1);
-            var listA = playlists['A'] || [];
-            for (var i = startA; i < listA.length; i++) {
-                upcomingItems.push({
-                    deck: 'A',
-                    index: i,
-                    id: listA[i].id,
-                    title: listA[i].title,
-                    author: listA[i].author || 'DjFlow',
-                    thumbnail: listA[i].thumbnail || ('https://img.youtube.com/vi/' + listA[i].id + '/mqdefault.jpg'),
-                    duration: listA[i].duration || '4:04'
-                });
+            // 2. Construir la lista completa de canciones en la cola (todas se muestran y NO se quitan al hacer click)
+            var allItems = [];
+            var maxLen = Math.max((playlists['A'] || []).length, (playlists['B'] || []).length);
+            for (var idx = 0; idx < maxLen; idx++) {
+                if (playlists['A'] && idx < playlists['A'].length) {
+                    var tA = playlists['A'][idx];
+                    allItems.push({
+                        deck: 'A',
+                        index: idx,
+                        id: tA.id,
+                        title: tA.title,
+                        author: tA.author || 'YouTube Music',
+                        thumbnail: tA.thumbnail || ('https://img.youtube.com/vi/' + tA.id + '/mqdefault.jpg'),
+                        duration: tA.duration || '04:00'
+                    });
+                }
+                if (playlists['B'] && idx < playlists['B'].length) {
+                    var tB = playlists['B'][idx];
+                    allItems.push({
+                        deck: 'B',
+                        index: idx,
+                        id: tB.id,
+                        title: tB.title,
+                        author: tB.author || 'YouTube Music',
+                        thumbnail: tB.thumbnail || ('https://img.youtube.com/vi/' + tB.id + '/mqdefault.jpg'),
+                        duration: tB.duration || '04:00'
+                    });
+                }
             }
 
-            // Pistas restantes Deck B
-            var startB = Math.max(0, currentTrackIndex['B'] + 1);
-            var listB = playlists['B'] || [];
-            for (var j = startB; j < listB.length; j++) {
-                upcomingItems.push({
-                    deck: 'B',
-                    index: j,
-                    id: listB[j].id,
-                    title: listB[j].title,
-                    author: listB[j].author || 'DjFlow',
-                    thumbnail: listB[j].thumbnail || ('https://img.youtube.com/vi/' + listB[j].id + '/mqdefault.jpg'),
-                    duration: listB[j].duration || '3:27'
-                });
-            }
-
-            // Orden de mezcla DJ alternado
-            upcomingItems.sort(function(a, b) {
-                return a.index - b.index;
-            });
-
-            if (upcomingItems.length === 0) {
+            if (allItems.length === 0) {
                 container.innerHTML = `
-                    <div style="padding: 24px 14px; text-align: center; color: #888888; font-size: 13px;">
-                        <div style="font-size: 32px; margin-bottom: 8px;">🎵</div>
-                        <strong style="color: #ffffff; display: block; margin-bottom: 4px;">No hay más canciones en la cola</strong>
-                        Pega enlaces de YouTube arriba para continuar la fiesta en automático.
-                        <button type="button" class="ytm-btn-new-playlist" onclick="ytmCargarMixEjemplo()" style="margin: 14px auto 0; max-width: 220px;">
-                            ▶ Cargar Mix Salsa / Bachata
-                        </button>
+                    <div style="padding: 40px 16px; text-align: center; color: #717171; font-size: 13px;">
+                        <div style="font-size: 36px; margin-bottom: 8px; opacity: 0.5;">🎵</div>
+                        <strong style="color: #ffffff; display: block; margin-bottom: 4px; font-size: 14px;">La lista está vacía</strong>
+                        Añade enlaces o IDs de YouTube en el campo superior para comenzar tu sesión.
                     </div>`;
                 ytmActualizarPlayState();
                 return;
             }
 
             var html = '';
-            for (var k = 0; k < upcomingItems.length; k++) {
-                var it = upcomingItems[k];
+            for (var k = 0; k < allItems.length; k++) {
+                var it = allItems[k];
                 var safeItTitle = it.title.replace(/"/g, '&quot;');
+                var isCurrent = (it.deck === activeDeck && it.index === currentTrackIndex[it.deck]);
                 html += `
-                    <div class="ytm-queue-item" onclick="ytmPlaySpecificTrack('${it.deck}', ${it.index})">
+                    <div class="ytm-queue-item ${isCurrent ? 'is-active' : ''}" onclick="ytmPlaySpecificTrack('${it.deck}', ${it.index})">
                         <div class="ytm-item-thumb-box">
                             <img class="ytm-item-thumb" src="${it.thumbnail}" alt="Thumb" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${it.id}/hqdefault.jpg'" />
+                            ${isCurrent ? '<div class="ytm-item-playing-overlay">▶</div>' : ''}
                             <span class="ytm-item-deck-badge ${it.deck === 'A' ? 'deck-a' : 'deck-b'}">${it.deck}</span>
                         </div>
                         <div class="ytm-item-info">
-                            <div class="ytm-item-title" title="${safeItTitle}">${safeItTitle}</div>
+                            <div class="ytm-item-title ${isCurrent ? 'is-active-title' : ''}" title="${safeItTitle}">${safeItTitle}</div>
                             <div class="ytm-item-meta-sub">${it.author}</div>
                         </div>
                         <div class="ytm-item-dur">${it.duration}</div>
@@ -6577,6 +6604,19 @@
 
         function ytmPlaySpecificTrack(deck, index) {
             reproducirTrackDePlaylist(deck, index);
+            if (deck === 'A' && volumeA < 50) {
+                aplicarNivelesVolumen(100, 0);
+                var xf = document.getElementById('masterCrossfader');
+                if (xf) xf.value = 0;
+                var ytmXf = document.getElementById('ytmCrossfader');
+                if (ytmXf) ytmXf.value = 0;
+            } else if (deck === 'B' && volumeB < 50) {
+                aplicarNivelesVolumen(0, 100);
+                var xf = document.getElementById('masterCrossfader');
+                if (xf) xf.value = 100;
+                var ytmXf = document.getElementById('ytmCrossfader');
+                if (ytmXf) ytmXf.value = 100;
+            }
             if (ytmVideoViewMode === 'auto') {
                 ytmActualizarDeckVisible();
             }
