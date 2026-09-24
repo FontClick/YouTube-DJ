@@ -4664,6 +4664,53 @@
         var isCueLoading = { 'A': false, 'B': false };
 
         /* =========================================================================
+           NOTIFICACIÓN TOAST FLOTANTE VISUAL (YOUTUBE MUSIC FEEDBACK)
+           ========================================================================= */
+        function mostrarNotificacionFeedback(mensaje) {
+            if (!mensaje) return;
+            try {
+                var toast = document.getElementById('ytmFloatingFeedbackToast');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'ytmFloatingFeedbackToast';
+                    toast.style.position = 'fixed';
+                    toast.style.bottom = '85px';
+                    toast.style.left = '50%';
+                    toast.style.transform = 'translateX(-50%) translateY(20px)';
+                    toast.style.backgroundColor = 'rgba(28, 28, 28, 0.95)';
+                    toast.style.color = '#ffffff';
+                    toast.style.padding = '10px 22px';
+                    toast.style.borderRadius = '9999px';
+                    toast.style.border = '1px solid rgba(255, 255, 255, 0.15)';
+                    toast.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.6)';
+                    toast.style.fontSize = '13px';
+                    toast.style.fontWeight = '500';
+                    toast.style.letterSpacing = '0.3px';
+                    toast.style.zIndex = '99999';
+                    toast.style.pointerEvents = 'none';
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                    document.body.appendChild(toast);
+                }
+                toast.textContent = mensaje;
+                requestAnimationFrame(function() {
+                    toast.style.opacity = '1';
+                    toast.style.transform = 'translateX(-50%) translateY(0)';
+                });
+                if (window._ytmToastTimeout) clearTimeout(window._ytmToastTimeout);
+                window._ytmToastTimeout = setTimeout(function() {
+                    if (toast) {
+                        toast.style.opacity = '0';
+                        toast.style.transform = 'translateX(-50%) translateY(15px)';
+                    }
+                }, 2200);
+            } catch (e) {
+                console.log('[Feedback]', mensaje);
+            }
+        }
+        window.mostrarNotificacionFeedback = mostrarNotificacionFeedback;
+
+        /* =========================================================================
            SINTETIZADOR WEB AUDIO API (EFECTOS NATIVOS ZERO-DEPENDENCY)
            ========================================================================= */
         var WebAudioFXEngine = (function() {
@@ -6941,42 +6988,47 @@
         var ytmCurrentLinearIndex = 0; // Índice de la canción activa en la lista unificada
 
         function ytmToggleRepeat() {
-            ytmRepeatMode = !ytmRepeatMode;
-            if (ytmRepeatMode) {
-                ytmShuffleMode = false; // Mutuamente exclusivo: desactiva aleatorio
-                mostrarNotificacionFeedback('🔁 Modo Repetición en bucle activado (1 ➔ 2 ➔ ... ➔ 1)');
-            } else {
-                mostrarNotificacionFeedback('🔁 Repetición desactivada');
-            }
+            // Activar Modo Lineal y desactivar Aleatorio
+            ytmRepeatMode = true;
+            ytmShuffleMode = false;
             ytmActualizarRepeatShuffleUI();
+            mostrarNotificacionFeedback('🔁 Modo Lineal activo (1 ➔ 2 ➔ 3 ➔ Bucle)');
         }
 
         function ytmToggleShuffle() {
-            ytmShuffleMode = !ytmShuffleMode;
-            if (ytmShuffleMode) {
-                ytmRepeatMode = false; // Mutuamente exclusivo: desactiva repetición
+            if (!ytmShuffleMode) {
+                // Activar Modo Aleatorio y desactivar Lineal
+                ytmShuffleMode = true;
+                ytmRepeatMode = false;
+                ytmActualizarRepeatShuffleUI();
                 mostrarNotificacionFeedback('🔀 Modo Aleatorio activado: Mezcla al azar');
             } else {
-                ytmRepeatMode = true; // Al apagar aleatorio, vuelve al bucle secuencial por defecto
-                mostrarNotificacionFeedback('🔁 Modo Bucle Secuencial activado');
+                // Si ya estaba en aleatorio, alternar de vuelta a Lineal
+                ytmShuffleMode = false;
+                ytmRepeatMode = true;
+                ytmActualizarRepeatShuffleUI();
+                mostrarNotificacionFeedback('🔁 Modo Lineal activo (1 ➔ 2 ➔ 3 ➔ Bucle)');
             }
-            ytmActualizarRepeatShuffleUI();
         }
 
         function ytmActualizarRepeatShuffleUI() {
-            // Regla estricta: nunca pueden estar activos ambos simultáneamente
-            if (ytmRepeatMode && ytmShuffleMode) {
-                ytmShuffleMode = false;
+            // Regla estricta: exactamente uno está activo en todo momento como guía visual
+            if (ytmShuffleMode) {
+                ytmRepeatMode = false;
+            } else {
+                ytmRepeatMode = true;
             }
             var repBtn = document.getElementById('ytmBtnRepeat');
             var shufBtn = document.getElementById('ytmBtnShuffle');
             if (repBtn) {
                 repBtn.classList.toggle('is-active', ytmRepeatMode);
-                repBtn.setAttribute('title', ytmRepeatMode ? 'Repetición de lista: Activa (1 ➔ 2 ➔ 3 ➔ Bucle)' : 'Repetición de lista: Desactivada');
+                repBtn.setAttribute('title', ytmRepeatMode ? 'Modo Lineal Activo (1 ➔ 2 ➔ 3 ➔ Bucle)' : 'Activar Modo Lineal');
+                repBtn.setAttribute('aria-pressed', ytmRepeatMode ? 'true' : 'false');
             }
             if (shufBtn) {
                 shufBtn.classList.toggle('is-active', ytmShuffleMode);
-                shufBtn.setAttribute('title', ytmShuffleMode ? 'Reproducción aleatoria: Activa' : 'Reproducción aleatoria: Desactivada');
+                shufBtn.setAttribute('title', ytmShuffleMode ? 'Modo Aleatorio Activo (Mezcla al azar)' : 'Activar Modo Aleatorio');
+                shufBtn.setAttribute('aria-pressed', ytmShuffleMode ? 'true' : 'false');
             }
         }
 
