@@ -1270,13 +1270,13 @@
            ========================================================================= */
         body.view-mode-hardware .decks-workspace {
             display: grid;
-            grid-template-columns: minmax(380px, 1fr) 340px minmax(380px, 1fr);
-            gap: 16px;
+            grid-template-columns: minmax(410px, 1fr) 330px minmax(410px, 1fr);
+            gap: 12px;
             background: radial-gradient(ellipse at 50% 0%, #171a23 0%, #0d0f14 100%);
             border: 2px solid #232838;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 60px rgba(0,0,0,0.9);
-            border-radius: 24px;
-            padding: 16px;
+            border-radius: 20px;
+            padding: 12px;
             position: relative;
         }
 
@@ -1285,24 +1285,24 @@
             grid-column: 1 / -1;
             background: #11131a;
             border: 1px solid #222636;
-            border-radius: 14px;
-            padding: 8px 14px;
+            border-radius: 10px;
+            padding: 4px 12px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
             box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
         }
         .hw-wave-info-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 13px;
+            font-size: 11px;
             font-weight: 700;
         }
         .hw-wave-deck-meta {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             max-width: 40%;
         }
         .hw-wave-deck-meta.deck-a { color: #00e676; }
@@ -1312,21 +1312,21 @@
             overflow: hidden;
             text-overflow: ellipsis;
             color: #fff;
-            font-size: 13px;
+            font-size: 11.5px;
             font-weight: 700;
         }
         .hw-meta-time {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+            font-size: 11px;
             background: #08090d;
-            padding: 2px 6px;
-            border-radius: 6px;
+            padding: 1px 5px;
+            border-radius: 5px;
             border: 1px solid #1a1d28;
         }
         .hw-cue-flags {
             display: flex;
-            gap: 4px;
-            font-size: 10px;
+            gap: 3px;
+            font-size: 9px;
         }
         .flag-cyan { color: #00d2ff; }
         .flag-orange { color: #ff9100; }
@@ -1336,19 +1336,19 @@
         .hw-wave-center-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
         .hw-rec-btn {
             background: rgba(255, 23, 68, 0.15);
             border: 1px solid rgba(255, 23, 68, 0.4);
             color: #ff1744;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 800;
-            padding: 3px 10px;
-            border-radius: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             cursor: pointer;
             transition: var(--transition-smooth);
         }
@@ -1358,7 +1358,7 @@
             box-shadow: 0 0 12px #ff1744;
         }
         .rec-dot {
-            font-size: 12px;
+            font-size: 10px;
             animation: blinkRec 1.2s infinite;
         }
         @keyframes blinkRec {
@@ -1369,10 +1369,10 @@
             background: #191c26;
             border: 1px solid #2d3345;
             color: var(--text-muted);
-            font-size: 13px;
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
+            font-size: 11px;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1387,9 +1387,9 @@
         .hw-canvas-container {
             position: relative;
             width: 100%;
-            height: 44px;
+            height: 30px;
             background: #08090d;
-            border-radius: 6px;
+            border-radius: 5px;
             overflow: hidden;
             border: 1px solid #1a1e29;
         }
@@ -1415,11 +1415,11 @@
             background: #14161f;
             border: 1px solid #242938;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 30px rgba(0,0,0,0.7);
-            border-radius: 20px;
-            padding: 14px;
+            border-radius: 18px;
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 7px;
             position: relative;
         }
         body.view-mode-hardware .deck-card.deck-a {
@@ -1429,23 +1429,23 @@
             border-top: 3px solid #00d2ff;
         }
 
-        /* PLATTER MODE SELECTOR */
+        /* PLATTER MODE SELECTOR (INTEGRADO EN CABECERA) */
         .hw-platter-mode-row {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
         .btn-platter-mode {
             background: #0d0f14;
             border: 1px solid #232734;
             color: var(--text-dim);
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
-            padding: 4px 12px;
-            border-radius: 12px;
+            padding: 3px 9px;
+            border-radius: 10px;
             cursor: pointer;
             transition: var(--transition-smooth);
+            white-space: nowrap;
         }
         .btn-platter-mode:hover {
             color: #fff;
@@ -1472,8 +1472,8 @@
             display: flex !important;
             align-items: center;
             justify-content: center;
-            gap: 14px;
-            margin: 4px 0;
+            gap: 12px;
+            margin: 2px 0;
             width: 100%;
         }
         body.view-mode-hardware .deck-b .deck-main-body {
@@ -1483,8 +1483,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
-            width: 58px;
+            gap: 5px;
+            width: 54px;
             flex-shrink: 0;
         }
         body.view-mode-hardware .deck-center-platter-wrap {
@@ -1495,49 +1495,49 @@
             position: relative;
         }
 
-        /* JOG WHEEL PLATTER CIRCULAR MASK & STYLING */
+        /* JOG WHEEL PLATTER CIRCULAR MASK & STYLING (330px X 330px) */
         body.view-mode-hardware .video-player-frame {
-            width: 270px;
-            height: 270px;
-            min-height: 270px;
-            max-width: 270px;
-            max-height: 270px;
+            width: 330px;
+            height: 330px;
+            min-height: 330px;
+            max-width: 330px;
+            max-height: 330px;
             border-radius: 50%;
             margin: 0 auto;
             position: relative;
             overflow: hidden;
             background: #050608;
             box-shadow: 
-                0 0 0 6px #12141c,
-                0 0 0 10px #242938,
-                0 0 0 12px #141720,
-                0 0 0 14px rgba(0,0,0,0.85),
-                0 14px 34px rgba(0,0,0,0.9);
+                0 0 0 5px #12141c,
+                0 0 0 9px #242938,
+                0 0 0 11px #141720,
+                0 0 0 13px rgba(0,0,0,0.85),
+                0 12px 30px rgba(0,0,0,0.9);
             border: 2px solid rgba(255,255,255,0.06);
             flex-shrink: 0;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         body.view-mode-hardware .deck-a .video-player-frame {
-            border-color: rgba(0, 230, 118, 0.4);
+            border-color: rgba(0, 230, 118, 0.45);
         }
         body.view-mode-hardware .deck-b .video-player-frame {
-            border-color: rgba(0, 210, 255, 0.4);
+            border-color: rgba(0, 210, 255, 0.45);
         }
         body.view-mode-hardware .deck-a.is-active-speaker .video-player-frame {
             box-shadow: 
-                0 0 0 6px #12141c,
-                0 0 0 10px #242938,
-                0 0 0 13px rgba(0, 230, 118, 0.6),
-                0 0 28px rgba(0, 230, 118, 0.35),
-                0 14px 34px rgba(0,0,0,0.9);
+                0 0 0 5px #12141c,
+                0 0 0 9px #242938,
+                0 0 0 12px rgba(0, 230, 118, 0.65),
+                0 0 26px rgba(0, 230, 118, 0.4),
+                0 12px 30px rgba(0,0,0,0.9);
         }
         body.view-mode-hardware .deck-b.is-active-speaker .video-player-frame {
             box-shadow: 
-                0 0 0 6px #12141c,
-                0 0 0 10px #242938,
-                0 0 0 13px rgba(0, 210, 255, 0.6),
-                0 0 28px rgba(0, 210, 255, 0.35),
-                0 14px 34px rgba(0,0,0,0.9);
+                0 0 0 5px #12141c,
+                0 0 0 9px #242938,
+                0 0 0 12px rgba(0, 210, 255, 0.65),
+                0 0 26px rgba(0, 210, 255, 0.4),
+                0 12px 30px rgba(0,0,0,0.9);
         }
         body.view-mode-hardware .video-player-frame iframe {
             width: 178% !important;
@@ -1560,15 +1560,15 @@
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
-            padding-top: 32px;
+            padding-top: 40px;
         }
         body.view-mode-hardware .deck-empty-placeholder .placeholder-vinyl-icon {
-            font-size: 26px;
+            font-size: 32px;
             margin-bottom: 2px;
             animation: slowSpin 14s linear infinite;
         }
         body.view-mode-hardware .deck-empty-placeholder .placeholder-title {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--text-dim);
         }
@@ -1623,20 +1623,20 @@
             to { transform: rotate(360deg); }
         }
 
-        /* JOG WHEEL CENTER DIGITAL LCD HUB */
+        /* JOG WHEEL CENTER DIGITAL LCD HUB (104px X 104px) */
         .jog-center-hub {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 90px;
-            height: 90px;
+            width: 104px;
+            height: 104px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 35%, #1d212b 0%, #0d0f14 70%, #040507 100%);
             border: 3px solid #2d3345;
             box-shadow: 
-                0 0 15px rgba(0,0,0,0.9),
-                inset 0 0 10px rgba(0,0,0,0.85),
+                0 0 16px rgba(0,0,0,0.9),
+                inset 0 0 12px rgba(0,0,0,0.85),
                 0 0 0 1px rgba(255,255,255,0.06);
             display: flex;
             flex-direction: column;
@@ -1648,7 +1648,7 @@
         }
         .jog-center-hub .bpm-digits {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
+            font-size: 19px;
             font-weight: 800;
             letter-spacing: -0.5px;
             line-height: 1;
@@ -1680,13 +1680,13 @@
             gap: 4px;
         }
         .hw-mini-btn {
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
             background: #11131a;
             border: 1px solid #232734;
             color: var(--text-muted);
-            font-size: 11px;
+            font-size: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1702,29 +1702,29 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             background: #0d0f14;
             border: 1px solid #1f232f;
-            border-radius: 12px;
-            padding: 8px 4px;
+            border-radius: 10px;
+            padding: 6px 3px;
             box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
         }
         .hw-tempo-slider {
             writing-mode: bt-lr;
             -webkit-appearance: slider-vertical;
-            width: 18px;
-            height: 115px;
+            width: 16px;
+            height: 125px;
             cursor: pointer;
         }
         .hw-tempo-nudge-btn {
-            width: 24px;
-            height: 18px;
+            width: 22px;
+            height: 16px;
             border-radius: 4px;
             background: #181b24;
             border: 1px solid #2b3042;
             color: #fff;
             font-weight: 800;
-            font-size: 12px;
+            font-size: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1736,16 +1736,16 @@
             background: #252a38;
         }
         .hw-tempo-label {
-            font-size: 8px;
+            font-size: 7.5px;
             font-weight: 800;
             color: var(--text-dim);
             letter-spacing: 0.8px;
         }
         .hw-btn-sync {
             width: 100%;
-            padding: 6px 0;
-            border-radius: 6px;
-            font-size: 11px;
+            padding: 5px 0;
+            border-radius: 5px;
+            font-size: 10.5px;
             font-weight: 900;
             letter-spacing: 0.5px;
             border: 1px solid;
@@ -1782,14 +1782,14 @@
             background: #141720;
             border: 1px solid #282f42;
             color: #fff;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
-            border-radius: 6px;
-            padding: 6px 0;
+            border-radius: 5px;
+            padding: 5px 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
             cursor: pointer;
             transition: var(--transition-smooth);
         }
@@ -1799,28 +1799,28 @@
         }
         .hw-cue-led {
             color: #ff1744;
-            font-size: 8px;
+            font-size: 7px;
         }
 
         /* HARDWARE BOTTOM CONTROLS: BIG PLAY BUTTON + PADS */
         .hw-deck-bottom-bar {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-top: 2px;
+            gap: 8px;
+            margin-top: 0;
             width: 100%;
         }
         .deck-b .hw-deck-bottom-bar {
             flex-direction: row-reverse;
         }
         .hw-big-play-btn {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            font-size: 20px;
             cursor: pointer;
             transition: var(--transition-smooth);
             border: 2px solid;
@@ -1830,36 +1830,36 @@
             background: rgba(0, 230, 118, 0.12);
             color: #00e676;
             border-color: #00e676;
-            box-shadow: 0 0 12px rgba(0, 230, 118, 0.3);
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.3);
         }
         .hw-big-play-btn.play-a:hover {
             background: rgba(0, 230, 118, 0.28);
-            box-shadow: 0 0 20px rgba(0, 230, 118, 0.6);
+            box-shadow: 0 0 18px rgba(0, 230, 118, 0.6);
         }
         .hw-big-play-btn.play-b {
             background: rgba(0, 210, 255, 0.12);
             color: #00d2ff;
             border-color: #00d2ff;
-            box-shadow: 0 0 12px rgba(0, 210, 255, 0.3);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
         }
         .hw-big-play-btn.play-b:hover {
             background: rgba(0, 210, 255, 0.28);
-            box-shadow: 0 0 20px rgba(0, 210, 255, 0.6);
+            box-shadow: 0 0 18px rgba(0, 210, 255, 0.6);
         }
         .hw-pad-bar {
             flex: 1;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 5px;
+            gap: 4px;
         }
         .hw-pad-btn {
             background: #11131a;
             border: 1px solid #232734;
             color: var(--text-muted);
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
-            padding: 8px 2px;
-            border-radius: 8px;
+            padding: 6px 2px;
+            border-radius: 6px;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -1886,15 +1886,77 @@
             color: #00e676;
         }
 
-        /* HARDWARE CENTER MIXER TOWER */
+        /* PLAYLIST EN MODO HARDWARE (COMPACTO CON SCROLL) */
+        body.view-mode-hardware .deck-playlist-box {
+            background: #0d0f14;
+            border: 1px solid #1e2230;
+            border-radius: 10px;
+            padding: 6px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        body.view-mode-hardware .playlist-header-row {
+            font-size: 10px;
+            margin-bottom: 2px;
+        }
+        body.view-mode-hardware .playlist-items-scroll {
+            max-height: 72px;
+            gap: 3px;
+        }
+        body.view-mode-hardware .queue-item {
+            padding: 3px 6px;
+            font-size: 10.5px;
+        }
+        body.view-mode-hardware .queue-empty-msg {
+            padding: 5px 2px;
+            font-size: 10px;
+        }
+
+        /* HARDWARE CENTER MIXER TOWER (COMPACTADO PARA IGUALAR ALTURA CLÁSICA) */
+        body.view-mode-hardware .cockpit-center-tower {
+            gap: 6px;
+            padding: 8px 10px;
+            background: #14161f;
+            border: 1px solid #242938;
+        }
+        body.view-mode-hardware .cockpit-hud-screen {
+            padding: 4px 8px;
+            gap: 2px;
+        }
+        body.view-mode-hardware .hud-top-meta {
+            font-size: 9px;
+        }
+        body.view-mode-hardware .hud-fx-indicator {
+            font-size: 10px;
+            padding: 1px 5px;
+        }
+        body.view-mode-hardware .hud-timer-container {
+            padding: 1px 0;
+            gap: 1px;
+        }
+        body.view-mode-hardware .hud-timer-label {
+            font-size: 8.5px;
+            letter-spacing: 1px;
+        }
+        body.view-mode-hardware .hud-timer-digits {
+            font-size: 26px;
+            line-height: 1;
+        }
+        body.view-mode-hardware .hud-direction-badge {
+            font-size: 9.5px;
+            padding: 2px 8px;
+            margin-top: 1px;
+        }
+
         .hw-mixer-chassis {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 4px;
             background: #10121a;
             border: 1px solid #232838;
-            border-radius: 14px;
-            padding: 10px;
+            border-radius: 10px;
+            padding: 6px 8px;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
         }
         .hw-mixer-top-loads {
@@ -1903,8 +1965,8 @@
             align-items: center;
         }
         .hw-circle-load {
-            width: 36px;
-            height: 36px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             background: #0f1118;
             border: 2px solid;
@@ -1912,7 +1974,7 @@
             align-items: center;
             justify-content: center;
             gap: 2px;
-            font-size: 12px;
+            font-size: 10.5px;
             font-weight: 900;
             cursor: pointer;
             transition: var(--transition-smooth);
@@ -1920,26 +1982,26 @@
         .hw-circle-load.load-a {
             border-color: #00e676;
             color: #00e676;
-            box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+            box-shadow: 0 0 8px rgba(0, 230, 118, 0.25);
         }
         .hw-circle-load.load-a:hover {
             background: rgba(0, 230, 118, 0.2);
-            box-shadow: 0 0 16px rgba(0, 230, 118, 0.5);
+            box-shadow: 0 0 14px rgba(0, 230, 118, 0.5);
         }
         .hw-circle-load.load-b {
             border-color: #00d2ff;
             color: #00d2ff;
-            box-shadow: 0 0 10px rgba(0, 210, 255, 0.25);
+            box-shadow: 0 0 8px rgba(0, 210, 255, 0.25);
         }
         .hw-circle-load.load-b:hover {
             background: rgba(0, 210, 255, 0.2);
-            box-shadow: 0 0 16px rgba(0, 210, 255, 0.5);
+            box-shadow: 0 0 14px rgba(0, 210, 255, 0.5);
         }
         .hw-mixer-vol-tag {
-            font-size: 9px;
+            font-size: 8px;
             font-weight: 800;
             color: var(--text-dim);
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
         }
 
         /* FADERS & LED VU METERS ROW */
@@ -1949,8 +2011,8 @@
             align-items: center;
             background: #090a0e;
             border: 1px solid #1a1c24;
-            border-radius: 12px;
-            padding: 8px 10px;
+            border-radius: 8px;
+            padding: 4px 8px;
         }
         .hw-vert-fader-column {
             display: flex;
@@ -1960,26 +2022,26 @@
         .hw-vert-vol-slider {
             writing-mode: bt-lr;
             -webkit-appearance: slider-vertical;
-            width: 22px;
-            height: 120px;
+            width: 18px;
+            height: 80px;
             cursor: pointer;
         }
         .hw-dual-led-ladder {
             display: flex;
-            gap: 8px;
+            gap: 5px;
             background: #050608;
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 3px 6px;
+            border-radius: 6px;
             border: 1px solid #14161f;
         }
         .hw-led-col {
             display: flex;
             flex-direction: column-reverse;
-            gap: 2px;
+            gap: 1.5px;
         }
         .led-dot {
-            width: 12px;
-            height: 4px;
+            width: 10px;
+            height: 3px;
             border-radius: 1px;
             background: #151821;
             transition: background 0.08s ease, box-shadow 0.08s ease;
@@ -1999,6 +2061,77 @@
         .led-dot.red.lit {
             background: #ff1744;
             box-shadow: 0 0 8px #ff1744;
+        }
+
+        /* COMPACT CONTROLS IN HARDWARE MODE FOR CENTER TOWER */
+        body.view-mode-hardware .btn-cockpit-slam {
+            padding: 8px 10px;
+            border-radius: 10px;
+        }
+        body.view-mode-hardware .slam-inner {
+            gap: 8px;
+        }
+        body.view-mode-hardware .slam-icon-badge {
+            font-size: 16px;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        body.view-mode-hardware .slam-main-title {
+            font-size: 11.5px;
+        }
+        body.view-mode-hardware .slam-sub-title {
+            font-size: 8.5px;
+        }
+        body.view-mode-hardware .cockpit-fader-card {
+            padding: 5px 8px;
+            gap: 3px;
+        }
+        body.view-mode-hardware .fader-header {
+            font-size: 9.5px;
+        }
+        body.view-mode-hardware .fader-scale-ticks {
+            font-size: 8px;
+        }
+        body.view-mode-hardware .cockpit-sub-card {
+            padding: 5px 8px;
+            gap: 4px;
+        }
+        body.view-mode-hardware .sub-card-title {
+            font-size: 9.5px;
+        }
+        body.view-mode-hardware .cockpit-chips-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+        }
+        body.view-mode-hardware .cockpit-chips-grid .chip-btn {
+            padding: 3px 3px;
+            font-size: 9px;
+        }
+        body.view-mode-hardware .cockpit-fx-desc {
+            font-size: 8.5px;
+            line-height: 1.15;
+            margin-top: 1px;
+        }
+        body.view-mode-hardware .direction-button-group {
+            gap: 4px;
+        }
+        body.view-mode-hardware .btn-direction {
+            padding: 4px 6px;
+            font-size: 9.5px;
+        }
+        body.view-mode-hardware .setting-mini-row {
+            margin-top: 2px !important;
+        }
+        body.view-mode-hardware .setting-mini-label {
+            font-size: 9px;
+        }
+        body.view-mode-hardware .quick-chips {
+            gap: 2px;
+            margin-top: 1px;
+        }
+        body.view-mode-hardware .quick-chips .chip-btn {
+            padding: 2px 4px;
+            font-size: 8.5px;
         }
 
         /* IN CLASSIC MODE: RESTORE FULL CONTAINER SIZES */
@@ -2120,7 +2253,7 @@
                     </div>
                 </div>
                 <div class="hw-canvas-container">
-                    <canvas id="hwWaveformCanvas" width="1600" height="44"></canvas>
+                    <canvas id="hwWaveformCanvas" width="1600" height="32"></canvas>
                     <div class="hw-wave-needle"></div>
                 </div>
             </div>
@@ -2133,13 +2266,12 @@
                         <span class="deck-badge">DECK A</span>
                         <span id="statusBadgeA" class="player-status-tag">Sin Pista</span>
                     </div>
+                    <!-- SELECTOR DE MODO DE PLATO INTEGRADO (HARDWARE ONLY) -->
+                    <div class="hw-platter-mode-row hw-only">
+                        <button type="button" class="btn-platter-mode active" id="btnPlatterVideoA" onclick="setPlatterMode('A', 'video')">📹 Video</button>
+                        <button type="button" class="btn-platter-mode" id="btnPlatterAudioA" onclick="setPlatterMode('A', 'audio')">🎵 Vinilo</button>
+                    </div>
                     <span id="channelVolA" class="channel-vol-display">100% VOL</span>
-                </div>
-
-                <!-- 2. SELECTOR DE MODO DE PLATO (HARDWARE ONLY) -->
-                <div class="hw-platter-mode-row hw-only">
-                    <button type="button" class="btn-platter-mode active" id="btnPlatterVideoA" onclick="setPlatterMode('A', 'video')">📹 Video en Plato</button>
-                    <button type="button" class="btn-platter-mode" id="btnPlatterAudioA" onclick="setPlatterMode('A', 'audio')">🎵 Solo Música (Vinilo)</button>
                 </div>
 
                 <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
@@ -2442,13 +2574,12 @@
                         <span class="deck-badge">DECK B</span>
                         <span id="statusBadgeB" class="player-status-tag">Sin Pista</span>
                     </div>
+                    <!-- SELECTOR DE MODO DE PLATO INTEGRADO (HARDWARE ONLY) -->
+                    <div class="hw-platter-mode-row hw-only">
+                        <button type="button" class="btn-platter-mode active" id="btnPlatterVideoB" onclick="setPlatterMode('B', 'video')">📹 Video</button>
+                        <button type="button" class="btn-platter-mode" id="btnPlatterAudioB" onclick="setPlatterMode('B', 'audio')">🎵 Vinilo</button>
+                    </div>
                     <span id="channelVolB" class="channel-vol-display">0% VOL</span>
-                </div>
-
-                <!-- 2. SELECTOR DE MODO DE PLATO (HARDWARE ONLY) -->
-                <div class="hw-platter-mode-row hw-only">
-                    <button type="button" class="btn-platter-mode active" id="btnPlatterVideoB" onclick="setPlatterMode('B', 'video')">📹 Video en Plato</button>
-                    <button type="button" class="btn-platter-mode" id="btnPlatterAudioB" onclick="setPlatterMode('B', 'audio')">🎵 Solo Música (Vinilo)</button>
                 </div>
 
                 <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
