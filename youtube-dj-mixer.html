@@ -1210,7 +1210,919 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* =========================================================================
+           SELECTOR DE VISTA (CLÁSICO vs HARDWARE CONSOLE)
+           ========================================================================= */
+        .view-mode-pill {
+            display: inline-flex;
+            background: var(--bg-input);
+            border: 1px solid var(--border-highlight);
+            border-radius: 20px;
+            padding: 3px;
+            gap: 4px;
+        }
+        .btn-view-mode {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+        .btn-view-mode:hover {
+            color: #fff;
+        }
+        .btn-view-mode.active {
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.25), rgba(255, 0, 127, 0.25));
+            color: #fff;
+            border: 1px solid rgba(0, 210, 255, 0.5);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+        }
+
+        /* REGLAS DE VISIBILIDAD DE MODO */
+        body.view-mode-classic .hw-only {
+            display: none !important;
+        }
+        body.view-mode-hardware .classic-only {
+            display: none !important;
+        }
+
+        /* =========================================================================
+           VISTA CONSOLA DJ HARDWARE (ESTILO DECK FÍSICO / PIONEER / EDJING)
+           ========================================================================= */
+        body.view-mode-hardware .decks-workspace {
+            display: grid;
+            grid-template-columns: minmax(380px, 1fr) 260px minmax(380px, 1fr);
+            gap: 16px;
+            background: radial-gradient(ellipse at 50% 0%, #171a23 0%, #0d0f14 100%);
+            border: 2px solid #232838;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 60px rgba(0,0,0,0.9);
+            border-radius: 24px;
+            padding: 18px;
+            position: relative;
+        }
+
+        /* DUAL WAVEFORM BEATMATCHING BAR EN LA CABECERA */
+        .hw-dual-waveform-bar {
+            grid-column: 1 / -1;
+            background: #11131a;
+            border: 1px solid #222636;
+            border-radius: 14px;
+            padding: 8px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+        }
+        .hw-wave-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .hw-wave-deck-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 40%;
+        }
+        .hw-wave-deck-meta.deck-a { color: #00e676; }
+        .hw-wave-deck-meta.deck-b { color: #00d2ff; }
+        .hw-meta-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .hw-meta-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            background: #08090d;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid #1a1d28;
+        }
+        .hw-cue-flags {
+            display: flex;
+            gap: 4px;
+            font-size: 10px;
+        }
+        .flag-cyan { color: #00d2ff; }
+        .flag-orange { color: #ff9100; }
+        .flag-yellow { color: #ffea00; }
+        .flag-magenta { color: #ff007f; }
+
+        .hw-wave-center-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hw-rec-btn {
+            background: rgba(255, 23, 68, 0.15);
+            border: 1px solid rgba(255, 23, 68, 0.4);
+            color: #ff1744;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .hw-rec-btn.recording {
+            background: #ff1744;
+            color: #fff;
+            box-shadow: 0 0 12px #ff1744;
+        }
+        .rec-dot {
+            font-size: 12px;
+            animation: blinkRec 1.2s infinite;
+        }
+        @keyframes blinkRec {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .hw-settings-btn {
+            background: #191c26;
+            border: 1px solid #2d3345;
+            color: var(--text-muted);
+            font-size: 13px;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .hw-settings-btn:hover {
+            color: #fff;
+            background: #252a38;
+        }
+
+        .hw-canvas-container {
+            position: relative;
+            width: 100%;
+            height: 44px;
+            background: #08090d;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #1a1e29;
+        }
+        #hwWaveformCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .hw-wave-needle {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: #ff1744;
+            box-shadow: 0 0 8px #ff1744;
+            z-index: 5;
+            transform: translateX(-50%);
+        }
+
+        /* HARDWARE DECKS */
+        body.view-mode-hardware .deck-card {
+            background: #14161f;
+            border: 1px solid #242938;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 30px rgba(0,0,0,0.7);
+            border-radius: 20px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+        body.view-mode-hardware .deck-card.deck-a {
+            border-top: 3px solid #00e676;
+        }
+        body.view-mode-hardware .deck-card.deck-b {
+            border-top: 3px solid #00d2ff;
+        }
+
+        /* PLATTER MODE SELECTOR */
+        .hw-platter-mode-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+        .btn-platter-mode {
+            background: #0d0f14;
+            border: 1px solid #232734;
+            color: var(--text-dim);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .btn-platter-mode:hover {
+            color: #fff;
+            border-color: #3b435a;
+        }
+        .deck-a .btn-platter-mode.active {
+            background: rgba(0, 230, 118, 0.15);
+            color: #00e676;
+            border-color: rgba(0, 230, 118, 0.5);
+            box-shadow: 0 0 8px rgba(0, 230, 118, 0.25);
+        }
+        .deck-b .btn-platter-mode.active {
+            background: rgba(0, 210, 255, 0.15);
+            color: #00d2ff;
+            border-color: rgba(0, 210, 255, 0.5);
+            box-shadow: 0 0 8px rgba(0, 210, 255, 0.25);
+        }
+
+        /* JOG WHEEL PLATTER CIRCULAR MASK & STYLING */
+        body.view-mode-hardware .video-player-frame {
+            width: 290px;
+            height: 290px;
+            min-height: 290px;
+            max-width: 290px;
+            max-height: 290px;
+            border-radius: 50%;
+            margin: 4px auto;
+            position: relative;
+            overflow: hidden;
+            background: #050608;
+            /* Textured Jog Wheel Rim */
+            box-shadow: 
+                0 0 0 6px #12141c,
+                0 0 0 10px #242938,
+                0 0 0 12px #141720,
+                0 0 0 14px rgba(0,0,0,0.85),
+                0 14px 34px rgba(0,0,0,0.9);
+            border: 2px solid rgba(255,255,255,0.06);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        body.view-mode-hardware .deck-a .video-player-frame {
+            border-color: rgba(0, 230, 118, 0.35);
+        }
+        body.view-mode-hardware .deck-b .video-player-frame {
+            border-color: rgba(0, 210, 255, 0.35);
+        }
+        body.view-mode-hardware .deck-a.is-active-speaker .video-player-frame {
+            box-shadow: 
+                0 0 0 6px #12141c,
+                0 0 0 10px #242938,
+                0 0 0 13px rgba(0, 230, 118, 0.6),
+                0 0 28px rgba(0, 230, 118, 0.35),
+                0 14px 34px rgba(0,0,0,0.9);
+        }
+        body.view-mode-hardware .deck-b.is-active-speaker .video-player-frame {
+            box-shadow: 
+                0 0 0 6px #12141c,
+                0 0 0 10px #242938,
+                0 0 0 13px rgba(0, 210, 255, 0.6),
+                0 0 28px rgba(0, 210, 255, 0.35),
+                0 14px 34px rgba(0,0,0,0.9);
+        }
+        body.view-mode-hardware .video-player-frame iframe {
+            width: 178% !important;
+            height: 178% !important;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* VINYL RECORD OVERLAY (SOLO MÚSICA MODE) */
+        .platter-vinyl-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at center, transparent 38%, rgba(0,0,0,0.7) 42%, transparent 45%),
+                radial-gradient(circle at center, transparent 52%, rgba(0,0,0,0.6) 55%, transparent 58%),
+                radial-gradient(circle at center, transparent 66%, rgba(0,0,0,0.5) 70%, transparent 73%),
+                radial-gradient(circle at center, transparent 82%, rgba(0,0,0,0.6) 86%, transparent 89%),
+                repeating-radial-gradient(circle at center, #0f1117 0px, #181c26 1px, #0f1117 2px, #090b10 3px);
+            z-index: 8;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .platter-vinyl-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg, 
+                transparent 0deg, 
+                rgba(255,255,255,0.13) 45deg, 
+                transparent 90deg, 
+                transparent 180deg, 
+                rgba(255,255,255,0.13) 225deg, 
+                transparent 270deg, 
+                transparent 360deg
+            );
+            mix-blend-mode: screen;
+        }
+        .platter-mode-audio .platter-vinyl-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ROTACIÓN DE VINILO CUANDO ESTÁ PLAYING */
+        .is-spinning-platter {
+            animation: rotateTurntable 2.8s linear infinite;
+        }
+        @keyframes rotateTurntable {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* JOG WHEEL CENTER DIGITAL LCD HUB */
+        .jog-center-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #1d212b 0%, #0d0f14 70%, #040507 100%);
+            border: 3px solid #2d3345;
+            box-shadow: 
+                0 0 15px rgba(0,0,0,0.9),
+                inset 0 0 10px rgba(0,0,0,0.85),
+                0 0 0 1px rgba(255,255,255,0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 12;
+            pointer-events: none;
+            text-align: center;
+        }
+        .jog-center-hub .bpm-digits {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+        .deck-a .jog-center-hub .bpm-digits { color: #00e676; text-shadow: 0 0 8px rgba(0, 230, 118, 0.4); }
+        .deck-b .jog-center-hub .bpm-digits { color: #00d2ff; text-shadow: 0 0 8px rgba(0, 210, 255, 0.4); }
+        .jog-center-hub .bpm-unit {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.6px;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .jog-center-hub .jog-hub-sub {
+            font-size: 8px;
+            font-weight: 800;
+            color: var(--text-dim);
+            letter-spacing: 0.8px;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        /* HARDWARE DECK BODY LAYOUT: SIDE TEMPO + PLATTER */
+        .hw-deck-body-layout {
+            display: grid;
+            grid-template-columns: 52px 1fr;
+            gap: 12px;
+            align-items: center;
+        }
+        .deck-b .hw-deck-body-layout {
+            grid-template-columns: 1fr 52px;
+        }
+        .hw-side-tempo-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .deck-b .hw-side-tempo-column {
+            order: 2;
+        }
+        .deck-b .hw-deck-center-platter {
+            order: 1;
+        }
+        .hw-tempo-top-btns {
+            display: flex;
+            gap: 4px;
+        }
+        .hw-mini-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: #11131a;
+            border: 1px solid #232734;
+            color: var(--text-muted);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .hw-mini-btn:hover {
+            color: #fff;
+            background: #1e2230;
+            border-color: #3b435a;
+        }
+        .hw-tempo-slider-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            background: #0d0f14;
+            border: 1px solid #1f232f;
+            border-radius: 12px;
+            padding: 8px 4px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+        }
+        .hw-tempo-slider {
+            writing-mode: bt-lr;
+            -webkit-appearance: slider-vertical;
+            width: 18px;
+            height: 125px;
+            cursor: pointer;
+        }
+        .hw-tempo-nudge-btn {
+            width: 24px;
+            height: 20px;
+            border-radius: 4px;
+            background: #181b24;
+            border: 1px solid #2b3042;
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition-smooth);
+        }
+        .hw-tempo-nudge-btn:hover {
+            background: #252a38;
+        }
+        .hw-tempo-label {
+            font-size: 8px;
+            font-weight: 800;
+            color: var(--text-dim);
+            letter-spacing: 0.8px;
+        }
+        .hw-btn-sync {
+            width: 100%;
+            padding: 6px 0;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            border: 1px solid;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-align: center;
+        }
+        .sync-a {
+            background: rgba(0, 230, 118, 0.12);
+            color: #00e676;
+            border-color: rgba(0, 230, 118, 0.4);
+        }
+        .sync-a:hover {
+            background: rgba(0, 230, 118, 0.28);
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+        }
+        .sync-b {
+            background: rgba(0, 210, 255, 0.12);
+            color: #00d2ff;
+            border-color: rgba(0, 210, 255, 0.4);
+        }
+        .sync-b:hover {
+            background: rgba(0, 210, 255, 0.28);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+        }
+        .hw-cue-row {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+            justify-content: center;
+        }
+        .hw-btn-cue {
+            flex: 1;
+            background: #141720;
+            border: 1px solid #282f42;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            border-radius: 6px;
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .hw-btn-cue:hover {
+            background: #202534;
+            border-color: #3b4560;
+        }
+        .hw-cue-led {
+            color: #ff1744;
+            font-size: 8px;
+        }
+
+        /* HARDWARE BOTTOM CONTROLS: BIG PLAY BUTTON + PADS */
+        .hw-deck-bottom-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .deck-b .hw-deck-bottom-bar {
+            flex-direction: row-reverse;
+        }
+        .hw-big-play-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 2px solid;
+            flex-shrink: 0;
+        }
+        .hw-big-play-btn.play-a {
+            background: rgba(0, 230, 118, 0.12);
+            color: #00e676;
+            border-color: #00e676;
+            box-shadow: 0 0 12px rgba(0, 230, 118, 0.3);
+        }
+        .hw-big-play-btn.play-a:hover {
+            background: rgba(0, 230, 118, 0.28);
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.6);
+        }
+        .hw-big-play-btn.play-b {
+            background: rgba(0, 210, 255, 0.12);
+            color: #00d2ff;
+            border-color: #00d2ff;
+            box-shadow: 0 0 12px rgba(0, 210, 255, 0.3);
+        }
+        .hw-big-play-btn.play-b:hover {
+            background: rgba(0, 210, 255, 0.28);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.6);
+        }
+        .hw-pad-bar {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+        .hw-pad-btn {
+            background: #11131a;
+            border: 1px solid #232734;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 10px 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: var(--transition-smooth);
+        }
+        .hw-pad-btn:hover {
+            background: #1c202c;
+            color: #fff;
+            border-color: #3b435a;
+        }
+        .hw-pad-cola {
+            border-color: rgba(0, 210, 255, 0.3);
+            color: #00d2ff;
+        }
+        .deck-a .hw-pad-cola {
+            border-color: rgba(0, 230, 118, 0.3);
+            color: #00e676;
+        }
+        .pad-led {
+            font-size: 6px;
+            color: #00e676;
+        }
+
+        /* HARDWARE CENTER MIXER TOWER */
+        .hw-mixer-chassis {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #13151e;
+            border: 1px solid #232838;
+            border-radius: 20px;
+            padding: 14px 12px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 30px rgba(0,0,0,0.7);
+        }
+        .hw-mixer-top-loads {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .hw-circle-load {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #0f1118;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .hw-circle-load.load-a {
+            border-color: #00e676;
+            color: #00e676;
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+        }
+        .hw-circle-load.load-a:hover {
+            background: rgba(0, 230, 118, 0.2);
+            box-shadow: 0 0 16px rgba(0, 230, 118, 0.5);
+        }
+        .hw-circle-load.load-b {
+            border-color: #00d2ff;
+            color: #00d2ff;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.25);
+        }
+        .hw-circle-load.load-b:hover {
+            background: rgba(0, 210, 255, 0.2);
+            box-shadow: 0 0 16px rgba(0, 210, 255, 0.5);
+        }
+        .hw-mixer-vol-tag {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        /* FADERS & LED VU METERS ROW */
+        .hw-faders-and-meters-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0c0e14;
+            border: 1px solid #1c202c;
+            border-radius: 14px;
+            padding: 10px 8px;
+        }
+        .hw-vert-fader-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .hw-vert-vol-slider {
+            writing-mode: bt-lr;
+            -webkit-appearance: slider-vertical;
+            width: 22px;
+            height: 140px;
+            cursor: pointer;
+        }
+        .slider-a::-webkit-slider-thumb {
+            background: #00e676;
+        }
+        .slider-b::-webkit-slider-thumb {
+            background: #00d2ff;
+        }
+
+        .hw-dual-led-ladder {
+            display: flex;
+            gap: 8px;
+            background: #07080b;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #161922;
+        }
+        .hw-led-col {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 3px;
+        }
+        .led-dot {
+            width: 12px;
+            height: 5px;
+            border-radius: 2px;
+            background: #171922;
+            transition: background 0.08s ease, box-shadow 0.08s ease;
+        }
+        .led-dot.green.lit {
+            background: #00e676;
+            box-shadow: 0 0 6px #00e676;
+        }
+        .led-dot.cyan.lit {
+            background: #00d2ff;
+            box-shadow: 0 0 6px #00d2ff;
+        }
+        .led-dot.orange.lit {
+            background: #ff9100;
+            box-shadow: 0 0 6px #ff9100;
+        }
+        .led-dot.red.lit {
+            background: #ff1744;
+            box-shadow: 0 0 8px #ff1744;
+        }
+
+        /* HARDWARE SAMPLER / TRIGGER ROW */
+        .hw-sampler-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .hw-sampler-btn {
+            background: #181b24;
+            border: 1px solid #282f42;
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .hw-sampler-btn:hover {
+            background: #252b3d;
+            border-color: #3b4662;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+        }
+        .hw-sampler-btn small {
+            font-size: 9px;
+            color: var(--cyan-primary);
+        }
+
+        .hw-fx-compact-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0c0e14;
+            border: 1px solid #1c202c;
+            border-radius: 8px;
+            padding: 6px 10px;
+        }
+        .hw-fx-pill {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .hw-fx-pill strong {
+            color: var(--amber-accent);
+        }
+        .hw-timer-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 800;
+            color: #00e676;
+        }
+
+        /* HARDWARE CROSSFADER CHASSIS */
+        .hw-crossfader-chassis {
+            background: #090a0f;
+            border: 1px solid #1a1e29;
+            border-radius: 12px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .hw-cf-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .hw-cf-deck-a { color: #00e676; }
+        .hw-cf-deck-b { color: #00d2ff; }
+        .hw-cf-center { color: var(--text-dim); }
+        .hw-cf-slider-track {
+            width: 100%;
+        }
+        #hwMasterCrossfader {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #00e676 0%, #1e2230 50%, #00d2ff 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        #hwMasterCrossfader::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 30px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #e0e4ec 0%, #7d8495 100%);
+            border: 1px solid #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.8);
+            cursor: ew-resize;
+        }
+
+        /* SLIDE-OUT HARDWARE QUEUE DRAWER */
+        .hw-queue-drawer {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            right: 8px;
+            background: #11141c;
+            border: 2px solid #2d3448;
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.95);
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            animation: slideUpDrawer 0.22s ease-out;
+        }
+        .hw-queue-drawer.is-open {
+            display: flex;
+        }
+        @keyframes slideUpDrawer {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .hw-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .hw-drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+        .hw-drawer-close:hover {
+            color: #ff0055;
+        }
+        .hw-drawer-input-row {
+            display: flex;
+            gap: 6px;
+        }
+        .hw-drawer-items-scroll {
+            max-height: 180px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
     </style>
+
 </head>
 <body>
 
@@ -1223,6 +2135,14 @@
                     <span class="logo-icon">🎧</span>
                     <span class="logo-title">DjFlow Studio</span>
                     <span class="studio-badge">DjFlow Studio v3.0</span>
+                </div>
+                <div class="view-mode-pill">
+                    <button type="button" class="btn-view-mode active" id="btnModeClassic" onclick="cambiarModoVista('classic')">
+                        🎛️ Vista Clásica
+                    </button>
+                    <button type="button" class="btn-view-mode" id="btnModeHardware" onclick="cambiarModoVista('hardware')">
+                        💿 Consola DJ Hardware
+                    </button>
                 </div>
             </div>
 
@@ -1262,6 +2182,40 @@
         <!-- WORKSPACE PRINCIPAL: DECK A | COCKPIT TOWER (340px) | DECK B -->
         <main class="decks-workspace">
             
+            <!-- DUAL WAVEFORM BEATMATCHING BAR (HARDWARE CONSOLE MODE) -->
+            <div class="hw-dual-waveform-bar hw-only" id="hwWaveformBar">
+                <div class="hw-wave-info-row">
+                    <div class="hw-wave-deck-meta deck-a">
+                        <span class="hw-meta-cue-icon">◀</span>
+                        <span class="hw-meta-title" id="hwTitleA">Deck A: Sin Pista</span>
+                        <span class="hw-meta-time" id="hwTimeA">00:00</span>
+                        <div class="hw-cue-flags">
+                            <span class="flag-cyan">▲</span>
+                            <span class="flag-orange">▲</span>
+                            <span class="flag-yellow">▲</span>
+                        </div>
+                    </div>
+                    <div class="hw-wave-center-actions">
+                        <button type="button" class="hw-rec-btn" id="hwRecBtn" onclick="toggleRecSimulation()"><span class="rec-dot">●</span> REC</button>
+                        <button type="button" class="hw-settings-btn" onclick="toggleHwSettingsDrawer()" title="Ajustes y Parámetros">⚙️</button>
+                    </div>
+                    <div class="hw-wave-deck-meta deck-b">
+                        <div class="hw-cue-flags">
+                            <span class="flag-yellow">▲</span>
+                            <span class="flag-orange">▲</span>
+                            <span class="flag-magenta">▲</span>
+                        </div>
+                        <span class="hw-meta-time" id="hwTimeB">00:00</span>
+                        <span class="hw-meta-title" id="hwTitleB">Deck B: Sin Pista</span>
+                        <span class="hw-meta-cue-icon">▶</span>
+                    </div>
+                </div>
+                <div class="hw-canvas-container">
+                    <canvas id="hwWaveformCanvas" width="1600" height="44"></canvas>
+                    <div class="hw-wave-needle"></div>
+                </div>
+            </div>
+            
             <!-- ================= DECK A ================= -->
             <div class="deck-card deck-a is-active-speaker" id="cardDeckA">
                 <div class="deck-header-row">
@@ -1272,19 +2226,65 @@
                     <span id="channelVolA" class="channel-vol-display">100% VOL</span>
                 </div>
 
-                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE (16:9 PANORÁMICO) -->
-                <div class="video-player-frame">
+                <!-- SELECTOR DE MODO DE PLATO: VIDEO EN PLATO vs SOLO MÚSICA (HARDWARE ONLY) -->
+                <div class="hw-platter-mode-row hw-only">
+                    <button type="button" class="btn-platter-mode active" id="btnPlatterVideoA" onclick="setPlatterMode('A', 'video')">📹 Video en Plato</button>
+                    <button type="button" class="btn-platter-mode" id="btnPlatterAudioA" onclick="setPlatterMode('A', 'audio')">🎵 Solo Música (Vinilo)</button>
+                </div>
+
+                <!-- DISPOSICIÓN HARDWARE: COLUMNA TEMPO + PLATO CIRCULAR JOG WHEEL -->
+                <div class="hw-deck-body-layout hw-only">
+                    <!-- COLUMNA LATERAL TEMPO / PITCH / SYNC / CUE -->
+                    <div class="hw-side-tempo-column">
+                        <div class="hw-tempo-top-btns">
+                            <button type="button" class="hw-mini-btn" title="Pitch Lock">🔒</button>
+                            <button type="button" class="hw-mini-btn" title="Reset Tempo" onclick="resetTempoDeck('A')">↺</button>
+                        </div>
+                        <div class="hw-tempo-slider-wrap">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('A', 0.01)" title="Nudge +">+</span>
+                            <input type="range" class="hw-tempo-slider" id="hwTempoSliderA" min="0.8" max="1.2" step="0.01" value="1.0" oninput="setTempoDeck('A', this.value)">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('A', -0.01)" title="Nudge -">-</span>
+                            <span class="hw-tempo-label">TEMPO</span>
+                        </div>
+                        <button type="button" class="hw-btn-sync sync-a" id="hwBtnSyncA" onclick="syncDeck('A')">SYNC</button>
+                        <div class="hw-cue-row">
+                            <button type="button" class="hw-btn-cue" onclick="triggerCueSet('A')" title="Set Cue">
+                                <span>SET</span>
+                                <span class="hw-cue-led">●</span>
+                            </button>
+                            <button type="button" class="hw-mini-btn" onclick="reiniciarDeck('A')" title="Inicio">⏮</button>
+                        </div>
+                    </div>
+
+                    <!-- PLATO JOG WHEEL CIRCULAR (ALOJA EL REPRODUCTOR YOUTUBE COMPARTIDO) -->
+                    <div class="hw-deck-center-platter">
+                        <!-- El contenedor .video-player-frame se adapta dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE (COMPARTIDO ENTRE VISTAS) -->
+                <div class="video-player-frame" id="frameWrapperA">
                     <div id="playerContainerA" class="yt-target">
                         <div class="deck-empty-placeholder" id="placeholderDeckA">
                             <div class="placeholder-vinyl-icon">💿</div>
                             <div class="placeholder-title">DECK A Vacío</div>
-                            <div class="placeholder-sub">Pega una URL de YouTube abajo para cargar</div>
+                            <div class="placeholder-sub">Pega una URL de YouTube para cargar</div>
                         </div>
+                    </div>
+
+                    <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
+                    <div class="platter-vinyl-overlay" id="vinylOverlayA"></div>
+
+                    <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
+                    <div class="jog-center-hub hw-only" id="jogHubA">
+                        <div class="bpm-digits" id="jogBpmA">87.9</div>
+                        <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
+                        <div class="jog-hub-sub" id="jogStatusA">READY</div>
                     </div>
                 </div>
 
-                <!-- RELOJ Y TIEMPO -->
-                <div class="time-tracker-box">
+                <!-- RELOJ Y TIEMPO (CLASSIC ONLY) -->
+                <div class="time-tracker-box classic-only">
                     <div class="time-text-row">
                         <span class="time-current" id="timeCurrentA">00:00</span>
                         <span class="time-remaining" id="timeTotalA">/ 00:00</span>
@@ -1294,8 +2294,8 @@
                     </div>
                 </div>
 
-                <!-- VÚMETRO DE VOLUMEN REAL -->
-                <div class="vol-meter-card">
+                <!-- VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
+                <div class="vol-meter-card classic-only">
                     <div class="vol-meta-row">
                         <span class="vol-meta-label">VOLUMEN REAL YOUTUBE</span>
                         <span id="vuValA" class="vol-meta-val">100%</span>
@@ -1305,8 +2305,8 @@
                     </div>
                 </div>
 
-                <!-- CONTROLES DE TRANSPORTE Y CARGA -->
-                <div class="deck-controls-bottom">
+                <!-- CONTROLES CLÁSICOS DE TRANSPORTE Y CARGA (CLASSIC ONLY) -->
+                <div class="deck-controls-bottom classic-only">
                     <div class="deck-actions-group">
                         <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('A')">
                             <span id="playIconA">▶</span> <span id="playTextA">Play</span>
@@ -1339,13 +2339,40 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- HARDWARE BOTTOM CONTROLS: BIG PLAY BUTTON + PADS BAR (HW ONLY) -->
+                <div class="hw-deck-bottom-bar hw-only">
+                    <button type="button" class="hw-big-play-btn play-a" id="hwBigPlayA" onclick="togglePlayDeck('A')">
+                        <span id="hwPlayIconA">▶</span>
+                    </button>
+                    <div class="hw-pad-bar">
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>
+                        <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
+                        <button type="button" class="hw-pad-btn" onclick="triggerCueSet('A')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="toggleHwQueueDrawer('A')">📋 COLA (<span id="hwQueueBadgeA">0</span>)</button>
+                    </div>
+                </div>
+
+                <!-- SLIDE-OUT HARDWARE QUEUE DRAWER DECK A -->
+                <div class="hw-queue-drawer" id="hwQueueDrawerA">
+                    <div class="hw-drawer-header">
+                        <span>📋 COLA CONTINUA - DECK A</span>
+                        <button type="button" class="hw-drawer-close" onclick="toggleHwQueueDrawer('A')">✕</button>
+                    </div>
+                    <div class="hw-drawer-input-row">
+                        <input type="text" id="hwUrlInputA" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOListaDesdeHw('A')">
+                        <button type="button" class="btn-load-track" onclick="agregarTrackOListaDesdeHw('A')">➕ Cargar</button>
+                    </div>
+                    <div class="hw-drawer-items-scroll" id="hwPlaylistItemsA"></div>
+                </div>
             </div>
 
             <!-- ================= COCKPIT CENTRAL TOWER (340px) ================= -->
             <div class="cockpit-center-tower">
                 
-                <!-- 1. PANTALLA HUD CENTRAL DIGITAL -->
-                <div class="cockpit-hud-screen">
+                <!-- 1. PANTALLA HUD CENTRAL DIGITAL (CLASSIC ONLY) -->
+                <div class="cockpit-hud-screen classic-only">
                     <div class="hud-top-meta">
                         <span class="hud-tag">MASTER HUD</span>
                         <span class="hud-fx-indicator" id="lblSelectedFX">🎲 ALEATORIO</span>
@@ -1358,8 +2385,8 @@
                     </div>
                 </div>
 
-                <!-- 2. GRAN BOTÓN SLAM DE MEZCLA (PRO ACTION TRIGGER) -->
-                <div class="cockpit-slam-wrapper">
+                <!-- 2. GRAN BOTÓN SLAM DE MEZCLA (CLASSIC ONLY) -->
+                <div class="cockpit-slam-wrapper classic-only">
                     <button type="button" class="btn-cockpit-slam" id="btnManualCrossfade" onclick="ejecutarCrossfadeManual()">
                         <div class="slam-inner">
                             <div class="slam-icon-badge">🔀</div>
@@ -1371,8 +2398,8 @@
                     </button>
                 </div>
 
-                <!-- 3. MASTER CROSSFADER HORIZONTAL -->
-                <div class="cockpit-fader-card">
+                <!-- 3. MASTER CROSSFADER HORIZONTAL (CLASSIC ONLY) -->
+                <div class="cockpit-fader-card classic-only">
                     <div class="fader-header">
                         <span class="fader-title">CROSSFADER MAESTRO</span>
                         <div class="fader-deck-tags">
@@ -1391,8 +2418,8 @@
                     </div>
                 </div>
 
-                <!-- 4. MATRIZ DE EFECTOS (FX SELECTOR) -->
-                <div class="cockpit-sub-card">
+                <!-- 4. MATRIZ DE EFECTOS (CLASSIC ONLY) -->
+                <div class="cockpit-sub-card classic-only">
                     <div class="sub-card-title">
                         <span>⚡ EFECTOS DE TRANSICIÓN (FX)</span>
                     </div>
@@ -1409,13 +2436,12 @@
                     </div>
                 </div>
 
-                <!-- 5. SELECTORES DE AUTOMATIZACIÓN RÁPIDA (DIRECCIÓN, TIEMPO, DURACIÓN) -->
-                <div class="cockpit-sub-card">
+                <!-- 5. SELECTORES DE AUTOMATIZACIÓN RÁPIDA (CLASSIC ONLY) -->
+                <div class="cockpit-sub-card classic-only">
                     <div class="sub-card-title">
                         <span>⚙️ AJUSTES DE AUTO-DJ</span>
                     </div>
 
-                    <!-- DIRECCIÓN -->
                     <div class="direction-button-group">
                         <button type="button" id="btnDirAtoB" class="btn-direction active-a-to-b" onclick="setDirection('A_to_B')">
                             <span>🔵 A ➔ B</span>
@@ -1425,7 +2451,6 @@
                         </button>
                     </div>
 
-                    <!-- DISPARO ANTES DEL FINAL -->
                     <div class="setting-mini-row">
                         <div class="setting-mini-label">
                             <span>Iniciar mezcla:</span>
@@ -1441,7 +2466,6 @@
                         </div>
                     </div>
 
-                    <!-- DURACIÓN DEL FUNDIDO -->
                     <div class="setting-mini-row" style="margin-top: 6px;">
                         <div class="setting-mini-label">
                             <span>Duración crossfade:</span>
@@ -1453,6 +2477,97 @@
                             <button type="button" class="chip-btn" data-val="5" onclick="actualizarFadeDuration(5)">5s</button>
                             <button type="button" class="chip-btn" data-val="8" onclick="actualizarFadeDuration(8)">8s</button>
                             <button type="button" class="chip-btn active" data-val="12" onclick="actualizarFadeDuration(12)">12s (Club)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= HARDWARE MIXER CHASSIS (HW ONLY) ================= -->
+                <div class="hw-mixer-chassis hw-only">
+                    <!-- BOTONES SUPERIORES CIRCULARES + 🎵 -->
+                    <div class="hw-mixer-top-loads">
+                        <button type="button" class="hw-circle-load load-a" onclick="toggleHwQueueDrawer('A')" title="Cargar canciones Deck A">
+                            <span>+</span>🎵
+                        </button>
+                        <span class="hw-mixer-vol-tag">VOL</span>
+                        <button type="button" class="hw-circle-load load-b" onclick="toggleHwQueueDrawer('B')" title="Cargar canciones Deck B">
+                            <span>+</span>🎵
+                        </button>
+                    </div>
+
+                    <!-- FADERS VERTICALES + VÚMETRO DOBLE LED ESTÉREO -->
+                    <div class="hw-faders-and-meters-row">
+                        <div class="hw-vert-fader-column fader-col-a">
+                            <input type="range" class="hw-vert-vol-slider slider-a" id="hwVolSliderA" min="0" max="100" value="100" oninput="cambiarVolumenVertical('A', this.value)">
+                        </div>
+
+                        <!-- DOBLE ESCALERA DE LEDS (12 NIVELES) -->
+                        <div class="hw-dual-led-ladder">
+                            <div class="hw-led-col" id="hwLedColA">
+                                <div class="led-dot red" data-lvl="12"></div>
+                                <div class="led-dot red" data-lvl="11"></div>
+                                <div class="led-dot orange" data-lvl="10"></div>
+                                <div class="led-dot orange" data-lvl="9"></div>
+                                <div class="led-dot orange" data-lvl="8"></div>
+                                <div class="led-dot green" data-lvl="7"></div>
+                                <div class="led-dot green" data-lvl="6"></div>
+                                <div class="led-dot green" data-lvl="5"></div>
+                                <div class="led-dot green" data-lvl="4"></div>
+                                <div class="led-dot green" data-lvl="3"></div>
+                                <div class="led-dot green" data-lvl="2"></div>
+                                <div class="led-dot green" data-lvl="1"></div>
+                            </div>
+                            <div class="hw-led-col" id="hwLedColB">
+                                <div class="led-dot red" data-lvl="12"></div>
+                                <div class="led-dot red" data-lvl="11"></div>
+                                <div class="led-dot orange" data-lvl="10"></div>
+                                <div class="led-dot orange" data-lvl="9"></div>
+                                <div class="led-dot orange" data-lvl="8"></div>
+                                <div class="led-dot cyan" data-lvl="7"></div>
+                                <div class="led-dot cyan" data-lvl="6"></div>
+                                <div class="led-dot cyan" data-lvl="5"></div>
+                                <div class="led-dot cyan" data-lvl="4"></div>
+                                <div class="led-dot cyan" data-lvl="3"></div>
+                                <div class="led-dot cyan" data-lvl="2"></div>
+                                <div class="led-dot cyan" data-lvl="1"></div>
+                            </div>
+                        </div>
+
+                        <div class="hw-vert-fader-column fader-col-b">
+                            <input type="range" class="hw-vert-vol-slider slider-b" id="hwVolSliderB" min="0" max="100" value="0" oninput="cambiarVolumenVertical('B', this.value)">
+                        </div>
+                    </div>
+
+                    <!-- BOTONES SAMPLER / DISPARO AUTOMIX -->
+                    <div class="hw-sampler-row">
+                        <button type="button" class="hw-sampler-btn" onclick="ejecutarCrossfadeManual()">
+                            <span>MEZCLAR</span>
+                            <small id="hwMezclarSub">A ➔ B</small>
+                        </button>
+                        <button type="button" class="hw-sampler-btn" onclick="WebAudioFXEngine.playDropImpact()">
+                            <span>SAMPLER</span>
+                            <small>💥 DROP</small>
+                        </button>
+                    </div>
+
+                    <!-- SELECTOR DE EFECTO FX RÁPIDO & TIMER -->
+                    <div class="hw-fx-compact-strip">
+                        <button type="button" class="hw-fx-pill" id="hwFxPill" onclick="rotarFX()" title="Clic para alternar efecto de sonido">
+                            <span>FX:</span> <strong id="hwFxName">🎲 ALEATORIO</strong>
+                        </button>
+                        <div class="hw-timer-pill">
+                            <span id="hwCountdownDigits">--:--</span>
+                        </div>
+                    </div>
+
+                    <!-- CROSSFADER HORIZONTAL MAESTRO DE HARDWARE -->
+                    <div class="hw-crossfader-chassis">
+                        <div class="hw-cf-header">
+                            <span class="hw-cf-deck-a">&lt; A</span>
+                            <span class="hw-cf-center">MID</span>
+                            <span class="hw-cf-deck-b">B &gt;</span>
+                        </div>
+                        <div class="hw-cf-slider-track">
+                            <input type="range" id="hwMasterCrossfader" min="0" max="100" value="0" step="1" oninput="moverCrossfaderDesdeHw(this.value)">
                         </div>
                     </div>
                 </div>
@@ -1469,19 +2584,65 @@
                     <span id="channelVolB" class="channel-vol-display">0% VOL</span>
                 </div>
 
-                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE (16:9 PANORÁMICO) -->
-                <div class="video-player-frame">
-                    <div id="playerContainerB" class="yt-target">
-                        <div class="deck-empty-placeholder" id="placeholderDeckB">
-                            <div class="placeholder-vinyl-icon">💿</div>
-                            <div class="placeholder-title">DECK B Vacío</div>
-                            <div class="placeholder-sub">Pega una URL de YouTube abajo para cargar</div>
+                <!-- SELECTOR DE MODO DE PLATO: VIDEO EN PLATO vs SOLO MÚSICA (HARDWARE ONLY) -->
+                <div class="hw-platter-mode-row hw-only">
+                    <button type="button" class="btn-platter-mode active" id="btnPlatterVideoB" onclick="setPlatterMode('B', 'video')">📹 Video en Plato</button>
+                    <button type="button" class="btn-platter-mode" id="btnPlatterAudioB" onclick="setPlatterMode('B', 'audio')">🎵 Solo Música (Vinilo)</button>
+                </div>
+
+                <!-- DISPOSICIÓN HARDWARE: PLATO CIRCULAR + COLUMNA TEMPO -->
+                <div class="hw-deck-body-layout hw-only">
+                    <!-- PLATO JOG WHEEL CIRCULAR DECK B -->
+                    <div class="hw-deck-center-platter">
+                        <!-- El contenedor .video-player-frame se adapta dinámicamente -->
+                    </div>
+
+                    <!-- COLUMNA LATERAL TEMPO / PITCH / SYNC / CUE -->
+                    <div class="hw-side-tempo-column">
+                        <div class="hw-tempo-top-btns">
+                            <button type="button" class="hw-mini-btn" title="Pitch Lock">🔒</button>
+                            <button type="button" class="hw-mini-btn" title="Reset Tempo" onclick="resetTempoDeck('B')">↺</button>
+                        </div>
+                        <div class="hw-tempo-slider-wrap">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('B', 0.01)" title="Nudge +">+</span>
+                            <input type="range" class="hw-tempo-slider" id="hwTempoSliderB" min="0.8" max="1.2" step="0.01" value="1.0" oninput="setTempoDeck('B', this.value)">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('B', -0.01)" title="Nudge -">-</span>
+                            <span class="hw-tempo-label">TEMPO</span>
+                        </div>
+                        <button type="button" class="hw-btn-sync sync-b" id="hwBtnSyncB" onclick="syncDeck('B')">SYNC</button>
+                        <div class="hw-cue-row">
+                            <button type="button" class="hw-btn-cue" onclick="triggerCueSet('B')" title="Set Cue">
+                                <span>SET</span>
+                                <span class="hw-cue-led">●</span>
+                            </button>
+                            <button type="button" class="hw-mini-btn" onclick="reiniciarDeck('B')" title="Inicio">⏮</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- RELOJ Y TIEMPO -->
-                <div class="time-tracker-box">
+                <!-- CONTENEDOR DEL REPRODUCTOR YOUTUBE (COMPARTIDO ENTRE VISTAS) -->
+                <div class="video-player-frame" id="frameWrapperB">
+                    <div id="playerContainerB" class="yt-target">
+                        <div class="deck-empty-placeholder" id="placeholderDeckB">
+                            <div class="placeholder-vinyl-icon">💿</div>
+                            <div class="placeholder-title">DECK B Vacío</div>
+                            <div class="placeholder-sub">Pega una URL de YouTube para cargar</div>
+                        </div>
+                    </div>
+
+                    <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
+                    <div class="platter-vinyl-overlay" id="vinylOverlayB"></div>
+
+                    <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
+                    <div class="jog-center-hub hw-only" id="jogHubB">
+                        <div class="bpm-digits" id="jogBpmB">87.9</div>
+                        <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
+                        <div class="jog-hub-sub" id="jogStatusB">READY</div>
+                    </div>
+                </div>
+
+                <!-- RELOJ Y TIEMPO (CLASSIC ONLY) -->
+                <div class="time-tracker-box classic-only">
                     <div class="time-text-row">
                         <span class="time-current" id="timeCurrentB">00:00</span>
                         <span class="time-remaining" id="timeTotalB">/ 00:00</span>
@@ -1491,8 +2652,8 @@
                     </div>
                 </div>
 
-                <!-- VÚMETRO DE VOLUMEN REAL -->
-                <div class="vol-meter-card">
+                <!-- VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
+                <div class="vol-meter-card classic-only">
                     <div class="vol-meta-row">
                         <span class="vol-meta-label">VOLUMEN REAL YOUTUBE</span>
                         <span id="vuValB" class="vol-meta-val">0%</span>
@@ -1502,8 +2663,8 @@
                     </div>
                 </div>
 
-                <!-- CONTROLES DE TRANSPORTE Y CARGA -->
-                <div class="deck-controls-bottom">
+                <!-- CONTROLES CLÁSICOS DE TRANSPORTE Y CARGA (CLASSIC ONLY) -->
+                <div class="deck-controls-bottom classic-only">
                     <div class="deck-actions-group">
                         <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('B')">
                             <span id="playIconB">▶</span> <span id="playTextB">Play</span>
@@ -1535,6 +2696,33 @@
                             <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
                         </div>
                     </div>
+                </div>
+
+                <!-- HARDWARE BOTTOM CONTROLS: BIG PLAY BUTTON + PADS BAR (HW ONLY) -->
+                <div class="hw-deck-bottom-bar hw-only">
+                    <button type="button" class="hw-big-play-btn play-b" id="hwBigPlayB" onclick="togglePlayDeck('B')">
+                        <span id="hwPlayIconB">▶</span>
+                    </button>
+                    <div class="hw-pad-bar">
+                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="toggleHwQueueDrawer('B')">📋 COLA (<span id="hwQueueBadgeB">0</span>)</button>
+                        <button type="button" class="hw-pad-btn" onclick="triggerCueSet('B')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
+                        <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>
+                    </div>
+                </div>
+
+                <!-- SLIDE-OUT HARDWARE QUEUE DRAWER DECK B -->
+                <div class="hw-queue-drawer" id="hwQueueDrawerB">
+                    <div class="hw-drawer-header">
+                        <span>📋 COLA CONTINUA - DECK B</span>
+                        <button type="button" class="hw-drawer-close" onclick="toggleHwQueueDrawer('B')">✕</button>
+                    </div>
+                    <div class="hw-drawer-input-row">
+                        <input type="text" id="hwUrlInputB" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOListaDesdeHw('B')">
+                        <button type="button" class="btn-load-track" onclick="agregarTrackOListaDesdeHw('B')">➕ Cargar</button>
+                    </div>
+                    <div class="hw-drawer-items-scroll" id="hwPlaylistItemsB"></div>
                 </div>
             </div>
 
@@ -1771,6 +2959,10 @@
             // Arrancar el reloj de monitoreo en tiempo real
             if (monitorTimer) clearInterval(monitorTimer);
             monitorTimer = setInterval(monitorLoop, 300);
+
+            // Cargar modo de vista guardado
+            var savedMode = localStorage.getItem('djflow_view_mode') || 'classic';
+            cambiarModoVista(savedMode);
         }
 
         function crearOActualizarPlayer(deck, videoId, iniciarEnCue) {
@@ -1846,6 +3038,10 @@
                 }
             } catch (e) {}
 
+            var hwIcon = document.getElementById('hwPlayIcon' + deck);
+            var frame = document.getElementById('frameWrapper' + deck);
+            var jogStatus = document.getElementById('jogStatus' + deck);
+
             if (state === YT.PlayerState.PLAYING) {
                 // Si el otro deck está sonando activamente y este deck acaba de cargarse sin estar en crossfade:
                 if (!isCrossfading && isOtherPlaying && isCueLoading[deck]) {
@@ -1857,6 +3053,9 @@
                     actualizarBadgeEstado(deck, 'En Espera ⏸');
                     if (iconElem) iconElem.innerText = '▶';
                     if (textElem) textElem.innerText = 'Play';
+                    if (hwIcon) hwIcon.innerText = '▶';
+                    if (frame) frame.classList.remove('is-spinning-platter');
+                    if (jogStatus) jogStatus.innerText = 'CUE';
                     return;
                 }
 
@@ -1864,14 +3063,23 @@
                 actualizarBadgeEstado(deck, 'En Vivo ▶', 'playing');
                 if (iconElem) iconElem.innerText = '⏸';
                 if (textElem) textElem.innerText = 'Pausar';
+                if (hwIcon) hwIcon.innerText = '⏸';
+                if (frame) frame.classList.add('is-spinning-platter');
+                if (jogStatus) jogStatus.innerText = 'PLAYING';
             } else if (state === YT.PlayerState.PAUSED) {
                 actualizarBadgeEstado(deck, 'Pausado ⏸');
                 if (iconElem) iconElem.innerText = '▶';
                 if (textElem) textElem.innerText = 'Play';
+                if (hwIcon) hwIcon.innerText = '▶';
+                if (frame) frame.classList.remove('is-spinning-platter');
+                if (jogStatus) jogStatus.innerText = 'PAUSED';
             } else if (state === YT.PlayerState.CUED || state === 5) {
                 actualizarBadgeEstado(deck, 'En Espera ⏸');
                 if (iconElem) iconElem.innerText = '▶';
                 if (textElem) textElem.innerText = 'Play';
+                if (hwIcon) hwIcon.innerText = '▶';
+                if (frame) frame.classList.remove('is-spinning-platter');
+                if (jogStatus) jogStatus.innerText = 'CUE';
             } else if (state === YT.PlayerState.BUFFERING) {
                 if (!isCrossfading && isOtherPlaying && isCueLoading[deck]) {
                     var playerBuffering = (deck === 'A') ? playerA : playerB;
@@ -1880,15 +3088,18 @@
                     }
                 }
                 actualizarBadgeEstado(deck, 'Cargando... ⏳');
+                if (jogStatus) jogStatus.innerText = 'BUFFERING';
             } else if (state === YT.PlayerState.ENDED) {
                 if (!isCrossfading && !isOtherPlaying) {
-                    // Si el otro deck no está tocando, avanzar y reproducir el siguiente tema de este deck
                     avanzarSiguienteTrackEnCola(deck, false);
                 } else {
                     actualizarBadgeEstado(deck, 'Finalizado ⏹');
                 }
                 if (iconElem) iconElem.innerText = '▶';
                 if (textElem) textElem.innerText = 'Play';
+                if (hwIcon) hwIcon.innerText = '▶';
+                if (frame) frame.classList.remove('is-spinning-platter');
+                if (jogStatus) jogStatus.innerText = 'ENDED';
             }
         }
 
@@ -1909,6 +3120,13 @@
             // Actualizar tiempos y barras de progreso de los Decks que estén cargados
             if (playerA) actualizarTiempoDeck('A', playerA);
             if (playerB) actualizarTiempoDeck('B', playerB);
+
+            if (currentStudioViewMode === 'hardware') {
+                actualizarLedVuMeters();
+                var cdElem = document.getElementById('countdownTimer');
+                var hwCdElem = document.getElementById('hwCountdownDigits');
+                if (cdElem && hwCdElem) hwCdElem.innerText = cdElem.innerText;
+            }
 
             // Si hay un crossfade actualmente ejecutándose, no interferir
             if (isCrossfading) return;
@@ -2007,6 +3225,12 @@
                 if (elemProg && dur > 0) {
                     var pct = Math.min(100, Math.max(0, (curr / dur) * 100));
                     elemProg.style.width = pct + '%';
+                }
+
+                // Sincronizar reloj de cabecera hardware
+                var hwTimeElem = document.getElementById('hwTime' + deck);
+                if (hwTimeElem) {
+                    hwTimeElem.innerText = formatearSegundos(Math.floor(curr)) + ' / ' + formatearSegundos(Math.floor(dur));
                 }
             } catch (e) {
                 // Silencioso mientras el reproductor no esté inicializado
@@ -2351,6 +3575,10 @@
             var iframeB = document.querySelector('#playerContainerB iframe') || document.getElementById('playerContainerB');
             if (iframeA && iframeA.tagName === 'IFRAME') iframeA.style.opacity = Math.max(0.15, volumeA / 100);
             if (iframeB && iframeB.tagName === 'IFRAME') iframeB.style.opacity = Math.max(0.15, volumeB / 100);
+
+            if (typeof sincronizarControlesHardware === 'function') {
+                sincronizarControlesHardware();
+            }
         }
 
         /* =========================================================================
@@ -2709,6 +3937,17 @@
                 '</div>';
             }
             container.innerHTML = html;
+
+            // Sincronizar con el drawer de la consola Hardware
+            var hwItems = document.getElementById('hwPlaylistItems' + deck);
+            if (hwItems) hwItems.innerHTML = html;
+            var hwBadge = document.getElementById('hwQueueBadge' + deck);
+            if (hwBadge) hwBadge.innerText = list.length;
+            var currentTrack = (currentTrackIndex[deck] >= 0 && currentTrackIndex[deck] < list.length) ? list[currentTrackIndex[deck]] : null;
+            var hwTitleElem = document.getElementById('hwTitle' + deck);
+            if (hwTitleElem) {
+                hwTitleElem.innerText = 'Deck ' + deck + ': ' + (currentTrack ? currentTrack.title : 'Sin Pista');
+            }
         }
 
         function cargarAmbosDecksIniciales() {
@@ -2790,6 +4029,329 @@
             var segundos = Math.floor(segundosTotales % 60);
             return (minutos < 10 ? "0" : "") + minutos + ":" + (segundos < 10 ? "0" : "") + segundos;
         }
+
+        /* =========================================================================
+           MOTOR DE VISTA DUAL: CLÁSICA vs CONSOLA HARDWARE DJ
+           ========================================================================= */
+        var currentStudioViewMode = 'classic';
+        var platterModes = { 'A': 'video', 'B': 'video' };
+        var deckTempos = { 'A': 1.0, 'B': 1.0 };
+        var baseBPM = { 'A': 87.9, 'B': 87.9 };
+        var isRecSimActive = false;
+        var waveformAnimId = null;
+
+        function cambiarModoVista(modo) {
+            currentStudioViewMode = modo;
+            var btnClassic = document.getElementById('btnModeClassic');
+            var btnHw = document.getElementById('btnModeHardware');
+
+            if (modo === 'hardware') {
+                document.body.classList.remove('view-mode-classic');
+                document.body.classList.add('view-mode-hardware');
+                if (btnHw) btnHw.classList.add('active');
+                if (btnClassic) btnClassic.classList.remove('active');
+                localStorage.setItem('djflow_view_mode', 'hardware');
+                iniciarWaveformAnimation();
+            } else {
+                document.body.classList.remove('view-mode-hardware');
+                document.body.classList.add('view-mode-classic');
+                if (btnClassic) btnClassic.classList.add('active');
+                if (btnHw) btnHw.classList.remove('active');
+                localStorage.setItem('djflow_view_mode', 'classic');
+                if (waveformAnimId) {
+                    cancelAnimationFrame(waveformAnimId);
+                    waveformAnimId = null;
+                }
+            }
+            sincronizarControlesHardware();
+        }
+
+        function setPlatterMode(deck, mode) {
+            platterModes[deck] = mode;
+            var card = document.getElementById('cardDeck' + deck);
+            var btnVid = document.getElementById('btnPlatterVideo' + deck);
+            var btnAud = document.getElementById('btnPlatterAudio' + deck);
+
+            if (mode === 'audio') {
+                if (card) card.classList.add('platter-mode-audio');
+                if (btnAud) btnAud.classList.add('active');
+                if (btnVid) btnVid.classList.remove('active');
+            } else {
+                if (card) card.classList.remove('platter-mode-audio');
+                if (btnVid) btnVid.classList.add('active');
+                if (btnAud) btnAud.classList.remove('active');
+            }
+        }
+
+        function toggleHwQueueDrawer(deck) {
+            var drawer = document.getElementById('hwQueueDrawer' + deck);
+            if (!drawer) return;
+            var isOpen = drawer.classList.contains('is-open');
+            var otherDrawer = document.getElementById('hwQueueDrawer' + (deck === 'A' ? 'B' : 'A'));
+            if (otherDrawer) otherDrawer.classList.remove('is-open');
+
+            if (isOpen) {
+                drawer.classList.remove('is-open');
+            } else {
+                drawer.classList.add('is-open');
+                sincronizarDrawerQueue(deck);
+                var input = document.getElementById('hwUrlInput' + deck);
+                if (input) input.focus();
+            }
+        }
+
+        function toggleHwSettingsDrawer() {
+            var details = document.querySelector('.setup-collapsible');
+            if (details) {
+                details.open = !details.open;
+                details.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function agregarTrackOListaDesdeHw(deck) {
+            var input = document.getElementById('hwUrlInput' + deck);
+            if (!input || !input.value.trim()) return;
+            var classicInput = document.getElementById('urlInput' + deck);
+            if (classicInput) classicInput.value = input.value;
+            agregarTrackOLista(deck);
+            input.value = '';
+            sincronizarDrawerQueue(deck);
+        }
+
+        function sincronizarDrawerQueue(deck) {
+            var classicItems = document.getElementById('playlistItems' + deck);
+            var hwItems = document.getElementById('hwPlaylistItems' + deck);
+            if (classicItems && hwItems) {
+                hwItems.innerHTML = classicItems.innerHTML;
+            }
+            var countPill = document.getElementById('queueCount' + deck);
+            var hwBadge = document.getElementById('hwQueueBadge' + deck);
+            if (countPill && hwBadge) {
+                var match = countPill.innerText.match(/\d+/);
+                hwBadge.innerText = match ? match[0] : '0';
+            }
+        }
+
+        function moverCrossfaderDesdeHw(posicion) {
+            var classicCf = document.getElementById('masterCrossfader');
+            if (classicCf) classicCf.value = posicion;
+            moverCrossfaderManual(posicion);
+        }
+
+        function cambiarVolumenVertical(deck, val) {
+            var num = parseInt(val, 10);
+            if (isNaN(num)) num = 0;
+            if (deck === 'A') {
+                volumeA = num;
+                var pos = Math.round(100 - num);
+                moverCrossfaderManual(pos);
+            } else {
+                volumeB = num;
+                var pos = Math.round(num);
+                moverCrossfaderManual(pos);
+            }
+        }
+
+        function ajustarTempo(deck, delta) {
+            var current = deckTempos[deck] || 1.0;
+            var nuevo = Math.max(0.8, Math.min(1.2, current + delta));
+            setTempoDeck(deck, nuevo);
+        }
+
+        function setTempoDeck(deck, val) {
+            var rate = parseFloat(val);
+            if (isNaN(rate)) rate = 1.0;
+            deckTempos[deck] = rate;
+
+            var slider = document.getElementById('hwTempoSlider' + deck);
+            if (slider) slider.value = rate.toFixed(2);
+
+            var player = (deck === 'A') ? playerA : playerB;
+            if (player && typeof player.setPlaybackRate === 'function') {
+                try {
+                    var ytRate = 1.0;
+                    if (rate < 0.9) ytRate = 0.75;
+                    else if (rate > 1.15) ytRate = 1.25;
+                    player.setPlaybackRate(ytRate);
+                } catch(e) {}
+            }
+
+            var bpmElem = document.getElementById('jogBpm' + deck);
+            if (bpmElem) {
+                var calcBpm = (baseBPM[deck] * rate).toFixed(1);
+                bpmElem.innerText = calcBpm;
+            }
+        }
+
+        function resetTempoDeck(deck) {
+            setTempoDeck(deck, 1.0);
+        }
+
+        function syncDeck(deck) {
+            var otherDeck = (deck === 'A') ? 'B' : 'A';
+            var targetRate = deckTempos[otherDeck] || 1.0;
+            setTempoDeck(deck, targetRate);
+            WebAudioFXEngine.playDropImpact();
+        }
+
+        function triggerCueSet(deck) {
+            var player = (deck === 'A') ? playerA : playerB;
+            if (player) {
+                try {
+                    if (typeof player.seekTo === 'function') player.seekTo(0, true);
+                    if (typeof player.pauseVideo === 'function') player.pauseVideo();
+                } catch(e) {}
+            }
+            actualizarBadgeEstado(deck, 'CUE 00:00 ⏸');
+        }
+
+        function rotarFX() {
+            var fxs = ['random', 'smooth', 'vinyl_brake', 'noise_riser', 'drop_slam', 'stutter_gate'];
+            var idx = fxs.indexOf(selectedTransitionFX);
+            var nextIdx = (idx + 1) % fxs.length;
+            seleccionarFX(fxs[nextIdx]);
+            var hwFxName = document.getElementById('hwFxName');
+            if (hwFxName) {
+                var fxLabels = {
+                    'random': '🎲 ALEATORIO',
+                    'smooth': '🎧 SUAVE',
+                    'vinyl_brake': '🛑 VINILO',
+                    'noise_riser': '🌪️ RISER',
+                    'drop_slam': '💥 DROP',
+                    'stutter_gate': '⚡ STUTTER'
+                };
+                hwFxName.innerText = fxLabels[selectedTransitionFX] || selectedTransitionFX;
+            }
+        }
+
+        function toggleRecSimulation() {
+            isRecSimActive = !isRecSimActive;
+            var btn = document.getElementById('hwRecBtn');
+            if (btn) {
+                if (isRecSimActive) btn.classList.add('recording');
+                else btn.classList.remove('recording');
+            }
+        }
+
+        function sincronizarControlesHardware() {
+            var cfVal = document.getElementById('masterCrossfader') ? document.getElementById('masterCrossfader').value : 0;
+            var hwCf = document.getElementById('hwMasterCrossfader');
+            if (hwCf) hwCf.value = cfVal;
+
+            var sliderA = document.getElementById('hwVolSliderA');
+            var sliderB = document.getElementById('hwVolSliderB');
+            if (sliderA) sliderA.value = volumeA;
+            if (sliderB) sliderB.value = volumeB;
+
+            sincronizarDrawerQueue('A');
+            sincronizarDrawerQueue('B');
+
+            actualizarLedVuMeters();
+        }
+
+        /* =========================================================================
+           VÚMETRO DE LEDS ESTÉREO VERTICAL (12 SEGMENTOS)
+           ========================================================================= */
+        function actualizarLedVuMeters() {
+            var colA = document.getElementById('hwLedColA');
+            var colB = document.getElementById('hwLedColB');
+            if (!colA || !colB) return;
+
+            var isAPlaying = false, isBPlaying = false;
+            try { if (playerA && typeof playerA.getPlayerState === 'function') isAPlaying = (playerA.getPlayerState() === YT.PlayerState.PLAYING); } catch(e){}
+            try { if (playerB && typeof playerB.getPlayerState === 'function') isBPlaying = (playerB.getPlayerState() === YT.PlayerState.PLAYING); } catch(e){}
+
+            var lvlA = isAPlaying ? Math.round((volumeA / 100) * 11) : 0;
+            var lvlB = isBPlaying ? Math.round((volumeB / 100) * 11) : 0;
+
+            if (isAPlaying && lvlA > 0) {
+                var bounceA = Math.random() > 0.4 ? 1 : 0;
+                lvlA = Math.min(12, lvlA + bounceA);
+            }
+            if (isBPlaying && lvlB > 0) {
+                var bounceB = Math.random() > 0.4 ? 1 : 0;
+                lvlB = Math.min(12, lvlB + bounceB);
+            }
+
+            var dotsA = colA.querySelectorAll('.led-dot');
+            dotsA.forEach(function(dot) {
+                var lvl = parseInt(dot.getAttribute('data-lvl'), 10);
+                if (lvl <= lvlA) dot.classList.add('lit');
+                else dot.classList.remove('lit');
+            });
+
+            var dotsB = colB.querySelectorAll('.led-dot');
+            dotsB.forEach(function(dot) {
+                var lvl = parseInt(dot.getAttribute('data-lvl'), 10);
+                if (lvl <= lvlB) dot.classList.add('lit');
+                else dot.classList.remove('lit');
+            });
+        }
+
+        /* =========================================================================
+           ANIMACIÓN DEL CANVAS DE ONDA DUAL (BEATMATCHING DISPLAY)
+           ========================================================================= */
+        var waveOffsetA = 0;
+        var waveOffsetB = 0;
+
+        function iniciarWaveformAnimation() {
+            if (waveformAnimId) cancelAnimationFrame(waveformAnimId);
+
+            var canvas = document.getElementById('hwWaveformCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+
+            function renderWave() {
+                if (currentStudioViewMode !== 'hardware') return;
+
+                var w = canvas.width;
+                var h = canvas.height;
+                var midY = h / 2;
+                var midX = w / 2;
+
+                ctx.fillStyle = '#08090d';
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.strokeStyle = '#1e222e';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, midY);
+                ctx.lineTo(w, midY);
+                ctx.stroke();
+
+                var isAPlaying = false, isBPlaying = false;
+                try { if (playerA && typeof playerA.getPlayerState === 'function') isAPlaying = (playerA.getPlayerState() === YT.PlayerState.PLAYING); } catch(e){}
+                try { if (playerB && typeof playerB.getPlayerState === 'function') isBPlaying = (playerB.getPlayerState() === YT.PlayerState.PLAYING); } catch(e){}
+
+                if (isAPlaying) waveOffsetA += 3 * (deckTempos['A'] || 1.0);
+                if (isBPlaying) waveOffsetB += 3 * (deckTempos['B'] || 1.0);
+
+                // Dibujar forma de onda Deck A (Superior - Verde Lima)
+                ctx.fillStyle = '#00e676';
+                var barWidth = 4;
+                var gap = 2;
+                for (var x = 0; x < midX; x += (barWidth + gap)) {
+                    var sampleIdx = (x + waveOffsetA) * 0.08;
+                    var amp = (Math.sin(sampleIdx) * 0.4 + Math.sin(sampleIdx * 2.3) * 0.3 + Math.cos(sampleIdx * 0.7) * 0.3);
+                    var barH = Math.max(3, Math.abs(amp) * (midY - 4) * (isAPlaying ? (volumeA / 100) : 0.25));
+                    ctx.fillRect(x, midY - barH, barWidth, barH);
+                }
+
+                // Dibujar forma de onda Deck B (Inferior/Derecha - Cyan)
+                ctx.fillStyle = '#00d2ff';
+                for (var x = midX; x < w; x += (barWidth + gap)) {
+                    var sampleIdx = (x + waveOffsetB) * 0.08;
+                    var amp = (Math.sin(sampleIdx) * 0.4 + Math.cos(sampleIdx * 2.1) * 0.3 + Math.sin(sampleIdx * 0.5) * 0.3);
+                    var barH = Math.max(3, Math.abs(amp) * (midY - 4) * (isBPlaying ? (volumeB / 100) : 0.25));
+                    ctx.fillRect(x, midY, barWidth, barH);
+                }
+
+                waveformAnimId = requestAnimationFrame(renderWave);
+            }
+
+            waveformAnimId = requestAnimationFrame(renderWave);
+        }
     </script>
+
 </body>
 </html>
