@@ -901,17 +901,17 @@
                 <div class="config-item">
                     <div class="config-label">
                         <span>Iniciar mezcla antes del final</span>
-                        <span id="lblTriggerSeconds" class="config-label-highlight">10 seg</span>
+                        <span id="lblTriggerSeconds" class="config-label-highlight">20 seg</span>
                     </div>
                     
-                    <input type="range" id="rngTriggerSeconds" min="3" max="45" value="10" step="1" oninput="actualizarTriggerSeconds(this.value)">
+                    <input type="range" id="rngTriggerSeconds" min="3" max="45" value="20" step="1" oninput="actualizarTriggerSeconds(this.value)">
                     
                     <div class="quick-chips" id="chipsTrigger">
                         <span style="font-size: 11px; color: var(--text-dim); align-self: center;">Preajustes:</span>
                         <button type="button" class="chip-btn" data-val="5" onclick="actualizarTriggerSeconds(5)">5s</button>
-                        <button type="button" class="chip-btn active" data-val="10" onclick="actualizarTriggerSeconds(10)">10s</button>
+                        <button type="button" class="chip-btn" data-val="10" onclick="actualizarTriggerSeconds(10)">10s</button>
                         <button type="button" class="chip-btn" data-val="15" onclick="actualizarTriggerSeconds(15)">15s</button>
-                        <button type="button" class="chip-btn" data-val="20" onclick="actualizarTriggerSeconds(20)">20s</button>
+                        <button type="button" class="chip-btn active" data-val="20" onclick="actualizarTriggerSeconds(20)">20s</button>
                         <button type="button" class="chip-btn" data-val="30" onclick="actualizarTriggerSeconds(30)">30s</button>
                     </div>
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
@@ -923,17 +923,17 @@
                 <div class="config-item">
                     <div class="config-label">
                         <span>Duración de la Transición (Crossfade)</span>
-                        <span id="lblFadeDuration" class="config-label-highlight">5 seg</span>
+                        <span id="lblFadeDuration" class="config-label-highlight">12 seg</span>
                     </div>
                     
-                    <input type="range" id="rngFadeDuration" min="1" max="20" value="5" step="1" oninput="actualizarFadeDuration(this.value)">
+                    <input type="range" id="rngFadeDuration" min="1" max="20" value="12" step="1" oninput="actualizarFadeDuration(this.value)">
 
                     <div class="quick-chips" id="chipsFade">
                         <span style="font-size: 11px; color: var(--text-dim); align-self: center;">Velocidad:</span>
                         <button type="button" class="chip-btn" data-val="3" onclick="actualizarFadeDuration(3)">Rápido (3s)</button>
-                        <button type="button" class="chip-btn active" data-val="5" onclick="actualizarFadeDuration(5)">Suave (5s)</button>
+                        <button type="button" class="chip-btn" data-val="5" onclick="actualizarFadeDuration(5)">Suave (5s)</button>
                         <button type="button" class="chip-btn" data-val="8" onclick="actualizarFadeDuration(8)">Lento (8s)</button>
-                        <button type="button" class="chip-btn" data-val="12" onclick="actualizarFadeDuration(12)">Club (12s)</button>
+                        <button type="button" class="chip-btn active" data-val="12" onclick="actualizarFadeDuration(12)">Club (12s)</button>
                     </div>
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
                         💡 <em>Tiempo en el que el audio del Deck emisor baja a 0% y el receptor sube al 100%.</em>
@@ -1149,8 +1149,8 @@
         var isCrossfading = false;
         var crossfadeInterval = null;
 
-        var triggerSecondsBeforeEnd = 10; // Segundos antes del final para iniciar
-        var fadeDurationSeconds = 5;      // Duración de la transición en segundos
+        var triggerSecondsBeforeEnd = 20; // Segundos antes del final para iniciar (Por defecto 20s)
+        var fadeDurationSeconds = 12;     // Duración de la transición en segundos (Por defecto Club 12s)
 
         // Configuración de Efecto de Transición (FX)
         var selectedTransitionFX = 'random'; // 'smooth', 'vinyl_brake', 'noise_riser', 'drop_slam', 'stutter_gate', 'random'
