@@ -1,7 +1,7 @@
 {
-  "name": "youtube-dj",
+  "name": "djflow-studio",
   "version": "1.0.0",
-  "description": "YouTube DJ Mixer",
+  "description": "DjFlow Studio - Continuous DJ Mixer for YouTube",
   "scripts": {
     "start": "python3 -m http.server 3000",
     "serve": "npx serve . -p 3000"
