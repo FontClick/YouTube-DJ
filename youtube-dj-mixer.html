@@ -1614,8 +1614,8 @@
             pointer-events: auto;
         }
 
-        /* ROTACIÓN DE VINILO CUANDO ESTÁ PLAYING */
-        .is-spinning-platter {
+        /* ROTACIÓN DE VINILO CUANDO ESTÁ PLAYING (EXCLUSIVO DE MODO CONSOLA HARDWARE) */
+        body.view-mode-hardware .video-player-frame.is-spinning-platter {
             animation: rotateTurntable 2.8s linear infinite;
         }
         @keyframes rotateTurntable {
@@ -2255,6 +2255,15 @@
             border-radius: var(--radius-sm) !important;
             box-shadow: none !important;
             margin: 0 !important;
+            animation: none !important;
+            transform: none !important;
+        }
+        body.view-mode-classic .video-player-frame.is-spinning-platter,
+        body.view-mode-classic .video-player-frame *,
+        body.view-mode-classic .video-player-frame iframe,
+        body.view-mode-classic .video-player-frame .yt-target {
+            animation: none !important;
+            transform: none !important;
         }
         body.view-mode-classic .video-player-frame iframe {
             width: 100% !important;
@@ -2262,6 +2271,7 @@
             position: static !important;
             transform: none !important;
             border-radius: var(--radius-sm) !important;
+            animation: none !important;
         }
     </style>
 
@@ -3167,7 +3177,13 @@
                 if (iconElem) iconElem.innerText = '⏸';
                 if (textElem) textElem.innerText = 'Pausar';
                 if (hwIcon) hwIcon.innerText = '⏸';
-                if (frame) frame.classList.add('is-spinning-platter');
+                if (frame) {
+                    if (currentStudioViewMode === 'hardware') {
+                        frame.classList.add('is-spinning-platter');
+                    } else {
+                        frame.classList.remove('is-spinning-platter');
+                    }
+                }
                 if (jogStatus) jogStatus.innerText = 'PLAYING';
             } else if (state === YT.PlayerState.PAUSED) {
                 actualizarBadgeEstado(deck, 'Pausado ⏸');
@@ -4238,6 +4254,8 @@
             currentStudioViewMode = modo;
             var btnClassic = document.getElementById('btnModeClassic');
             var btnHw = document.getElementById('btnModeHardware');
+            var frameA = document.getElementById('frameWrapperA');
+            var frameB = document.getElementById('frameWrapperB');
 
             if (modo === 'hardware') {
                 document.body.classList.remove('view-mode-classic');
@@ -4246,6 +4264,16 @@
                 if (btnClassic) btnClassic.classList.remove('active');
                 localStorage.setItem('djflow_view_mode', 'hardware');
                 iniciarWaveformAnimation();
+
+                // Re-activar giro en Hardware solo si está reproduciendo
+                try {
+                    if (playerA && typeof playerA.getPlayerState === 'function' && playerA.getPlayerState() === YT.PlayerState.PLAYING) {
+                        if (frameA) frameA.classList.add('is-spinning-platter');
+                    }
+                    if (playerB && typeof playerB.getPlayerState === 'function' && playerB.getPlayerState() === YT.PlayerState.PLAYING) {
+                        if (frameB) frameB.classList.add('is-spinning-platter');
+                    }
+                } catch(e) {}
             } else {
                 document.body.classList.remove('view-mode-hardware');
                 document.body.classList.add('view-mode-classic');
@@ -4256,6 +4284,10 @@
                     cancelAnimationFrame(waveformAnimId);
                     waveformAnimId = null;
                 }
+
+                // En Vista Clásica NUNCA debe girar el video rectangular
+                if (frameA) frameA.classList.remove('is-spinning-platter');
+                if (frameB) frameB.classList.remove('is-spinning-platter');
             }
             sincronizarControlesHardware();
         }
