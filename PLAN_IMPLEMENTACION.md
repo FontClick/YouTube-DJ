@@ -732,24 +732,14 @@ src/
    - `navigator.onLine` no es fiable (puede decir "conectado" sin internet): si la API de YouTube no responde en 6 s, se avisa y se aplica la vista igualmente.
 4. Arreglos encontrados al probar sin conexión: el `onerror` de las miniaturas reintentaba en bucle infinito si la imagen de respaldo también fallaba (ahora `this.onerror=null`); `tw:hidden` + `tw:inline-flex` a la vez no ocultaban el botón (ahora se intercambian).
 
-## Etapa 12 — Tests con Vitest
+## Etapa 12 — Tests con Vitest — HECHA
 
-**Requiere la Etapa 8** (módulos con `export`).
+**Cómo quedó:** `npm test` (ver también la sección "Tests" del README).
 
-**Pasos:**
-
-1. `npm install -D vitest jsdom`. Script: `"test": "vitest run"`. Configurar `vitest.config.js` con `environment: 'jsdom'`.
-2. Carpeta `tests/`. Probar solo lógica pura, con reproductores de YouTube simulados (objetos con `seekTo`, `getCurrentTime`… como `vi.fn()`):
-   - `helpers.test.js`: `extraerIdVideo` (URL normal, `youtu.be`, `shorts`, ID suelto, texto inválido), `extraerMultiplesIds`, `formatearSegundos`.
-   - `ytmQueue.test.js`: avance lineal 1→2→…→última→1; aleatorio nunca repite la actual; eliminar un elemento ajusta `ytmCurrentLinearIndex`; reordenar mantiene la canción actual.
-   - `hotCues.test.js`: guardar, saltar, borrar.
-   - `crossfader.test.js`: `aplicarNivelesVolumen` limita a 0–100.
-   - `storage.test.js`: `guardarEstado` + `restaurarEstado` devuelven el mismo estado.
-3. `npm test` debe pasar en verde.
-
-**Commit:** `etapa 12: tests unitarios con Vitest`
-
----
+1. `npm install -D vitest jsdom`: **Vitest 4 / jsdom 27**, porque Vitest 5 y jsdom 30 exigen Node 22+ y el equipo tiene Node 20. Configuración en `vitest.config.mjs`.
+2. `tests/apoyo/`: carga el `<body>` real de `src/index.html`, simula la API de YouTube (reproductor falso con estado), Toastify, SweetAlert2 y `fetch`, añade `innerText` (jsdom no lo implementa) y reinicia el `store` entre tests.
+3. 68 tests en 6 archivos: `helpers`, `crossfader`, `ytmQueue` (lineal, aleatorio, fin de canción, borrar con confirmación, reordenar, escape de títulos), `hotCues` (cues y loops), `storage` (ida y vuelta, migración, datos corruptos) y `deck` (Stop/Mute y atajos).
+4. Incluyen como regresión los errores corregidos durante el plan (duplicados al pulsar Mezclar, bucle de miniaturas, borrar la canción equivocada con el diálogo abierto...). Comprobado reintroduciéndolos: los tests fallan.
 
 ## Checklist final contra `InstruccionesBasicas.md`
 
@@ -764,5 +754,5 @@ src/
 - [x] Reordenar playlist (Etapa 9)
 - [x] Tailwind (Etapa 10)
 - [x] PWA sin cachear contenido de YouTube (Etapa 11)
-- [ ] Tests unitarios (Etapa 12)
+- [x] Tests unitarios (Etapa 12)
 - [ ] Sin claves de API en el frontend, sin descargas de YouTube (siempre)

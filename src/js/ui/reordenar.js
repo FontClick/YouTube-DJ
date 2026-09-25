@@ -1,6 +1,6 @@
 /* =========================================================================
    REORDENAR COLAS ARRASTRANDO (SortableJS)
-   Cola de YT Music y colas de los decks (vista Clásica y cajón de Hardware).
+   Cola de YT Music y colas de los decks (la misma lista se ve en las vistas Clásica y Hardware).
    Al soltar se mueve el elemento en el store y se vuelve a pintar la lista.
    ========================================================================= */
 import { store } from '../core/store.js';
@@ -40,16 +40,14 @@ export function iniciarReordenarColas() {
         renderizarYtmQueue();
     });
 
-    // Colas de los decks (cada deck tiene la lista de la vista Clásica y la del cajón de Hardware)
+    // Colas de los decks
     ['A', 'B'].forEach(function (deck) {
-        ['playlistItems' + deck, 'hwPlaylistItems' + deck].forEach(function (id) {
-            crearSortable(document.getElementById(id), '.queue-item', function (desde, hasta) {
-                var lista = store.playlists[deck];
-                var actual = lista[store.currentTrackIndex[deck]];
-                moverElemento(lista, desde, hasta);
-                if (actual) store.currentTrackIndex[deck] = lista.indexOf(actual);
-                renderizarPlaylistUI(deck);
-            });
+        crearSortable(document.getElementById('playlistItems' + deck), '.queue-item', function (desde, hasta) {
+            var lista = store.playlists[deck];
+            var actual = lista[store.currentTrackIndex[deck]];
+            moverElemento(lista, desde, hasta);
+            if (actual) store.currentTrackIndex[deck] = lista.indexOf(actual);
+            renderizarPlaylistUI(deck);
         });
     });
 }

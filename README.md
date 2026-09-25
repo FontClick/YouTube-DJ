@@ -50,6 +50,17 @@ npm run css:watch    # o recompilar automáticamente mientras editas
 - `src/sw.js`: los archivos de la app se piden **primero a la red** (siempre la última versión) y la copia guardada solo se usa sin conexión. Si cambias `sw.js`, sube `VERSION` para limpiar las copias antiguas.
 - Para ver o borrar lo guardado: DevTools → Application → Service workers / Cache storage.
 
+## Tests
+
+```bash
+npm test             # ejecutar todos los tests una vez
+npm run test:watch   # re-ejecutarlos al guardar cambios
+```
+
+- **Vitest + jsdom**, en `tests/`. Cargan el HTML real de la app y simulan YouTube, Toastify, SweetAlert2 y la red (`tests/apoyo/`), así que no necesitan internet ni navegador.
+- Cubren utilidades, crossfader, cola de YT Music (lineal, aleatorio, borrar, reordenar), hot cues y loops, guardado/restauración de la sesión, Stop/Mute y atajos de teclado. Incluyen como regresión los errores corregidos (p. ej. que pulsar **Mezclar** varias veces duplicaba canciones).
+- Versiones fijadas a **Vitest 4 / jsdom 27** porque las más nuevas exigen Node 22+; con Node 22 se pueden actualizar.
+
 ## Cómo ejecutar localmente
 
 Debido a que YouTube requiere un origen web válido (`http://localhost`) para habilitar los reproductores incrustados:
