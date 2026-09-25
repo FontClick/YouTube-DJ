@@ -755,4 +755,4 @@ src/
 - [x] Tailwind (Etapa 10)
 - [x] PWA sin cachear contenido de YouTube (Etapa 11)
 - [x] Tests unitarios (Etapa 12)
-- [ ] Sin claves de API en el frontend, sin descargas de YouTube (siempre)
+- [x] Sin claves de API en el frontend, sin descargas de YouTube (siempre; verificado al terminar la etapa 12)
