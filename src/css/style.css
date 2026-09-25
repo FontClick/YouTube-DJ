@@ -3745,3 +3745,58 @@ input:checked + .ytm-blue-slider:before {
 .hw-pad-btn .js-mute-text {
     text-transform: uppercase;
 }
+
+/* =========================================================================
+   ATAJOS DE TECLADO
+   ========================================================================= */
+.btn-atajos {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1;
+    padding: 6px 9px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+.btn-atajos:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+/* Deck seleccionado con A / B (borde discontinuo: no depende solo del color) */
+body:not(.view-mode-ytmusic) .deck-card.is-keyboard-selected {
+    outline: 2px dashed rgba(255, 255, 255, 0.35);
+    outline-offset: 3px;
+}
+.tabla-atajos {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+.tabla-atajos td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tabla-atajos td:first-child {
+    white-space: nowrap;
+    width: 40%;
+}
+.tabla-atajos kbd {
+    display: inline-block;
+    min-width: 22px;
+    padding: 2px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #2a2a2a;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+}
+.nota-atajos {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #aaaaaa;
+}

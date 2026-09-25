@@ -3,6 +3,8 @@
    Regla del plan: SweetAlert2 solo para confirmaciones; el resto con Toastify.
    ========================================================================= */
 
+var ultimoToast = null; // Solo un aviso visible a la vez: uno nuevo reemplaza al anterior
+
 // tipo: 'info' | 'exito' | 'error' | 'aviso'
 function notificar(mensaje, tipo) {
     if (!mensaje) return;
@@ -16,7 +18,10 @@ function notificar(mensaje, tipo) {
         console.log('[Aviso]', mensaje);
         return;
     }
-    Toastify({
+    if (ultimoToast) {
+        try { ultimoToast.hideToast(); } catch (e) {}
+    }
+    ultimoToast = Toastify({
         text: mensaje,
         duration: 2600,
         gravity: 'bottom',

@@ -46,6 +46,7 @@
             </div>
 
             <div class="top-bar-right">
+                <button type="button" class="btn-atajos" onclick="mostrarAyudaAtajos()" title="Atajos de teclado (?)" aria-label="Atajos de teclado">⌨️</button>
                 <div class="inline-toggle" title="Al terminar una mezcla, prepara automáticamente la siguiente en el otro deck">
                     <span class="toggle-mini-label">🔁 PING-PONG</span>
                     <label class="toggle-switch">
@@ -95,6 +96,7 @@
                     <button type="button" class="btn-view-mode active" id="btnModeYtMusicYtm" onclick="cambiarModoVista('ytmusic')">🔴 YT Music</button>
                 </div>
 
+                <button type="button" class="btn-atajos" onclick="mostrarAyudaAtajos()" title="Atajos de teclado (?)" aria-label="Atajos de teclado">⌨️</button>
                 <div class="ytm-user-avatar" title="Perfil Hallking">H</div>
             </div>
         </header>
@@ -102,7 +104,7 @@
         <!-- AVISO EN CASO DE ABRIR CON FILE:// (CLASSIC Y HW) -->
         <div id="avisoFile" class="aviso-file classic-and-hw-only">
             <strong>⚠️ Origen no compatible detectado:</strong> Abriste este archivo directamente con <code>file://</code> y YouTube bloqueará los reproductores con el Error 153.<br>
-            Abre una terminal en esta carpeta, ejecuta <code>python3 -m http.server 3000</code> y entra en tu navegador a:
+            Abre una terminal en esta carpeta, ejecuta <code>npm start</code> y entra en tu navegador a:
             <a href="http://localhost:3000" style="color:#00d2ff; font-weight:bold; margin-left:6px;">http://localhost:3000</a>
         </div>
 
@@ -949,6 +951,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="js/ui/notifications.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/core/keyboardController.js"></script>
 
 </body>
 </html>
