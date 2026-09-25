@@ -1079,6 +1079,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
     flex-direction: column;
     gap: 4px;
     padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-highlight) var(--bg-input);
 }
 .playlist-items-scroll::-webkit-scrollbar {
     width: 4px;
@@ -2470,6 +2472,22 @@ body.view-mode-ytmusic .studio-container {
     overflow-y: auto;
     gap: 4px;
     user-select: none;
+    min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+.ytm-left-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+.ytm-left-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.ytm-left-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+.ytm-left-sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
 }
 .ytm-side-nav {
     display: flex;
@@ -2906,6 +2924,8 @@ body.view-mode-ytmusic:not(.ytm-audio-active) .deck-card.ytm-deck-visible {
     display: flex;
     flex-direction: column;
     height: 100%;
+    min-height: 0;
+    max-height: calc(100vh - 56px - var(--ytm-bottom-total-height, 108px) - 18px);
     margin: 0;
     overflow: hidden;
     z-index: 5;
@@ -3201,14 +3221,37 @@ input:checked + .ytm-blue-slider:before {
 
 /* LISTA CON MINIATURAS (IMAGEN 1) */
 .ytm-queue-scroll-list {
-    flex: 1;
-    overflow-y: auto;
+    flex: 1 1 0%;
+    min-height: 0;
+    height: 0;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
     padding: 0 4px 14px;
     display: flex;
     flex-direction: column;
     gap: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.4) rgba(255, 255, 255, 0.05);
+}
+.ytm-queue-scroll-list::-webkit-scrollbar {
+    width: 8px;
+    display: block;
+}
+.ytm-queue-scroll-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+.ytm-queue-scroll-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+}
+.ytm-queue-scroll-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.6);
 }
 .ytm-queue-item {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 12px;

@@ -15,13 +15,57 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind (solo componentes nuevos, clases con prefijo tw:) va ANTES del CSS propio -->
-    <link rel="stylesheet" href="css/tailwind.out.css">
+    <link rel="stylesheet" href="css/tailwind.out.css?v=1.2.0">
     <!-- Diseño: original (style.css) o recreado con Tailwind. Solo una está activa (botón temporal "Diseño") -->
-    <link rel="stylesheet" href="css/style.css" id="hojaDisenoCss">
-    <link rel="stylesheet" href="css/diseno-tailwind.out.css" id="hojaDisenoTailwind">
+    <link rel="stylesheet" href="css/style.css?v=1.2.0" id="hojaDisenoCss">
+    <link rel="stylesheet" href="css/diseno-tailwind.out.css?v=1.2.0" id="hojaDisenoTailwind">
     <script src="js/core/modoEstilos.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1/src/toastify.min.css">
 
+    <!-- Estilos directos garantizados para el scroll de la lista de reproducción en YouTube Music -->
+    <style>
+        .ytm-right-sidebar {
+            height: 100% !important;
+            min-height: 0 !important;
+            max-height: calc(100vh - 56px - var(--ytm-bottom-total-height, 108px) - 18px) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+        }
+        .ytm-queue-scroll-list {
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            height: 0 !important;
+            overflow-y: scroll !important;
+            overflow-x: hidden !important;
+            overscroll-behavior-y: contain !important;
+            touch-action: pan-y !important;
+            padding: 0 4px 14px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            scrollbar-width: thin !important;
+            scrollbar-color: rgba(255, 255, 255, 0.4) rgba(255, 255, 255, 0.05) !important;
+        }
+        .ytm-queue-scroll-list::-webkit-scrollbar {
+            width: 8px !important;
+            display: block !important;
+        }
+        .ytm-queue-scroll-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-radius: 4px !important;
+        }
+        .ytm-queue-scroll-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.35) !important;
+            border-radius: 4px !important;
+        }
+        .ytm-queue-scroll-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.6) !important;
+        }
+        .ytm-queue-item {
+            flex-shrink: 0 !important;
+        }
+    </style>
 </head>
 <body>
     <!-- BOTÓN TEMPORAL: alterna el diseño CSS original y el recreado con Tailwind -->

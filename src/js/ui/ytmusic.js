@@ -840,6 +840,7 @@ export function renderizarYtmQueue() {
     container.innerHTML = html;
     ytmActualizarPlayState();
     ytmActualizarRepeatShuffleUI();
+    habilitarScrollColaYTM();
 }
 
 export function ytmTogglePlayActiveDeck() {
@@ -999,3 +1000,25 @@ document.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && document.body.classList.contains('ytm-menu-abierto')) ytmToggleMenuLateral(null, false);
 });
+
+/* GARANTIZAR DESPLAZAMIENTO / SCROLL EN LA COLA DE YOUTUBE MUSIC */
+export function habilitarScrollColaYTM() {
+    var qList = document.getElementById('ytmQueueList');
+    if (qList && !qList.dataset.wheelListenerAttached) {
+        qList.dataset.wheelListenerAttached = 'true';
+        qList.addEventListener('wheel', function (e) {
+            if (e.deltaY !== 0) {
+                qList.scrollTop += e.deltaY;
+            }
+        }, { passive: true });
+    }
+}
+
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', habilitarScrollColaYTM);
+    } else {
+        habilitarScrollColaYTM();
+    }
+}
+

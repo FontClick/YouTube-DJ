@@ -604,7 +604,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
     @apply tw:text-[#ff3366] tw:border-[#ff3366] tw:bg-[rgba(255,51,102,0.1)] tw:bg-none;
 }
 .playlist-items-scroll {
-    @apply tw:max-h-32.5 tw:overflow-y-auto tw:flex tw:flex-col tw:gap-1 tw:pr-0.5;
+    @apply tw:max-h-32.5 tw:overflow-y-auto tw:flex tw:flex-col tw:gap-1 tw:pr-0.5 tw:[scrollbar-width:thin] tw:[scrollbar-color:var(--border-highlight)_var(--bg-input)];
 }
 .playlist-items-scroll::-webkit-scrollbar {
     @apply tw:w-1;
@@ -1339,7 +1339,19 @@ body.view-mode-ytmusic .studio-container {
 
 /* 2a. LEFT SIDEBAR */
 .ytm-left-sidebar {
-    @apply tw:w-60 tw:min-w-60 tw:bg-[#030303] tw:bg-none tw:[border-right:1px_solid_rgba(255,255,255,0.06)] tw:flex tw:flex-col tw:py-3 tw:px-2 tw:overflow-y-auto tw:gap-1 tw:select-none;
+    @apply tw:w-60 tw:min-w-60 tw:bg-[#030303] tw:bg-none tw:[border-right:1px_solid_rgba(255,255,255,0.06)] tw:flex tw:flex-col tw:py-3 tw:px-2 tw:overflow-y-auto tw:gap-1 tw:select-none tw:min-h-0 tw:[scrollbar-width:thin] tw:[scrollbar-color:rgba(255,255,255,0.2)_transparent];
+}
+.ytm-left-sidebar::-webkit-scrollbar {
+    @apply tw:w-1.5;
+}
+.ytm-left-sidebar::-webkit-scrollbar-track {
+    @apply tw:bg-transparent tw:bg-none;
+}
+.ytm-left-sidebar::-webkit-scrollbar-thumb {
+    @apply tw:bg-[rgba(255,255,255,0.2)] tw:bg-none tw:rounded-[4px];
+}
+.ytm-left-sidebar::-webkit-scrollbar-thumb:hover {
+    @apply tw:bg-[rgba(255,255,255,0.4)] tw:bg-none;
 }
 .ytm-side-nav {
     @apply tw:flex tw:flex-col tw:gap-0.5;
@@ -1517,7 +1529,7 @@ body.view-mode-ytmusic:not(.ytm-audio-active) .deck-card.ytm-deck-visible {
 
 /* 2c. RIGHT SIDEBAR ESTILO YOUTUBE MUSIC (IMAGEN 1): TABS | CAMPO AGREGAR COLA ARRIBA | COLA */
 .ytm-right-sidebar {
-    @apply tw:w-110 tw:min-w-100 tw:max-w-115 tw:bg-[#030303] tw:bg-none tw:[border:none] tw:rounded-[0] tw:flex tw:flex-col tw:h-full tw:m-0 tw:overflow-hidden tw:z-[5] tw:[box-shadow:none];
+    @apply tw:w-110 tw:min-w-100 tw:max-w-115 tw:bg-[#030303] tw:bg-none tw:[border:none] tw:rounded-[0] tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:max-h-[calc(100vh_-_56px_-_var(--ytm-bottom-total-height,108px)_-_18px)] tw:m-0 tw:overflow-hidden tw:z-[5] tw:[box-shadow:none];
 }
 
 /* PESTAÑAS SUPERIORES (IMAGEN 1) */
@@ -1650,10 +1662,22 @@ input:checked + .ytm-blue-slider:before {
 
 /* LISTA CON MINIATURAS (IMAGEN 1) */
 .ytm-queue-scroll-list {
-    @apply tw:flex-1 tw:overflow-y-auto tw:pt-0 tw:px-1 tw:pb-3.5 tw:flex tw:flex-col tw:gap-0;
+    @apply tw:flex-[1_1_0%] tw:min-h-0 tw:h-0 tw:overflow-y-scroll tw:overflow-x-hidden tw:[overscroll-behavior-y:contain] tw:[touch-action:pan-y] tw:pt-0 tw:px-1 tw:pb-3.5 tw:flex tw:flex-col tw:gap-0 tw:[scrollbar-width:thin] tw:[scrollbar-color:rgba(255,255,255,0.4)_rgba(255,255,255,0.05)];
+}
+.ytm-queue-scroll-list::-webkit-scrollbar {
+    @apply tw:w-2 tw:block;
+}
+.ytm-queue-scroll-list::-webkit-scrollbar-track {
+    @apply tw:bg-[rgba(255,255,255,0.05)] tw:bg-none tw:rounded-[4px];
+}
+.ytm-queue-scroll-list::-webkit-scrollbar-thumb {
+    @apply tw:bg-[rgba(255,255,255,0.35)] tw:bg-none tw:rounded-[4px];
+}
+.ytm-queue-scroll-list::-webkit-scrollbar-thumb:hover {
+    @apply tw:bg-[rgba(255,255,255,0.6)] tw:bg-none;
 }
 .ytm-queue-item {
-    @apply tw:flex tw:items-center tw:gap-3 tw:py-2 tw:px-2.5 tw:rounded-[0] tw:[border-bottom:1px_solid_rgba(255,255,255,0.08)] tw:cursor-pointer tw:[transition:background_0.12s] tw:relative;
+    @apply tw:shrink-0 tw:flex tw:items-center tw:gap-3 tw:py-2 tw:px-2.5 tw:rounded-[0] tw:[border-bottom:1px_solid_rgba(255,255,255,0.08)] tw:cursor-pointer tw:[transition:background_0.12s] tw:relative;
 }
 .ytm-queue-item:hover {
     @apply tw:bg-[#18181a] tw:bg-none;
