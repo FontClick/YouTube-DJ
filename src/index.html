@@ -357,9 +357,9 @@
                     </button>
                     <div class="hw-pad-bar">
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>
-                        <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
-                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
-                        <button type="button" class="hw-pad-btn" onclick="triggerCueSet('A')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn" onclick="rotarFX()" title="Cambiar el efecto de transición">FX ⟳</button>
+                        <button type="button" class="hw-pad-btn" id="hwPadLoopA" onclick="toggleAutoLoop('A')" aria-pressed="false" title="Loop de 4 s desde aquí (pulsa otra vez para salir)">LOOP</button>
+                        <button type="button" class="hw-pad-btn" id="hwPadCueA" onclick="dispararHotCue('A', 1, false)" title="Guardar el hot cue 1 en la posición actual">HOT CUE</button>
                         <button type="button" class="hw-pad-btn" onclick="stopDeck('A')" title="Detener y volver al inicio">⏹ STOP</button>
                         <button type="button" class="hw-pad-btn btn-mute-deck js-mute-deck-A" onclick="toggleMuteDeck('A')" aria-pressed="false" title="Silenciar DECK A"><span class="js-mute-icon">🔊</span> <span class="js-mute-text">MUTE</span></button>
                         <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxA').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeA">0</span>)</button>
@@ -698,11 +698,11 @@
                 <div class="hw-deck-bottom-bar hw-only">
                     <div class="hw-pad-bar">
                         <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxB').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeB">0</span>)</button>
-                        <button type="button" class="hw-pad-btn" onclick="triggerCueSet('B')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn" id="hwPadCueB" onclick="dispararHotCue('B', 1, false)" title="Guardar el hot cue 1 en la posición actual">HOT CUE</button>
                         <button type="button" class="hw-pad-btn" onclick="stopDeck('B')" title="Detener y volver al inicio">⏹ STOP</button>
                         <button type="button" class="hw-pad-btn btn-mute-deck js-mute-deck-B" onclick="toggleMuteDeck('B')" aria-pressed="false" title="Silenciar DECK B"><span class="js-mute-icon">🔊</span> <span class="js-mute-text">MUTE</span></button>
-                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
-                        <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
+                        <button type="button" class="hw-pad-btn" id="hwPadLoopB" onclick="toggleAutoLoop('B')" aria-pressed="false" title="Loop de 4 s desde aquí (pulsa otra vez para salir)">LOOP</button>
+                        <button type="button" class="hw-pad-btn" onclick="rotarFX()" title="Cambiar el efecto de transición">FX ⟳</button>
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>
                     </div>
                     <button type="button" class="hw-big-play-btn play-b" id="hwBigPlayB" onclick="togglePlayDeck('B')">

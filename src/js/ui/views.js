@@ -7,6 +7,7 @@ import { aplicarMuteDeck } from '../dj/deck.js';
 import { WebAudioFXEngine } from '../dj/effects.js';
 import { actualizarLedVuMeters, seleccionarFX } from '../dj/mixer.js';
 import { animarEntradaVista } from './animations.js';
+import { mostrarNotificacionFeedback } from './notifications.js';
 import { agregarTrackOLista } from './playlist.js';
 import {
     renderizarYtmQueue,
@@ -258,6 +259,8 @@ export function rotarFX() {
         };
         hwFxName.innerText = fxLabels[store.selectedTransitionFX] || store.selectedTransitionFX;
     }
+    var nombres = { 'random': '🎲 Aleatorio', 'smooth': '🎧 Suave', 'vinyl_brake': '🛑 Vinilo', 'noise_riser': '🌪️ Riser', 'drop_slam': '💥 Drop', 'stutter_gate': '⚡ Stutter' };
+    mostrarNotificacionFeedback('Efecto de transición: ' + (nombres[store.selectedTransitionFX] || store.selectedTransitionFX));
 }
 
 export function toggleRecSimulation() {

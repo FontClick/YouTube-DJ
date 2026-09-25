@@ -12,6 +12,7 @@ import { guardarEstado } from '../utils/storage.js';
 var MAX_HOT_CUES = 4;
 var loops = { A: null, B: null };      // loops[deck] = { videoId, start, end|null }
 var loopTimer = null;                  // Solo corre mientras hay algún loop activo
+var AUTO_LOOP_SEGUNDOS = 4;            // Duración del bucle del pad LOOP (en segundos: la app no conoce los BPM reales)
 
 export function playerDeDeck(deck) {
     return (deck === 'A') ? store.playerA : store.playerB;
@@ -102,6 +103,15 @@ export function pintarHotCues(deck) {
             ? 'Saltar al hot cue ' + n + ' (Shift + clic para borrarlo)'
             : 'Guardar hot cue ' + n + ' en la posición actual');
     }
+    // Pad HOT CUE de la vista Hardware = hot cue 1: encendido cuando está guardado
+    var pad = document.getElementById('hwPadCue' + deck);
+    if (pad) {
+        var cue1 = cues[1];
+        pad.classList.toggle('is-set', cue1 !== undefined);
+        pad.setAttribute('title', cue1 !== undefined
+            ? 'Saltar al hot cue 1 (' + formatearSegundos(Math.floor(cue1)) + ')'
+            : 'Guardar el hot cue 1 en la posición actual');
+    }
 }
 
 /* -------------------------------------------------------------------------
@@ -151,12 +161,48 @@ export function pintarLoop(deck) {
     var btnExit = document.getElementById('loopExit' + deck);
     if (btnIn) btnIn.classList.toggle('is-set', !!l);
     if (btnOut) btnOut.classList.toggle('is-set', !!(l && l.end !== null));
+    var activo = !!(l && l.end !== null);
     if (btnExit) {
-        var activo = !!(l && l.end !== null);
         btnExit.classList.toggle('is-active', activo);
         btnExit.disabled = !l;
         btnExit.textContent = activo ? 'EXIT 🔁' : 'EXIT';
     }
+    // Pad LOOP de la vista Hardware: encendido mientras haya un loop activo (del pad o de IN/OUT)
+    var pad = document.getElementById('hwPadLoop' + deck);
+    if (pad) {
+        pad.classList.toggle('is-active', activo);
+        pad.setAttribute('aria-pressed', activo ? 'true' : 'false');
+        pad.textContent = activo ? 'LOOP 🔁' : 'LOOP';
+    }
+}
+
+// Pad LOOP (vista Hardware): bucle automático de 4 s desde la posición actual; pulsarlo otra vez lo quita
+export function toggleAutoLoop(deck) {
+    var l = loops[deck];
+    if (l && l.end !== null) {
+        salirLoop(deck);
+        return;
+    }
+    var vid = videoIdDeDeck(deck);
+    var t = tiempoActualDeck(deck);
+    if (!vid || t === null) {
+        mostrarNotificacionFeedback('Carga primero una canción en DECK ' + deck);
+        return;
+    }
+    var dur = 0;
+    try { dur = playerDeDeck(deck).getDuration() || 0; } catch (e) {}
+    var inicio = t;
+    var fin = t + AUTO_LOOP_SEGUNDOS;
+    if (dur > 0 && fin > dur - 0.5) {
+        // Cerca del final: desplazar el bucle hacia atrás para que quepa entero
+        fin = Math.max(0.5, dur - 0.5);
+        inicio = Math.max(0, fin - AUTO_LOOP_SEGUNDOS);
+        try { playerDeDeck(deck).seekTo(inicio, true); } catch (e) {}
+    }
+    loops[deck] = { videoId: vid, start: inicio, end: fin };
+    mostrarNotificacionFeedback('🔁 Loop de ' + AUTO_LOOP_SEGUNDOS + ' s en DECK ' + deck + ': ' + formatearSegundos(Math.floor(inicio)) + ' – ' + formatearSegundos(Math.floor(fin)));
+    pintarLoop(deck);
+    actualizarLoopTimer();
 }
 
 // Comprueba los loops cada 50 ms, pero solo mientras exista alguno (no carga el monitor general de 300 ms)

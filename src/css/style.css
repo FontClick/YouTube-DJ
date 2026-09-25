@@ -3881,3 +3881,21 @@ body:not(.view-mode-ytmusic) .deck-card.is-keyboard-selected {
     opacity: 0.35;
     outline: 1px dashed rgba(255, 255, 255, 0.4);
 }
+
+/* Pads LOOP y HOT CUE de la vista Hardware: encendidos cuando su función está activa */
+.hw-pad-btn.is-active {
+    color: #000000;
+    background: var(--green-accent);
+    border-color: var(--green-accent);
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.45);
+}
+.deck-a .hw-pad-btn.is-set {
+    color: #000000;
+    background: var(--cyan-primary);
+    border-color: var(--cyan-primary);
+}
+.deck-b .hw-pad-btn.is-set {
+    color: #ffffff;
+    background: var(--magenta-primary);
+    border-color: var(--magenta-primary);
+}
