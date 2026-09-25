@@ -3705,3 +3705,31 @@ input:checked + .ytm-blue-slider:before {
 }
 .ytm-strip-deck-tag.deck-a { background: rgba(0, 210, 255, 0.2); color: var(--cyan-primary); border: 1px solid var(--cyan-primary); }
 .ytm-strip-deck-tag.deck-b { background: rgba(255, 0, 127, 0.2); color: var(--magenta-primary); border: 1px solid var(--magenta-primary); }
+
+/* =========================================================================
+   NOTIFICACIONES (Toastify) Y CONFIRMACIONES (SweetAlert2)
+   ========================================================================= */
+.toastify.djflow-toast {
+    z-index: 100000 !important;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    padding: 10px 22px;
+    color: #ffffff;
+}
+.toastify.djflow-toast-exito,
+.toastify.djflow-toast-aviso {
+    color: #000000;
+    font-weight: 700;
+}
+.swal2-container {
+    z-index: 100001 !important;
+}
+.swal2-popup {
+    font-family: 'Outfit', sans-serif;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}

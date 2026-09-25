@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1/src/toastify.min.css">
 
 </head>
 <body>
@@ -698,9 +699,9 @@
             <!-- PESTAÑAS SUPERIORES -->
             <div class="ytm-tabs-row">
                 <button type="button" class="ytm-tab-btn active">A CONTINUACIÓN</button>
-                <button type="button" class="ytm-tab-btn" onclick="alert('Letras sincronizadas disponibles en próximas actualizaciones')">LETRA</button>
-                <button type="button" class="ytm-tab-btn" onclick="alert('Comentarios en vivo activados')">COMENTARIOS</button>
-                <button type="button" class="ytm-tab-btn" onclick="alert('Pistas recomendadas para la sesión')">RELACIONADO</button>
+                <button type="button" class="ytm-tab-btn" onclick="notificar('Letras sincronizadas disponibles en próximas actualizaciones', 'info')">LETRA</button>
+                <button type="button" class="ytm-tab-btn" onclick="notificar('Comentarios en vivo: próximamente', 'info')">COMENTARIOS</button>
+                <button type="button" class="ytm-tab-btn" onclick="notificar('Pistas recomendadas: próximamente', 'info')">RELACIONADO</button>
             </div>
 
             <!-- ARRIBA SOLO EL CAMPO PARA AGREGAR A LA COLA (IMAGEN 1) -->
@@ -928,6 +929,9 @@
     <!-- CARGA DE LA API OFICIAL DE YOUTUBE IFRAME -->
     <script src="https://www.youtube.com/iframe_api"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js@1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/ui/notifications.js"></script>
     <script src="js/app.js"></script>
 
 </body>

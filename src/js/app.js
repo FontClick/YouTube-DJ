@@ -36,46 +36,7 @@ var isCueLoading = { 'A': false, 'B': false };
    NOTIFICACIÓN TOAST FLOTANTE VISUAL (YOUTUBE MUSIC FEEDBACK)
    ========================================================================= */
 function mostrarNotificacionFeedback(mensaje) {
-    if (!mensaje) return;
-    try {
-        var toast = document.getElementById('ytmFloatingFeedbackToast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'ytmFloatingFeedbackToast';
-            toast.style.position = 'fixed';
-            toast.style.bottom = '85px';
-            toast.style.left = '50%';
-            toast.style.transform = 'translateX(-50%) translateY(20px)';
-            toast.style.backgroundColor = 'rgba(28, 28, 28, 0.95)';
-            toast.style.color = '#ffffff';
-            toast.style.padding = '10px 22px';
-            toast.style.borderRadius = '9999px';
-            toast.style.border = '1px solid rgba(255, 255, 255, 0.15)';
-            toast.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.6)';
-            toast.style.fontSize = '13px';
-            toast.style.fontWeight = '500';
-            toast.style.letterSpacing = '0.3px';
-            toast.style.zIndex = '99999';
-            toast.style.pointerEvents = 'none';
-            toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-            document.body.appendChild(toast);
-        }
-        toast.textContent = mensaje;
-        requestAnimationFrame(function() {
-            toast.style.opacity = '1';
-            toast.style.transform = 'translateX(-50%) translateY(0)';
-        });
-        if (window._ytmToastTimeout) clearTimeout(window._ytmToastTimeout);
-        window._ytmToastTimeout = setTimeout(function() {
-            if (toast) {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(-50%) translateY(15px)';
-            }
-        }, 2200);
-    } catch (e) {
-        console.log('[Feedback]', mensaje);
-    }
+    notificar(mensaje, 'info');
 }
 window.mostrarNotificacionFeedback = mostrarNotificacionFeedback;
 
@@ -693,7 +654,7 @@ function ejecutarCrossfade(desdeDeck, haciaDeck, origenTrigger) {
 
     if (!playerDesde || !playerHacia) {
         if (origenTrigger === 'manual') {
-            alert("Debes cargar canciones en ambos Decks para poder realizar la mezcla.");
+            notificar('Debes cargar canciones en ambos Decks para poder realizar la mezcla.', 'aviso');
         }
         isCrossfading = false;
         if (typeof ytmSincronizarBotonMezcla === 'function') ytmSincronizarBotonMezcla();
@@ -1279,13 +1240,13 @@ function agregarTrackOLista(deck) {
     var input = document.getElementById('urlInput' + deck);
     var rawText = input.value.trim();
     if (!rawText) {
-        alert("Por favor ingresa uno o varios enlaces de YouTube para DECK " + deck);
+        notificar('Por favor ingresa uno o varios enlaces de YouTube para DECK ' + deck, 'aviso');
         return;
     }
 
     var ids = extraerMultiplesIds(rawText);
     if (ids.length === 0) {
-        alert("No se reconoció ningún ID válido de YouTube en el texto ingresado.");
+        notificar('No se reconoció ningún ID válido de YouTube en el texto ingresado.', 'error');
         return;
     }
 
@@ -1345,6 +1306,17 @@ function eliminarTrackDePlaylist(deck, index, event) {
     }
     if (!playlists[deck] || index < 0 || index >= playlists[deck].length) return;
 
+    var track = playlists[deck][index];
+    confirmar('¿Eliminar esta canción?', track.title, 'Sí, eliminar').then(function(ok) {
+        if (!ok) return;
+        // La cola pudo cambiar mientras el diálogo estaba abierto: re-localizar la pista
+        var idx = playlists[deck].indexOf(track);
+        if (idx === -1) return;
+        quitarTrackDePlaylist(deck, idx);
+    });
+}
+
+function quitarTrackDePlaylist(deck, index) {
     var esActual = (index === currentTrackIndex[deck]);
     playlists[deck].splice(index, 1);
 
@@ -1371,14 +1343,16 @@ function eliminarTrackDePlaylist(deck, index, event) {
 
 function limpiarPlaylist(deck) {
     if (playlists[deck].length === 0) return;
-    if (!confirm("¿Deseas vaciar la cola de reproducción del DECK " + deck + "?")) return;
-    playlists[deck] = [];
-    currentTrackIndex[deck] = -1;
-    renderizarPlaylistUI(deck);
-    actualizarBadgeEstado(deck, 'Sin Pista');
-    if (typeof renderizarYtmQueue === 'function') {
-        renderizarYtmQueue();
-    }
+    confirmar('¿Vaciar la cola del DECK ' + deck + '?', 'Se quitarán todas sus canciones.', 'Sí, vaciar').then(function(ok) {
+        if (!ok) return;
+        playlists[deck] = [];
+        currentTrackIndex[deck] = -1;
+        renderizarPlaylistUI(deck);
+        actualizarBadgeEstado(deck, 'Sin Pista');
+        if (typeof renderizarYtmQueue === 'function') {
+            renderizarYtmQueue();
+        }
+    });
 }
 
 function avanzarSiguienteTrackEnCola(deck, cargarEnCue) {
@@ -1472,7 +1446,7 @@ function cargarAmbosDecksIniciales() {
     var idsB = extraerMultiplesIds(textB);
 
     if (idsA.length === 0 && idsB.length === 0) {
-        alert("Por favor ingresa al menos una URL válida de YouTube.");
+        notificar('Por favor ingresa al menos una URL válida de YouTube.', 'aviso');
         return;
     }
 
@@ -2284,7 +2258,7 @@ function ytmAgregarTracks() {
     if (!input) return;
     var text = input.value.trim();
     if (!text) {
-        alert("Por favor pega al menos un enlace o ID de YouTube.");
+        notificar('Por favor pega al menos un enlace o ID de YouTube.', 'aviso');
         return;
     }
 
@@ -2293,7 +2267,7 @@ function ytmAgregarTracks() {
 
     var ids = extraerMultiplesIds(text);
     if (ids.length === 0) {
-        alert("No se detectaron enlaces o IDs válidos de YouTube.");
+        notificar('No se detectaron enlaces o IDs válidos de YouTube.', 'error');
         return;
     }
 
@@ -2651,6 +2625,23 @@ function ytmEliminarQueueItem(linearIndex, event) {
     }
     var queue = ytmGetUnifiedQueue();
     if (linearIndex < 0 || linearIndex >= queue.length) return;
+    var trackOriginal = playlists[queue[linearIndex].origDeck][queue[linearIndex].origIndex];
+
+    confirmar('¿Eliminar esta canción?', queue[linearIndex].title, 'Sí, eliminar').then(function(ok) {
+        if (!ok) return;
+        // La cola pudo cambiar mientras el diálogo estaba abierto: re-localizar la pista
+        var cola = ytmGetUnifiedQueue();
+        for (var i = 0; i < cola.length; i++) {
+            if (playlists[cola[i].origDeck][cola[i].origIndex] === trackOriginal) {
+                ytmQuitarQueueItem(i);
+                return;
+            }
+        }
+    });
+}
+
+function ytmQuitarQueueItem(linearIndex) {
+    var queue = ytmGetUnifiedQueue();
     var it = queue[linearIndex];
 
     if (playlists[it.origDeck] && it.origIndex >= 0 && it.origIndex < playlists[it.origDeck].length) {
