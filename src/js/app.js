@@ -209,6 +209,9 @@ function onYouTubeIframeAPIReady() {
     if (monitorTimer) clearInterval(monitorTimer);
     monitorTimer = setInterval(monitorLoop, 300);
 
+    // Restaurar playlists y ajustes guardados (antes de aplicar la vista)
+    if (typeof restaurarEstado === 'function') restaurarEstado();
+
     // Cargar modo de vista guardado
     var savedMode = localStorage.getItem('djflow_view_mode') || 'classic';
     cambiarModoVista(savedMode);
@@ -1095,11 +1098,23 @@ function setDirection(dir) {
     }
 }
 
-function toggleAutoDJ() {
-    autoDJActive = document.getElementById('chkAutoDJ').checked;
+// origen: el checkbox que cambió (Clásica: #chkAutoDJ, YT Music: #ytmChkAutoplay)
+function toggleAutoDJ(origen) {
+    var chk = (origen && origen.type === 'checkbox') ? origen : document.getElementById('chkAutoDJ');
+    if (chk) autoDJActive = chk.checked;
+    sincronizarChecksAutoDJ();
+    if (typeof guardarEstado === 'function') guardarEstado();
+}
+
+function sincronizarChecksAutoDJ() {
+    var chkClasico = document.getElementById('chkAutoDJ');
+    var chkYtm = document.getElementById('ytmChkAutoplay');
+    if (chkClasico) chkClasico.checked = autoDJActive;
+    if (chkYtm) chkYtm.checked = autoDJActive;
 }
 
 function actualizarTriggerSeconds(val) {
+    if (typeof guardarEstado === 'function') guardarEstado();
     triggerSecondsBeforeEnd = parseInt(val, 10);
     document.getElementById('rngTriggerSeconds').value = triggerSecondsBeforeEnd;
     document.getElementById('lblTriggerSeconds').innerText = triggerSecondsBeforeEnd + ' seg';
@@ -1116,6 +1131,7 @@ function actualizarTriggerSeconds(val) {
 }
 
 function actualizarFadeDuration(val) {
+    if (typeof guardarEstado === 'function') guardarEstado();
     fadeDurationSeconds = parseInt(val, 10);
     document.getElementById('rngFadeDuration').value = fadeDurationSeconds;
     document.getElementById('lblFadeDuration').innerText = fadeDurationSeconds + ' seg';
@@ -1132,6 +1148,7 @@ function actualizarFadeDuration(val) {
 }
 
 function seleccionarFX(fx) {
+    if (typeof guardarEstado === 'function') guardarEstado();
     selectedTransitionFX = fx;
 
     var names = {
@@ -1441,6 +1458,7 @@ function fetchYouTubeTitle(id, trackObj, deck) {
 }
 
 function renderizarPlaylistUI(deck) {
+    if (typeof guardarEstado === 'function') guardarEstado();
     var container = document.getElementById('playlistItems' + deck);
     var countPill = document.getElementById('queueCount' + deck);
     if (!container) return;
@@ -2421,6 +2439,7 @@ function ytmToggleShuffle() {
 }
 
 function ytmActualizarRepeatShuffleUI() {
+    if (typeof guardarEstado === 'function') guardarEstado();
     // Regla estricta: exactamente uno está activo en todo momento como guía visual
     if (ytmShuffleMode) {
         ytmRepeatMode = false;
@@ -2762,6 +2781,7 @@ function ytmActualizarMetadataTrack(curTrack) {
 
 /* RENDERIZADO DE LA COLA ESTILO YOUTUBE MUSIC (IMAGEN 1) */
 function renderizarYtmQueue() {
+    if (typeof guardarEstado === 'function') guardarEstado();
     var container = document.getElementById('ytmQueueList');
     if (!container) return;
 
