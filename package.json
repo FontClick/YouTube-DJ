@@ -4,6 +4,12 @@
   "description": "DjFlow Studio - Continuous DJ Mixer for YouTube",
   "scripts": {
     "start": "python3 -m http.server 3000 -d src",
-    "serve": "npx serve src -p 3000"
+    "serve": "npx serve src -p 3000",
+    "css:build": "tailwindcss -i src/css/tailwind.css -o src/css/tailwind.out.css --minify",
+    "css:watch": "tailwindcss -i src/css/tailwind.css -o src/css/tailwind.out.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "tailwindcss": "^4.3.3"
   }
 }

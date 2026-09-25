@@ -23,10 +23,14 @@
     --transition-smooth: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* Reset global en la capa "base" (la más baja): así las utilidades de Tailwind (tw:p-*, tw:m-*)
+   pueden ganarle. El resto de este archivo no usa capas y sigue ganando como siempre. */
+@layer base {
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
 }
 
 body {

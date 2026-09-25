@@ -701,33 +701,20 @@ src/
 
 ---
 
-## Etapa 10 — Tailwind CSS (solo para lo nuevo)
+## Etapa 10 — Tailwind CSS (solo para lo nuevo) — HECHA
 
 **Decisión:** **no** reescribir las ~3.700 líneas de CSS existentes (alto riesgo de romper el diseño, mucho coste). Tailwind se usa para componentes nuevos y se migra CSS viejo solo cuando se toque esa parte.
 
-**Pasos:**
+**Cómo quedó** (ver también la sección "Estilos" del README):
 
-1. Instalar la CLI (herramienta de desarrollo, no es backend): `npm install -D tailwindcss @tailwindcss/cli`.
-2. Crear `src/css/tailwind.css` **sin preflight** (el preflight resetea estilos y rompería el CSS actual):
-   ```css
-   @import "tailwindcss/theme.css" layer(theme);
-   @import "tailwindcss/utilities.css" layer(utilities);
-   @source "../index.html";
-   @source "../js";
-   ```
-3. Scripts en `package.json`:
-   ```json
-   "css:build": "npx @tailwindcss/cli -i src/css/tailwind.css -o src/css/tailwind.out.css --minify",
-   "css:watch": "npx @tailwindcss/cli -i src/css/tailwind.css -o src/css/tailwind.out.css --watch"
-   ```
-4. `index.html`: `<link rel="stylesheet" href="css/tailwind.out.css">` **antes** de `css/style.css` (así el CSS propio gana en caso de conflicto).
-5. Decidir si `src/css/tailwind.out.css` va en git (recomendado: sí, para que `npm start` funcione sin compilar).
-
-**Criterios de aceptación:** la app se ve exactamente igual; una clase de prueba (`class="text-red-500"`) funciona en un elemento nuevo.
-
-**Commit:** `etapa 10: Tailwind CSS para componentes nuevos`
-
----
+1. `npm install -D tailwindcss @tailwindcss/cli` (v4).
+2. `src/css/tailwind.css`: solo capas `theme` y `utilities` (**sin preflight**), **prefijo `tw:`** y **`source(none)`** con `@source` explícitos a `../index.html` y `../js`.
+   - Sin prefijo, Tailwind generaba `.block`, `.flex`, `.hidden`, `.container`… a partir de palabras del JS y comentarios, y cualquier elemento futuro con esas clases habría recibido estilos sin querer.
+   - Sin `source(none)`, escanearía también este plan y el README.
+   - `@theme inline` expone la paleta de la app: `tw:bg-surface`, `tw:text-muted`, `tw:border-highlight`, `tw:text-cyan-primary`…
+3. En `style.css`, el reset global `* { margin: 0; padding: 0; box-sizing }` pasa a `@layer base`. Las reglas sin capa siempre ganan a las que están en capas, así que sin esto `tw:p-*` y `tw:m-*` no funcionaban. Verificado con comparación píxel a píxel de las 3 vistas: sin cambios visibles.
+4. Scripts `css:build` (minificado) y `css:watch`. `src/css/tailwind.out.css` se sube al repo para que `npm start` funcione sin compilar.
+5. `index.html` carga `css/tailwind.out.css` **antes** de `css/style.css`.
 
 ## Etapa 11 — PWA
 
@@ -818,7 +805,7 @@ src/
 - [x] Hot cues y loops por posición (Etapa 7)
 - [x] Estado global en `store.js` (Etapa 8)
 - [x] Reordenar playlist (Etapa 9)
-- [ ] Tailwind (Etapa 10)
+- [x] Tailwind (Etapa 10)
 - [ ] PWA sin cachear contenido de YouTube (Etapa 11)
 - [ ] Tests unitarios (Etapa 12)
 - [ ] Sin claves de API en el frontend, sin descargas de YouTube (siempre)

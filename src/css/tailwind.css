@@ -1,0 +1,41 @@
+/* =========================================================================
+   TAILWIND CSS (entrada) — se compila a css/tailwind.out.css con: npm run css:build
+   - Solo para componentes nuevos: el diseño existente vive en css/style.css.
+   - Prefijo tw: en todas las utilidades (tw:flex, tw:bg-surface, tw:hover:text-main...)
+     para que nunca choquen con las clases existentes (container, hidden, active...).
+   - SIN preflight (el reset de Tailwind rompería los estilos actuales).
+   - Sin detección automática de archivos: solo se escanean el HTML y el JS de src/
+     (si no, escanearía también el plan y el README y generaría clases de más).
+   - Todo va en capas (@layer): css/style.css no usa capas, así que en caso de
+     conflicto siempre gana el CSS propio.
+   ========================================================================= */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../index.html";
+@source "../js";
+
+/* Paleta y tipografía de la app como utilidades: tw:bg-surface, tw:text-muted, tw:border-highlight,
+   tw:text-cyan-primary, tw:bg-green-accent, tw:font-mono... (toman los valores de :root en style.css) */
+@theme inline {
+    --color-base: var(--bg-base);
+    --color-surface: var(--bg-surface);
+    --color-elevated: var(--bg-elevated);
+    --color-input: var(--bg-input);
+    --color-subtle: var(--border-subtle);
+    --color-highlight: var(--border-highlight);
+    --color-cyan-primary: var(--cyan-primary);
+    --color-magenta-primary: var(--magenta-primary);
+    --color-green-accent: var(--green-accent);
+    --color-amber-accent: var(--amber-accent);
+    --color-main: var(--text-main);
+    --color-muted: var(--text-muted);
+    --color-dim: var(--text-dim);
+}
+
+@theme {
+    --font-sans: 'Outfit', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}

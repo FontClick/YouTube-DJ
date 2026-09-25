@@ -26,6 +26,23 @@ src/
 
 El estado compartido vive en `store` (por ejemplo `store.volumeA`, `store.playlists`). Para depurar desde la consola del navegador: `store`.
 
+## Estilos: CSS propio + Tailwind
+
+- `src/css/style.css`: todo el diseño existente.
+- **Tailwind** solo para componentes nuevos, con **prefijo `tw:`** para no chocar nunca con las clases existentes:
+  `class="tw:flex tw:gap-2 tw:p-4 tw:rounded-lg tw:bg-surface tw:text-muted tw:hover:bg-elevated"`.
+- Colores de la app disponibles como utilidades: `base`, `surface`, `elevated`, `input`, `subtle`, `highlight`,
+  `cyan-primary`, `magenta-primary`, `green-accent`, `amber-accent`, `main`, `muted`, `dim`
+  (p. ej. `tw:bg-surface`, `tw:text-cyan-primary`, `tw:border-highlight`). Fuentes: `tw:font-sans` (Outfit), `tw:font-mono`.
+- Tras añadir o cambiar clases `tw:` en el HTML o el JS, recompila (el resultado `src/css/tailwind.out.css` se sube al repo,
+  así `npm start` funciona sin compilar):
+
+```bash
+npm install          # solo la primera vez
+npm run css:build    # compilar una vez
+npm run css:watch    # o recompilar automáticamente mientras editas
+```
+
 ## Cómo ejecutar localmente
 
 Debido a que YouTube requiere un origen web válido (`http://localhost`) para habilitar los reproductores incrustados:
