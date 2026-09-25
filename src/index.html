@@ -973,7 +973,6 @@
     </div>
 
     <!-- CARGA DE LA API OFICIAL DE YOUTUBE IFRAME -->
-    <script src="https://www.youtube.com/iframe_api"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/toastify-js@1"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -984,6 +983,8 @@
     <script src="js/ui/animations.js"></script>
     <script src="js/utils/storage.js"></script>
     <script src="js/core/keyboardController.js"></script>
+    <!-- La API de YouTube va al final: llama a onYouTubeIframeAPIReady(), que debe existir antes -->
+    <script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
 </html>

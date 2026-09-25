@@ -61,7 +61,8 @@ function indiceValido(i, lista) {
     return (typeof i === 'number' && i >= 0 && i < lista.length) ? i : (lista.length > 0 ? 0 : -1);
 }
 
-// Se llama desde onYouTubeIframeAPIReady(), antes de aplicar la vista guardada
+// Restaura datos y ajustes al cargar la página (no necesita la API de YouTube).
+// Los reproductores se crean después, en cargarPistasActualesEnDecks().
 function restaurarEstado() {
     var s = leerEstadoGuardado();
     if (!s) {
@@ -90,25 +91,7 @@ function restaurarEstado() {
         var cti = s.currentTrackIndex || {};
         currentTrackIndex.A = indiceValido(cti.A, playlists.A);
         currentTrackIndex.B = indiceValido(cti.B, playlists.B);
-        var cola = ytmGetUnifiedQueue();
-        ytmCurrentLinearIndex = Math.max(0, indiceValido(s.ytmCurrentLinearIndex, cola));
-
-        // 3. Cargar las pistas en CUE (en pausa, sin sonar)
-        var vistaGuardada = localStorage.getItem('djflow_view_mode') || 'classic';
-        if (vistaGuardada === 'ytmusic' && cola.length > 0) {
-            // En YT Music suena el deck dominante (A al arrancar): cargar ahí la canción actual de la cola
-            isCueLoading['A'] = true;
-            crearOActualizarPlayer('A', cola[ytmCurrentLinearIndex].id, true);
-            if (cola.length > 1) ytmPreCueFollowingTrack('B');
-        } else {
-            ['A', 'B'].forEach(function (d) {
-                var i = currentTrackIndex[d];
-                if (i >= 0) {
-                    isCueLoading[d] = true;
-                    crearOActualizarPlayer(d, playlists[d][i].id, true);
-                }
-            });
-        }
+        ytmCurrentLinearIndex = Math.max(0, indiceValido(s.ytmCurrentLinearIndex, ytmGetUnifiedQueue()));
 
         renderizarPlaylistUI('A');
         renderizarPlaylistUI('B');
@@ -125,5 +108,29 @@ function restaurarEstado() {
     estadoRestaurado = true;
 }
 
+// Se llama desde onYouTubeIframeAPIReady(): carga en CUE (en pausa, sin sonar) la pista actual de cada deck
+function cargarPistasActualesEnDecks() {
+    var cola = ytmGetUnifiedQueue();
+    var vista = localStorage.getItem('djflow_view_mode') || 'classic';
+    if (vista === 'ytmusic' && cola.length > 0) {
+        // En YT Music suena el deck dominante (A al arrancar): cargar ahí la canción actual de la cola
+        isCueLoading['A'] = true;
+        crearOActualizarPlayer('A', cola[ytmCurrentLinearIndex].id, true);
+        if (cola.length > 1) ytmPreCueFollowingTrack('B');
+        return;
+    }
+    ['A', 'B'].forEach(function (d) {
+        var i = currentTrackIndex[d];
+        var yaTienePlayer = (d === 'A') ? !!playerA : !!playerB;
+        if (i >= 0 && i < playlists[d].length && !yaTienePlayer) {
+            isCueLoading[d] = true;
+            crearOActualizarPlayer(d, playlists[d][i].id, true);
+        }
+    });
+}
+
 // Guardar de inmediato al cerrar o recargar la pestaña (por si hay un guardado pendiente)
 window.addEventListener('pagehide', guardarEstadoAhora);
+
+// Restaurar la sesión en cuanto el HTML está listo, sin esperar a YouTube
+document.addEventListener('DOMContentLoaded', restaurarEstado);

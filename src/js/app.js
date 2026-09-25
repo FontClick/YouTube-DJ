@@ -199,6 +199,7 @@ var WebAudioFXEngine = (function() {
    INICIALIZACIÓN DE LA API DE YOUTUBE & GESTOR DE REPRODUCTORES
    ========================================================================= */
 function onYouTubeIframeAPIReady() {
+    if (isApiReady) return; // Nunca inicializar dos veces
     isApiReady = true;
 
     // Iniciar sin pistas por defecto
@@ -209,8 +210,8 @@ function onYouTubeIframeAPIReady() {
     if (monitorTimer) clearInterval(monitorTimer);
     monitorTimer = setInterval(monitorLoop, 300);
 
-    // Restaurar playlists y ajustes guardados (antes de aplicar la vista)
-    if (typeof restaurarEstado === 'function') restaurarEstado();
+    // Crear los reproductores de las pistas actuales (restauradas o añadidas antes de que la API estuviera lista)
+    if (typeof cargarPistasActualesEnDecks === 'function') cargarPistasActualesEnDecks();
 
     // Cargar modo de vista guardado
     var savedMode = localStorage.getItem('djflow_view_mode') || 'classic';
@@ -218,6 +219,8 @@ function onYouTubeIframeAPIReady() {
 }
 
 function crearOActualizarPlayer(deck, videoId, iniciarEnCue) {
+    // Sin API de YouTube todavía: la pista queda en la cola y se carga en onYouTubeIframeAPIReady()
+    if (!isApiReady || !window.YT || typeof YT.Player !== 'function') return;
     var containerId = 'playerContainer' + deck;
     var player = (deck === 'A') ? playerA : playerB;
 
