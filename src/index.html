@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>DjFlow Studio - Auto-Mixer & Continuous DJ Playlist Engine</title>
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#07080c">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -48,6 +54,7 @@
             </div>
 
             <div class="top-bar-right">
+                <button type="button" class="js-btn-instalar tw:hidden tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-cyan-primary/60 tw:bg-cyan-primary/10 tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-cyan-primary tw:cursor-pointer tw:transition-colors tw:hover:bg-cyan-primary/25" onclick="instalarApp()" title="Instalar DjFlow Studio como aplicación">⬇ Instalar app</button>
                 <button type="button" class="btn-atajos" onclick="mostrarAyudaAtajos()" title="Atajos de teclado (?)" aria-label="Atajos de teclado">⌨️</button>
                 <div class="inline-toggle" title="Al terminar una mezcla, prepara automáticamente la siguiente en el otro deck">
                     <span class="toggle-mini-label">🔁 PING-PONG</span>
@@ -98,6 +105,7 @@
                     <button type="button" class="btn-view-mode active" id="btnModeYtMusicYtm" onclick="cambiarModoVista('ytmusic')">🔴 YT Music</button>
                 </div>
 
+                <button type="button" class="js-btn-instalar tw:hidden tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-cyan-primary/60 tw:bg-cyan-primary/10 tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-cyan-primary tw:cursor-pointer tw:transition-colors tw:hover:bg-cyan-primary/25" onclick="instalarApp()" title="Instalar DjFlow Studio como aplicación">⬇ Instalar app</button>
                 <button type="button" class="btn-atajos" onclick="mostrarAyudaAtajos()" title="Atajos de teclado (?)" aria-label="Atajos de teclado">⌨️</button>
                 <div class="ytm-user-avatar" title="Perfil Hallking">H</div>
             </div>
@@ -212,7 +220,7 @@
                 <div class="ytm-jog-platter" id="ytmVinylDisc">
                     <!-- DISCO GIRATORIO CON LA PORTADA COMPLETA -->
                     <div class="ytm-jog-rotator" id="ytmJogRotator">
-                        <img id="ytmVinylCoverImg" class="ytm-jog-cover-img" src="https://img.youtube.com/vi/k85mRPqvMbE/hqdefault.jpg" alt="Portada de la música" onerror="this.src='https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg'" />
+                        <img id="ytmVinylCoverImg" class="ytm-jog-cover-img" src="https://img.youtube.com/vi/k85mRPqvMbE/hqdefault.jpg" alt="Portada de la música" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg'" />
                         <div class="ytm-jog-sheen-overlay"></div>
                     </div>
                     <!-- ANILLO NEÓN CIAN BRILLANTE -->

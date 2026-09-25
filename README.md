@@ -43,6 +43,13 @@ npm run css:build    # compilar una vez
 npm run css:watch    # o recompilar automáticamente mientras editas
 ```
 
+## App instalable (PWA)
+
+- Se puede **instalar** como aplicación: botón **⬇ Instalar app** en la barra superior (aparece cuando el navegador lo permite) o el icono de instalar de la barra de direcciones.
+- **Sin conexión** la interfaz abre con la cola y los ajustes guardados; **reproducir necesita internet** (YouTube). Nunca se guarda contenido de YouTube.
+- `src/sw.js`: los archivos de la app se piden **primero a la red** (siempre la última versión) y la copia guardada solo se usa sin conexión. Si cambias `sw.js`, sube `VERSION` para limpiar las copias antiguas.
+- Para ver o borrar lo guardado: DevTools → Application → Service workers / Cache storage.
+
 ## Cómo ejecutar localmente
 
 Debido a que YouTube requiere un origen web válido (`http://localhost`) para habilitar los reproductores incrustados:

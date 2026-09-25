@@ -826,7 +826,7 @@ export function renderizarYtmQueue() {
         html += `
             <div class="ytm-queue-item ${isCurrent ? 'is-active' : ''}" data-id="${it.id}" onclick="ytmSelectQueueTrack(${k})">
                 <div class="ytm-item-thumb-box">
-                    <img class="ytm-item-thumb" src="${it.thumbnail}" alt="Thumb" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${it.id}/hqdefault.jpg'" />
+                    <img class="ytm-item-thumb" src="${it.thumbnail}" alt="Thumb" loading="lazy" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${it.id}/hqdefault.jpg'" />
                     ${isCurrent ? '<div class="ytm-item-playing-overlay">▶</div>' : ''}
                 </div>
                 <div class="ytm-item-info">

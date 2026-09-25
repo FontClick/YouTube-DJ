@@ -716,64 +716,21 @@ src/
 4. Scripts `css:build` (minificado) y `css:watch`. `src/css/tailwind.out.css` se sube al repo para que `npm start` funcione sin compilar.
 5. `index.html` carga `css/tailwind.out.css` **antes** de `css/style.css`.
 
-## Etapa 11 — PWA
+## Etapa 11 — PWA — HECHA
 
 **Regla del plan:** cachear **solo los archivos de la app**. Nunca contenido de YouTube.
 
-**Pasos:**
+**Cómo quedó:**
 
-1. `src/manifest.json`:
-   ```json
-   {
-     "name": "DjFlow Studio",
-     "short_name": "DjFlow",
-     "start_url": "./",
-     "display": "standalone",
-     "background_color": "#0b0b0f",
-     "theme_color": "#0b0b0f",
-     "icons": [
-       { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-       { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
-     ]
-   }
-   ```
-   Crear los dos iconos PNG en `src/assets/icons/`.
-2. `index.html` `<head>`: `<link rel="manifest" href="manifest.json">` y `<meta name="theme-color" content="#0b0b0f">`.
-3. `src/sw.js` (estrategia: red primero para la app, ignorar todo lo que no sea del mismo origen):
-   ```js
-   var CACHE = 'djflow-v1';
-   var ARCHIVOS = ['./', 'index.html', 'css/style.css', 'manifest.json' /* + todos los js/*.js propios */];
-
-   self.addEventListener('install', function (e) {
-       e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }));
-       self.skipWaiting();
-   });
-   self.addEventListener('activate', function (e) {
-       e.waitUntil(caches.keys().then(function (ks) {
-           return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-       }));
-   });
-   self.addEventListener('fetch', function (e) {
-       var url = new URL(e.request.url);
-       if (url.origin !== self.location.origin || e.request.method !== 'GET') return; // YouTube y CDNs: no tocar
-       e.respondWith(fetch(e.request).then(function (r) {
-           var copia = r.clone();
-           caches.open(CACHE).then(function (c) { c.put(e.request, copia); });
-           return r;
-       }).catch(function () { return caches.match(e.request); }));
-   });
-   ```
-4. Registrar (en `app.js` o al final de `index.html`):
-   ```js
-   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-   ```
-5. Cada vez que cambie la lista de archivos, subir la versión: `djflow-v2`, etc.
-
-**Criterios de aceptación:** Chrome → DevTools → Application → Manifest sin errores y botón "Instalar" disponible; sin conexión, la interfaz carga (los vídeos no, es lo esperado).
-
-**Commit:** `etapa 11: PWA con manifest y service worker`
-
----
+1. `src/manifest.json` (nombre, colores, `display: standalone`) e iconos en `src/assets/icons/` (192, 512, *maskable* 512, *apple-touch* 180 y favicon 32), generados con los colores de la app.
+2. `src/sw.js`:
+   - Archivos de la app: **red primero** (con `cache: 'no-cache'` para revalidar) y copia guardada sin conexión. Con "caché primero" se verían versiones viejas mientras el proyecto cambia.
+   - Librerías de CDN y Google Fonts: copia guardada + actualización en segundo plano. Son de la app, no contenido de YouTube, y sin ellas la interfaz sin conexión se vería rota.
+   - YouTube, noembed y cualquier otro origen: no se interceptan ni se guardan.
+   - Sin lista de archivos a mano: `js/core/pwa.js` envía al service worker la lista de recursos que cargó la página (`performance.getEntriesByType('resource')`).
+3. `js/core/pwa.js`: registro del service worker, botón **Instalar app** (primer componente con Tailwind, clases `tw:`), avisos de conexión y vista guardada aunque YouTube no cargue.
+   - `navigator.onLine` no es fiable (puede decir "conectado" sin internet): si la API de YouTube no responde en 6 s, se avisa y se aplica la vista igualmente.
+4. Arreglos encontrados al probar sin conexión: el `onerror` de las miniaturas reintentaba en bucle infinito si la imagen de respaldo también fallaba (ahora `this.onerror=null`); `tw:hidden` + `tw:inline-flex` a la vez no ocultaban el botón (ahora se intercambian).
 
 ## Etapa 12 — Tests con Vitest
 
@@ -806,6 +763,6 @@ src/
 - [x] Estado global en `store.js` (Etapa 8)
 - [x] Reordenar playlist (Etapa 9)
 - [x] Tailwind (Etapa 10)
-- [ ] PWA sin cachear contenido de YouTube (Etapa 11)
+- [x] PWA sin cachear contenido de YouTube (Etapa 11)
 - [ ] Tests unitarios (Etapa 12)
 - [ ] Sin claves de API en el frontend, sin descargas de YouTube (siempre)
