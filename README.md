@@ -43,6 +43,21 @@ npm run css:build    # compilar una vez
 npm run css:watch    # o recompilar automáticamente mientras editas
 ```
 
+## Diseño recreado con Tailwind (experimental)
+
+El diseño completo existe en dos versiones **idénticas**, y un botón temporal **🎨 Diseño** (borde izquierdo de la pantalla) alterna entre ellas; la elección se recuerda:
+
+- **CSS**: `src/css/style.css`, el original, sin cambios.
+- **Tailwind**: `src/css/diseno-tailwind.css` → compilado a `diseno-tailwind.out.css`. Mismos selectores y mismo orden que `style.css`, cada declaración reescrita con utilidades de Tailwind mediante `@apply` (≈63 % de la escala/tokens de Tailwind, ≈26 % con valor arbitrario tipo `tw:text-[13px]`, ≈10 % propiedad arbitraria para sombras, degradados complejos, transiciones y animaciones). El HTML y el JS no cambian.
+- `diseno-tailwind.css` se **genera** a partir de `style.css`. Si cambias `style.css`, regenera la versión Tailwind:
+
+```bash
+npm run diseno:generar   # herramientas/traducir-a-tailwind.js + compilación
+```
+
+- Verificado: estilo calculado de todos los elementos (y `::before/::after`) idéntico en las 3 vistas, vacías y en uso, más `:hover`/`:focus`/`:active` forzados; capturas iguales píxel a píxel.
+- Cuando elijas una versión: para quedarte con Tailwind, borra `style.css`, el botón y `js/core/modoEstilos.js`, y edita `diseno-tailwind.css` directamente (deja de regenerarlo). Para quedarte con CSS, borra los archivos `diseno-tailwind*`, el botón y `modoEstilos.js`.
+
 ## App instalable (PWA)
 
 - Se puede **instalar** como aplicación: botón **⬇ Instalar app** en la barra superior (aparece cuando el navegador lo permite) o el icono de instalar de la barra de direcciones.

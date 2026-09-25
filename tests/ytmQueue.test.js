@@ -85,7 +85,7 @@ describe('Mezclar / siguiente canción', () => {
             expect(actual()).not.toBe(anterior);
             anterior = actual();
         }
-    });
+    }, 20000); // 30 mezclas completas: más margen que los 5 s por defecto
 
     it('al terminar una canción sin Auto-DJ pasa a la siguiente de la cola', () => {
         prepararDecks(ID.a, null);

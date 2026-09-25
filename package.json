@@ -5,14 +5,16 @@
   "scripts": {
     "start": "python3 -m http.server 3000 -d src",
     "serve": "npx serve src -p 3000",
-    "css:build": "tailwindcss -i src/css/tailwind.css -o src/css/tailwind.out.css --minify",
-    "css:watch": "tailwindcss -i src/css/tailwind.css -o src/css/tailwind.out.css --watch",
+    "css:build": "tailwindcss -i src/css/tailwind.css -o src/css/tailwind.out.css --minify && tailwindcss -i src/css/diseno-tailwind.css -o src/css/diseno-tailwind.out.css --minify",
+    "css:watch": "tailwindcss -i src/css/tailwind.css -o src/css/tailwind.out.css --watch & tailwindcss -i src/css/diseno-tailwind.css -o src/css/diseno-tailwind.out.css --watch",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "diseno:generar": "node herramientas/traducir-a-tailwind.js src/css/style.css src/css/diseno-tailwind.css && npm run css:build"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
     "jsdom": "^27.4.0",
+    "postcss": "^8.5.28",
     "tailwindcss": "^4.3.3",
     "vitest": "^4.1.11"
   }

@@ -16,11 +16,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind (solo componentes nuevos, clases con prefijo tw:) va ANTES del CSS propio -->
     <link rel="stylesheet" href="css/tailwind.out.css">
-    <link rel="stylesheet" href="css/style.css">
+    <!-- Diseño: original (style.css) o recreado con Tailwind. Solo una está activa (botón temporal "Diseño") -->
+    <link rel="stylesheet" href="css/style.css" id="hojaDisenoCss">
+    <link rel="stylesheet" href="css/diseno-tailwind.out.css" id="hojaDisenoTailwind">
+    <script src="js/core/modoEstilos.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1/src/toastify.min.css">
 
 </head>
 <body>
+    <!-- BOTÓN TEMPORAL: alterna el diseño CSS original y el recreado con Tailwind -->
+    <button type="button" id="btnModoEstilos" onclick="cambiarModoEstilos()" title="Alternar diseño: CSS original / recreado con Tailwind"
+        class="tw:fixed tw:left-2 tw:top-1/2 tw:z-[100002] tw:-translate-y-1/2 tw:inline-flex tw:flex-col tw:items-center tw:gap-0.5 tw:rounded-xl tw:border tw:border-highlight tw:bg-elevated/90 tw:px-2 tw:py-2 tw:font-sans tw:text-[10px] tw:font-bold tw:uppercase tw:tracking-wider tw:text-muted tw:shadow-lg tw:backdrop-blur tw:cursor-pointer tw:opacity-60 tw:transition tw:hover:opacity-100 tw:hover:border-cyan-primary tw:hover:text-main">
+        <span class="tw:text-base tw:leading-none">🎨</span>
+        <span>Diseño</span>
+        <span id="modoEstilosTexto" class="tw:text-cyan-primary">CSS</span>
+    </button>
 
     <div class="studio-container">
         
