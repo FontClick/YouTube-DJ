@@ -482,14 +482,14 @@ src/
        if (!animacionesActivas || typeof gsap === 'undefined') return;
        var els = document.querySelectorAll(selector);
        if (!els.length) return;
-       gsap.from(els, Object.assign({ opacity: 0, y: 12, duration: 0.35, ease: 'power2.out', stagger: 0.03, clearProps: 'all' }, opciones || {}));
+       gsap.from(els, Object.assign({ opacity: 0, y: 12, duration: 0.35, ease: 'power2.out', stagger: 0.03, clearProps: 'opacity,transform' }, opciones || {}));
    }
    ```
 3. Dónde llamarla (una línea al **final** de cada función):
    - `cambiarModoVista(modo)`: `animarEntrada('.deck-card, .ytm-queue-item', { stagger: 0.02 });` (verificar los nombres de clase reales con `grep -n "class=\"deck-card\|ytm-queue-item" src/`).
    - `ytmAgregarTracks` y `agregarTrackOLista`: animar **solo el último elemento añadido** de la lista, por ejemplo `animarEntrada('#ytmQueueList .ytm-queue-item:last-child')`.
    - **No** llamarla en `renderizarYtmQueue` en general: esa función se ejecuta en cada mezcla y haría parpadear toda la lista.
-4. `clearProps: 'all'` es obligatorio para no dejar estilos inline que choquen con el CSS existente.
+4. Usar `clearProps: 'opacity,transform'` (**no** `'all'`): `'all'` borra todos los estilos inline del elemento, incluidos los `!important` con los que YT Music muestra u oculta los decks.
 
 **Criterios de aceptación:** al cambiar de vista y al añadir canciones hay una entrada suave (≤ 0,4 s); durante una mezcla nada parpadea; con "reducir movimiento" activado no hay animaciones.
 

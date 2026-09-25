@@ -1349,6 +1349,7 @@ function agregarTrackOLista(deck) {
     }
 
     renderizarPlaylistUI(deck);
+    if (typeof animarPistasNuevasDeck === 'function') animarPistasNuevasDeck(deck, ids.length);
 }
 
 function cargarPistaIndividual(deck) {
@@ -1671,6 +1672,8 @@ function cambiarModoVista(modo) {
         if (cardB) { cardB.style.display = ''; cardB.style.opacity = ''; cardB.style.pointerEvents = ''; cardB.style.visibility = ''; }
         if (platterStage) { platterStage.style.display = 'none'; }
     }
+
+    if (typeof animarEntradaVista === 'function') animarEntradaVista(modo);
 }
 
 function setPlatterMode(deck, mode) {
@@ -2387,6 +2390,7 @@ function ytmAgregarTracks() {
 
     input.value = '';
     renderizarYtmQueue();
+    if (typeof animarPistasNuevasYtm === 'function') animarPistasNuevasYtm(ids);
     mostrarNotificacionFeedback('¡' + ids.length + (ids.length === 1 ? ' tema agregado' : ' temas agregados') + ' a la cola de YouTube Music!');
 }
 
@@ -2811,7 +2815,7 @@ function renderizarYtmQueue() {
         var safeItTitle = it.title.replace(/"/g, '&quot;');
         var isCurrent = (k === ytmCurrentLinearIndex);
         html += `
-            <div class="ytm-queue-item ${isCurrent ? 'is-active' : ''}" onclick="ytmSelectQueueTrack(${k})">
+            <div class="ytm-queue-item ${isCurrent ? 'is-active' : ''}" data-id="${it.id}" onclick="ytmSelectQueueTrack(${k})">
                 <div class="ytm-item-thumb-box">
                     <img class="ytm-item-thumb" src="${it.thumbnail}" alt="Thumb" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${it.id}/hqdefault.jpg'" />
                     ${isCurrent ? '<div class="ytm-item-playing-overlay">▶</div>' : ''}
