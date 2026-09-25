@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "DjFlow Studio - Continuous DJ Mixer for YouTube",
   "scripts": {
-    "start": "python3 -m http.server 3000",
-    "serve": "npx serve . -p 3000"
+    "start": "python3 -m http.server 3000 -d src",
+    "serve": "npx serve src -p 3000"
   }
 }

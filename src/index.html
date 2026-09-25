@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>DjFlow Studio - Auto-Mixer & Continuous DJ Playlist Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+
+    <div class="studio-container">
+        
+        <!-- HEADER COMPACTO CYBERPUNK (VISTA CLÁSICA Y HARDWARE) -->
+        <header class="cockpit-top-bar classic-and-hw-only">
+            <div class="top-bar-left">
+                <div class="studio-logo">
+                    <span class="logo-icon">🎧</span>
+                    <span class="logo-title">DjFlow Studio</span>
+                    <span class="studio-badge">DjFlow Studio v3.0</span>
+                </div>
+                <div class="view-mode-pill">
+                    <button type="button" class="btn-view-mode active" id="btnModeClassic" onclick="cambiarModoVista('classic')">
+                        🎛️ Vista Clásica
+                    </button>
+                    <button type="button" class="btn-view-mode" id="btnModeHardware" onclick="cambiarModoVista('hardware')">
+                        💿 Consola DJ Hardware
+                    </button>
+                    <button type="button" class="btn-view-mode" id="btnModeYtMusic" onclick="cambiarModoVista('ytmusic')">
+                        🔴 Vista YouTube Music
+                    </button>
+                </div>
+            </div>
+
+            <!-- LIVE STATUS BAR INTEGRADA EN HEADER -->
+            <div class="top-bar-center">
+                <div class="live-status-pill">
+                    <div id="livePulse" class="pulse-indicator"></div>
+                    <span id="liveStatusHeadline">Carga canciones en DECK A y DECK B para comenzar.</span>
+                </div>
+            </div>
+
+            <div class="top-bar-right">
+                <div class="inline-toggle" title="Al terminar una mezcla, prepara automáticamente la siguiente en el otro deck">
+                    <span class="toggle-mini-label">🔁 PING-PONG</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="chkPingPong" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="inline-toggle" onclick="toggleAutoDJ()">
+                    <span class="toggle-mini-label">⚡ AUTO-DJ</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="chkAutoDJ" checked onchange="toggleAutoDJ()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <!-- HEADER OFICIAL YOUTUBE MUSIC (MODO YTM ONLY) -->
+        <header class="ytm-top-bar ytm-only" id="ytmTopBar">
+            <div class="ytm-top-left">
+                <button type="button" class="ytm-icon-btn" title="Menú lateral">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                </button>
+                <div class="ytm-brand" onclick="cambiarModoVista('ytmusic')">
+                    <svg viewBox="0 0 24 24" width="28" height="28">
+                        <circle cx="12" cy="12" r="11" fill="#ff0000"/>
+                        <polygon points="9.5,7.5 16.5,12 9.5,16.5" fill="#ffffff"/>
+                    </svg>
+                    <span class="ytm-brand-text">DJFlow <span style="font-weight: 400; color: #ff0033;">Music</span></span>
+                </div>
+            </div>
+
+            <!-- BUSCADOR CENTRAL TIPO YOUTUBE MUSIC -->
+            <div class="ytm-top-search">
+                <div class="ytm-search-box">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="#888888"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <input type="text" id="ytmGlobalSearchInput" placeholder="#djenvivo (o pega URLs de YouTube)..." onkeydown="if(event.key==='Enter') ytmBuscarOAgregar()" />
+                    <button type="button" class="ytm-search-clear" onclick="document.getElementById('ytmGlobalSearchInput').value=''">✕</button>
+                </div>
+            </div>
+
+            <div class="ytm-top-right">
+                <!-- SELECTOR DE MODO EN HEADER YTM -->
+                <div class="view-mode-pill ytm-view-pill">
+                    <button type="button" class="btn-view-mode" id="btnModeClassicYtm" onclick="cambiarModoVista('classic')">🎛️ Clásica</button>
+                    <button type="button" class="btn-view-mode" id="btnModeHwYtm" onclick="cambiarModoVista('hardware')">💿 DJ Hardware</button>
+                    <button type="button" class="btn-view-mode active" id="btnModeYtMusicYtm" onclick="cambiarModoVista('ytmusic')">🔴 YT Music</button>
+                </div>
+
+                <div class="ytm-user-avatar" title="Perfil Hallking">H</div>
+            </div>
+        </header>
+
+        <!-- AVISO EN CASO DE ABRIR CON FILE:// (CLASSIC Y HW) -->
+        <div id="avisoFile" class="aviso-file classic-and-hw-only">
+            <strong>⚠️ Origen no compatible detectado:</strong> Abriste este archivo directamente con <code>file://</code> y YouTube bloqueará los reproductores con el Error 153.<br>
+            Abre una terminal en esta carpeta, ejecuta <code>python3 -m http.server 3000</code> y entra en tu navegador a:
+            <a href="http://localhost:3000" style="color:#00d2ff; font-weight:bold; margin-left:6px;">http://localhost:3000</a>
+        </div>
+
+        <!-- APP WORKSPACE LAYOUT WRAPPER (FLEX 3 COLUMNAS EN YTM / DISPLAY CONTENTS EN CLÁSICO & HARDWARE) -->
+        <div class="ytm-app-layout" id="ytmAppLayout">
+
+            <!-- 1. LEFT SIDEBAR (YTM ONLY - EXACTO A LA IMAGEN) -->
+            <aside class="ytm-left-sidebar ytm-only" id="ytmLeftSidebar">
+                <div class="ytm-side-nav">
+                    <button type="button" class="ytm-nav-item active">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                        <span>Inicio</span>
+                    </button>
+                    <button type="button" class="ytm-nav-item" onclick="document.getElementById('ytmTrackUrlInput').focus()">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        <span>Explorar</span>
+                    </button>
+                    <button type="button" class="ytm-nav-item">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                        <span>Mi biblioteca</span>
+                    </button>
+                    <button type="button" class="ytm-nav-item" onclick="location.reload()">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+
+                <div class="ytm-side-divider"></div>
+
+                <div class="ytm-side-btn-wrap">
+                    <button type="button" class="ytm-btn-new-playlist" onclick="document.getElementById('ytmTrackUrlInput').focus()">
+                        <span>➕</span> Nueva lista
+                    </button>
+                </div>
+
+                <div class="ytm-playlists-group">
+                    <div class="ytm-playlist-entry" onclick="document.getElementById('ytmTrackUrlInput').focus()" title="Añadir canciones a la sesión">
+                        <div class="ytm-entry-title">📌 Música que me gusta</div>
+                        <div class="ytm-entry-sub">Lista de la sesión</div>
+                    </div>
+                    <div class="ytm-playlist-entry" onclick="document.getElementById('ytmTrackUrlInput').focus()">
+                        <div class="ytm-entry-title">🎵 Sesión DJ Flow</div>
+                        <div class="ytm-entry-sub">En vivo</div>
+                    </div>
+                    <div class="ytm-playlist-entry">
+                        <div class="ytm-entry-title">🕒 Episodios para más tarde</div>
+                        <div class="ytm-entry-sub">Lista creada automáticamente</div>
+                    </div>
+                </div>
+            </aside>
+
+        <!-- WORKSPACE PRINCIPAL: DECK A | COCKPIT TOWER (340px) | DECK B -->
+        <main class="decks-workspace">
+            
+            <!-- DUAL WAVEFORM BEATMATCHING BAR (HARDWARE CONSOLE MODE) -->
+            <div class="hw-dual-waveform-bar hw-only" id="hwWaveformBar">
+                <div class="hw-wave-info-row">
+                    <div class="hw-wave-deck-meta deck-a">
+                        <span class="hw-meta-cue-icon">◀</span>
+                        <span class="hw-meta-title" id="hwTitleA">Deck A: Sin Pista</span>
+                        <span class="hw-meta-time" id="hwTimeA">00:00</span>
+                        <div class="hw-cue-flags">
+                            <span class="flag-cyan">▲</span>
+                            <span class="flag-orange">▲</span>
+                            <span class="flag-yellow">▲</span>
+                        </div>
+                    </div>
+                    <div class="hw-wave-center-actions">
+                        <button type="button" class="hw-rec-btn" id="hwRecBtn" onclick="toggleRecSimulation()"><span class="rec-dot">●</span> REC</button>
+                        <button type="button" class="hw-settings-btn" onclick="toggleHwSettingsDrawer()" title="Ajustes y Parámetros">⚙️</button>
+                    </div>
+                    <div class="hw-wave-deck-meta deck-b">
+                        <div class="hw-cue-flags">
+                            <span class="flag-yellow">▲</span>
+                            <span class="flag-orange">▲</span>
+                            <span class="flag-magenta">▲</span>
+                        </div>
+                        <span class="hw-meta-time" id="hwTimeB">00:00</span>
+                        <span class="hw-meta-title" id="hwTitleB">Deck B: Sin Pista</span>
+                        <span class="hw-meta-cue-icon">▶</span>
+                    </div>
+                </div>
+                <div class="hw-canvas-container" onclick="clickWaveformSeek(event)" title="Haz clic en la forma de onda para saltar: mitad izquierda Deck A, mitad derecha Deck B" style="cursor: pointer;">
+                    <canvas id="hwWaveformCanvas" width="1600" height="32"></canvas>
+                    <div class="hw-wave-needle"></div>
+                </div>
+            </div>
+            
+            <!-- SELECTOR OFICIAL YOUTUBE MUSIC: VIDEO | AUDIO -->
+            <div class="ytm-media-switch-pill ytm-only" id="ytmMediaSwitchPill">
+                <button type="button" class="ytm-switch-btn active" id="ytmBtnVideoMode" onclick="ytmSetMediaDisplayMode('video')">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                    Vídeo
+                </button>
+                <button type="button" class="ytm-switch-btn" id="ytmBtnAudioMode" onclick="ytmSetMediaDisplayMode('audio')">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                    Audio
+                </button>
+            </div>
+
+            <!-- ESCENARIO DEL PLATO GIRATORIO (MODO AUDIO YTM CON PORTADA COMPLETA Y HUB LCD) -->
+            <div class="ytm-audio-platter-stage" id="ytmAudioPlatterStage" onclick="ytmTogglePlayActiveDeck()" title="Haz clic en el plato para Reproducir / Pausar">
+                <div class="ytm-jog-platter" id="ytmVinylDisc">
+                    <!-- DISCO GIRATORIO CON LA PORTADA COMPLETA -->
+                    <div class="ytm-jog-rotator" id="ytmJogRotator">
+                        <img id="ytmVinylCoverImg" class="ytm-jog-cover-img" src="https://img.youtube.com/vi/k85mRPqvMbE/hqdefault.jpg" alt="Portada de la música" onerror="this.src='https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg'" />
+                        <div class="ytm-jog-sheen-overlay"></div>
+                    </div>
+                    <!-- ANILLO NEÓN CIAN BRILLANTE -->
+                    <div class="ytm-jog-cyan-border"></div>
+                    <!-- HUB DIGITAL LCD CENTRAL (BPM & ESTADO) -->
+                    <div class="ytm-jog-center-hub" id="ytmJogCenterHub">
+                        <div class="ytm-jog-hub-bpm" id="ytmJogBpm">87.9</div>
+                        <div class="ytm-jog-hub-unit">BPM <span class="ytm-jog-pitch-icon">∠</span></div>
+                        <div class="ytm-jog-hub-status" id="ytmJogStatus">READY</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= DECK A ================= -->
+            <div class="deck-card deck-a is-active-speaker" id="cardDeckA">
+                <!-- 1. ENCABEZADO -->
+                <div class="deck-header-row">
+                    <div class="deck-title-group">
+                        <span class="deck-badge">DECK A</span>
+                        <span id="statusBadgeA" class="player-status-tag">Sin Pista</span>
+                    </div>
+                    <!-- SELECTOR DE MODO DE PLATO INTEGRADO (HARDWARE ONLY) -->
+                    <div class="hw-platter-mode-row hw-only">
+                        <button type="button" class="btn-platter-mode active" id="btnPlatterVideoA" onclick="setPlatterMode('A', 'video')">📹 Video</button>
+                        <button type="button" class="btn-platter-mode" id="btnPlatterAudioA" onclick="setPlatterMode('A', 'audio')">🎵 Vinilo</button>
+                    </div>
+                    <span id="channelVolA" class="channel-vol-display">100% VOL</span>
+                </div>
+
+                <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-url-bar">
+                    <div class="input-with-button">
+                        <input type="text" id="urlInputA" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('A')">
+                        <button type="button" class="btn-load-track" onclick="agregarTrackOLista('A')">
+                            ➕ Cargar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. CUERPO PRINCIPAL: COLUMNA TEMPO + JOG WHEEL PLATTER ALINEADOS -->
+                <div class="deck-main-body">
+                    <!-- COLUMNA TEMPO / PITCH / SYNC / CUE (HW ONLY) -->
+                    <div class="hw-side-tempo-column hw-only">
+                        <div class="hw-tempo-top-btns">
+                            <button type="button" class="hw-mini-btn" title="Pitch Lock">🔒</button>
+                            <button type="button" class="hw-mini-btn" title="Reset Tempo" onclick="resetTempoDeck('A')">↺</button>
+                        </div>
+                        <div class="hw-tempo-slider-wrap">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('A', 0.01)" title="Nudge +">+</span>
+                            <input type="range" class="hw-tempo-slider" id="hwTempoSliderA" min="0.8" max="1.2" step="0.01" value="1.0" oninput="setTempoDeck('A', this.value)">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('A', -0.01)" title="Nudge -">-</span>
+                            <span class="hw-tempo-label">TEMPO</span>
+                        </div>
+                        <button type="button" class="hw-btn-sync sync-a" id="hwBtnSyncA" onclick="syncDeck('A')">SYNC</button>
+                        <div class="hw-cue-row">
+                            <button type="button" class="hw-btn-cue" onclick="triggerCueSet('A')" title="Set Cue">
+                                <span>SET</span>
+                                <span class="hw-cue-led">●</span>
+                            </button>
+                            <button type="button" class="hw-mini-btn" onclick="reiniciarDeck('A')" title="Inicio">⏮</button>
+                        </div>
+                    </div>
+
+                    <!-- PLATTER CIRCULAR / PANTALLA RECTANGULAR COMPARTIDA -->
+                    <div class="deck-center-platter-wrap">
+                        <div class="video-player-frame" id="frameWrapperA">
+                            <div id="playerContainerA" class="yt-target">
+                                <div class="deck-empty-placeholder" id="placeholderDeckA">
+                                    <div class="placeholder-vinyl-icon">💿</div>
+                                    <div class="placeholder-title">DECK A Vacío</div>
+                                    <div class="placeholder-sub classic-only">Pega una URL de YouTube para cargar</div>
+                                </div>
+                            </div>
+
+                            <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
+                            <div class="platter-vinyl-overlay" id="vinylOverlayA"></div>
+
+                            <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
+                            <div class="jog-center-hub hw-only" id="jogHubA">
+                                <div class="bpm-digits" id="jogBpmA">87.9</div>
+                                <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
+                                <div class="jog-hub-sub" id="jogStatusA">READY</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. RELOJ Y TIEMPO (CLASSIC ONLY) -->
+                <div class="time-tracker-box classic-only">
+                    <div class="time-text-row">
+                        <span class="time-current" id="timeCurrentA">00:00</span>
+                        <span class="time-remaining" id="timeTotalA">/ 00:00</span>
+                    </div>
+                    <div class="progress-bar-container" onclick="clickTimelineSeek(event, 'A')" style="cursor: pointer;" title="Haz clic en cualquier punto para adelantar/saltar">
+                        <div class="progress-bar-fill" id="progFillA"></div>
+                    </div>
+                </div>
+
+                <!-- 6. VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
+                <div class="vol-meter-card classic-only">
+                    <div class="vol-meta-row">
+                        <span class="vol-meta-label">VOLUMEN REAL YOUTUBE</span>
+                        <span id="vuValA" class="vol-meta-val">100%</span>
+                    </div>
+                    <div class="vu-meter-bar">
+                        <div class="vu-meter-fill" id="vuFillA" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- 7. BOTONES CLÁSICOS DE TRANSPORTE (CLASSIC ONLY) -->
+                <div class="deck-actions-group classic-only">
+                    <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('A')">
+                        <span id="playIconA">▶</span> <span id="playTextA">Play</span>
+                    </button>
+                    <button type="button" class="btn-transport" onclick="reiniciarDeck('A')">
+                        <span>⏮</span> Reiniciar
+                    </button>
+                </div>
+
+                <!-- 7b. CONTROL DE ADELANTAR / TIMELINE SCRUBBER (HW ONLY) -->
+                <div class="hw-track-seek-row hw-only" id="hwSeekRowA">
+                    <button type="button" class="btn-seek-step" onclick="adelantarTrack('A', -10)" title="Retroceder 10 segundos">⏪ -10s</button>
+                    <div class="hw-timeline-track" id="timelineTrackA" onclick="clickTimelineSeek(event, 'A')" title="Haz clic en cualquier punto para adelantar/saltar">
+                        <div class="hw-timeline-progress" id="timelineProgressA"></div>
+                        <div class="hw-timeline-head" id="timelineHeadA"></div>
+                    </div>
+                    <div class="hw-timeline-time">
+                        <span id="hwCurrentTimeA">00:00</span> / <span id="hwTotalTimeA">00:00</span>
+                    </div>
+                    <button type="button" class="btn-seek-step" onclick="adelantarTrack('A', 10)" title="Adelantar 10 segundos">⏩ +10s</button>
+                    <button type="button" class="btn-seek-step step-accent" onclick="adelantarTrack('A', 30)" title="Adelantar 30 segundos">⏩ +30s</button>
+                </div>
+
+                <!-- 8. CONTROLES DE HARDWARE: BOTÓN PLAY GIGANTE + PADS (HW ONLY) -->
+                <div class="hw-deck-bottom-bar hw-only">
+                    <button type="button" class="hw-big-play-btn play-a" id="hwBigPlayA" onclick="togglePlayDeck('A')">
+                        <span id="hwPlayIconA">▶</span>
+                    </button>
+                    <div class="hw-pad-bar">
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>
+                        <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
+                        <button type="button" class="hw-pad-btn" onclick="triggerCueSet('A')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxA').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeA">0</span>)</button>
+                    </div>
+                </div>
+
+                <!-- 9. PLAYLIST / COLA DE REPRODUCCIÓN CONTINUA (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-playlist-box" id="playlistBoxA">
+                    <div class="playlist-header-row">
+                        <div class="playlist-header-left">
+                            <span>📋 COLA CONTINUA</span>
+                            <span id="queueCountA" class="queue-count-pill">0 temas</span>
+                        </div>
+                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('A')" title="Vaciar cola de Deck A">🗑️ Limpiar</button>
+                    </div>
+                    <div class="playlist-items-scroll" id="playlistItemsA">
+                        <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= COCKPIT CENTRAL TOWER (340px) ================= -->
+            <div class="cockpit-center-tower">
+                
+                <!-- 1. PANTALLA HUD CENTRAL DIGITAL (EN AMBOS MODOS) -->
+                <div class="cockpit-hud-screen">
+                    <div class="hud-top-meta">
+                        <span class="hud-tag">MASTER HUD</span>
+                        <span class="hud-fx-indicator" id="lblSelectedFX">🎲 ALEATORIO</span>
+                    </div>
+                    
+                    <div class="hud-timer-container">
+                        <div class="hud-timer-label">TRANSICIÓN EN</div>
+                        <div id="countdownTimer" class="hud-timer-digits">--:--</div>
+                        <div class="hud-direction-badge" id="currentDirectionLabel">DECK A ➔ DECK B</div>
+                    </div>
+                </div>
+
+                <!-- 2. HARDWARE MIXER CHASSIS: FADERS VERTICALES + LED VU METERS (HW ONLY) -->
+                <div class="hw-mixer-chassis hw-only">
+                    <div class="hw-mixer-top-loads">
+                        <button type="button" class="hw-circle-load load-a" onclick="document.getElementById('urlInputA').focus()" title="Cargar canciones Deck A">
+                            <span>+</span>🎵
+                        </button>
+                        <span class="hw-mixer-vol-tag">VOLUMEN CANALES</span>
+                        <button type="button" class="hw-circle-load load-b" onclick="document.getElementById('urlInputB').focus()" title="Cargar canciones Deck B">
+                            <span>+</span>🎵
+                        </button>
+                    </div>
+
+                    <div class="hw-faders-and-meters-row">
+                        <div class="hw-vert-fader-column fader-col-a">
+                            <input type="range" class="hw-vert-vol-slider slider-a" id="hwVolSliderA" min="0" max="100" value="100" oninput="cambiarVolumenVertical('A', this.value)">
+                        </div>
+
+                        <!-- DOBLE ESCALERA DE LEDS (12 NIVELES) -->
+                        <div class="hw-dual-led-ladder">
+                            <div class="hw-led-col" id="hwLedColA">
+                                <div class="led-dot red" data-lvl="12"></div>
+                                <div class="led-dot red" data-lvl="11"></div>
+                                <div class="led-dot orange" data-lvl="10"></div>
+                                <div class="led-dot orange" data-lvl="9"></div>
+                                <div class="led-dot orange" data-lvl="8"></div>
+                                <div class="led-dot green" data-lvl="7"></div>
+                                <div class="led-dot green" data-lvl="6"></div>
+                                <div class="led-dot green" data-lvl="5"></div>
+                                <div class="led-dot green" data-lvl="4"></div>
+                                <div class="led-dot green" data-lvl="3"></div>
+                                <div class="led-dot green" data-lvl="2"></div>
+                                <div class="led-dot green" data-lvl="1"></div>
+                            </div>
+                            <div class="hw-led-col" id="hwLedColB">
+                                <div class="led-dot red" data-lvl="12"></div>
+                                <div class="led-dot red" data-lvl="11"></div>
+                                <div class="led-dot orange" data-lvl="10"></div>
+                                <div class="led-dot orange" data-lvl="9"></div>
+                                <div class="led-dot orange" data-lvl="8"></div>
+                                <div class="led-dot cyan" data-lvl="7"></div>
+                                <div class="led-dot cyan" data-lvl="6"></div>
+                                <div class="led-dot cyan" data-lvl="5"></div>
+                                <div class="led-dot cyan" data-lvl="4"></div>
+                                <div class="led-dot cyan" data-lvl="3"></div>
+                                <div class="led-dot cyan" data-lvl="2"></div>
+                                <div class="led-dot cyan" data-lvl="1"></div>
+                            </div>
+                        </div>
+
+                        <div class="hw-vert-fader-column fader-col-b">
+                            <input type="range" class="hw-vert-vol-slider slider-b" id="hwVolSliderB" min="0" max="100" value="0" oninput="cambiarVolumenVertical('B', this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. GRAN BOTÓN SLAM DE MEZCLA (EN AMBOS MODOS) -->
+                <div class="cockpit-slam-wrapper">
+                    <button type="button" class="btn-cockpit-slam" id="btnManualCrossfade" onclick="ejecutarCrossfadeManual()">
+                        <div class="slam-inner">
+                            <div class="slam-icon-badge">🔀</div>
+                            <div class="slam-text-group">
+                                <span id="btnManualCrossfadeText" class="slam-main-title">MEZCLAR AHORA (A ➔ B)</span>
+                                <span class="slam-sub-title">DISPARO MANUAL INMEDIATO ⚡</span>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- 4. MASTER CROSSFADER HORIZONTAL (EN AMBOS MODOS) -->
+                <div class="cockpit-fader-card">
+                    <div class="fader-header">
+                        <span class="fader-title">CROSSFADER MAESTRO</span>
+                        <div class="fader-deck-tags">
+                            <span class="tag-a">A</span>
+                            <span class="tag-mid">MID</span>
+                            <span class="tag-b">B</span>
+                        </div>
+                    </div>
+                    <div class="fader-track-wrap">
+                        <input type="range" id="masterCrossfader" min="0" max="100" value="0" step="1" oninput="moverCrossfaderManual(this.value)">
+                    </div>
+                    <div class="fader-scale-ticks">
+                        <span>100% A</span>
+                        <span>50/50</span>
+                        <span>100% B</span>
+                    </div>
+                </div>
+
+                <!-- 5. MATRIZ DE EFECTOS DE TRANSICIÓN (FX) (EN AMBOS MODOS) -->
+                <div class="cockpit-sub-card">
+                    <div class="sub-card-title">
+                        <span>⚡ EFECTOS DE TRANSICIÓN (FX)</span>
+                    </div>
+                    <div class="cockpit-chips-grid" id="chipsFX">
+                        <button type="button" class="chip-btn" data-fx="smooth" onclick="seleccionarFX('smooth')">🎧 Suave</button>
+                        <button type="button" class="chip-btn" data-fx="vinyl_brake" onclick="seleccionarFX('vinyl_brake')">🛑 Vinilo</button>
+                        <button type="button" class="chip-btn" data-fx="noise_riser" onclick="seleccionarFX('noise_riser')">🌪️ Riser</button>
+                        <button type="button" class="chip-btn" data-fx="drop_slam" onclick="seleccionarFX('drop_slam')">💥 Drop</button>
+                        <button type="button" class="chip-btn" data-fx="stutter_gate" onclick="seleccionarFX('stutter_gate')">⚡ Stutter</button>
+                        <button type="button" class="chip-btn active chip-random" data-fx="random" onclick="seleccionarFX('random')">🎲 Aleatorio</button>
+                    </div>
+                    <div id="descSelectedFX" class="cockpit-fx-desc">
+                        💡 <em>Escoge un efecto al azar en cada transición automática.</em>
+                    </div>
+                </div>
+
+                <!-- 6. SELECTORES DE AUTOMATIZACIÓN RÁPIDA (DIRECCIÓN, TIEMPO, DURACIÓN) (EN AMBOS MODOS) -->
+                <div class="cockpit-sub-card">
+                    <div class="sub-card-title">
+                        <span>⚙️ AJUSTES DE AUTO-DJ</span>
+                    </div>
+
+                    <!-- DIRECCIÓN -->
+                    <div class="direction-button-group">
+                        <button type="button" id="btnDirAtoB" class="btn-direction active-a-to-b" onclick="setDirection('A_to_B')">
+                            <span>🔵 A ➔ B</span>
+                        </button>
+                        <button type="button" id="btnDirBtoA" class="btn-direction" onclick="setDirection('B_to_A')">
+                            <span>🟣 B ➔ A</span>
+                        </button>
+                    </div>
+
+                    <!-- DISPARO ANTES DEL FINAL -->
+                    <div class="setting-mini-row">
+                        <div class="setting-mini-label">
+                            <span>Iniciar mezcla:</span>
+                            <strong id="lblTriggerSeconds" class="config-label-highlight">20 seg</strong>
+                        </div>
+                        <input type="range" id="rngTriggerSeconds" min="3" max="45" value="20" step="1" oninput="actualizarTriggerSeconds(this.value)">
+                        <div class="quick-chips" id="chipsTrigger">
+                            <button type="button" class="chip-btn" data-val="5" onclick="actualizarTriggerSeconds(5)">5s</button>
+                            <button type="button" class="chip-btn" data-val="10" onclick="actualizarTriggerSeconds(10)">10s</button>
+                            <button type="button" class="chip-btn" data-val="15" onclick="actualizarTriggerSeconds(15)">15s</button>
+                            <button type="button" class="chip-btn active" data-val="20" onclick="actualizarTriggerSeconds(20)">20s</button>
+                            <button type="button" class="chip-btn" data-val="30" onclick="actualizarTriggerSeconds(30)">30s</button>
+                        </div>
+                    </div>
+
+                    <!-- DURACIÓN DEL FUNDIDO -->
+                    <div class="setting-mini-row" style="margin-top: 6px;">
+                        <div class="setting-mini-label">
+                            <span>Duración crossfade:</span>
+                            <strong id="lblFadeDuration" class="config-label-highlight">12 seg</strong>
+                        </div>
+                        <input type="range" id="rngFadeDuration" min="1" max="20" value="12" step="1" oninput="actualizarFadeDuration(this.value)">
+                        <div class="quick-chips" id="chipsFade">
+                            <button type="button" class="chip-btn" data-val="3" onclick="actualizarFadeDuration(3)">3s</button>
+                            <button type="button" class="chip-btn" data-val="5" onclick="actualizarFadeDuration(5)">5s</button>
+                            <button type="button" class="chip-btn" data-val="8" onclick="actualizarFadeDuration(8)">8s</button>
+                            <button type="button" class="chip-btn active" data-val="12" onclick="actualizarFadeDuration(12)">12s (Club)</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= DECK B ================= -->
+            <div class="deck-card deck-b" id="cardDeckB">
+                <!-- 1. ENCABEZADO -->
+                <div class="deck-header-row">
+                    <div class="deck-title-group">
+                        <span class="deck-badge">DECK B</span>
+                        <span id="statusBadgeB" class="player-status-tag">Sin Pista</span>
+                    </div>
+                    <!-- SELECTOR DE MODO DE PLATO INTEGRADO (HARDWARE ONLY) -->
+                    <div class="hw-platter-mode-row hw-only">
+                        <button type="button" class="btn-platter-mode active" id="btnPlatterVideoB" onclick="setPlatterMode('B', 'video')">📹 Video</button>
+                        <button type="button" class="btn-platter-mode" id="btnPlatterAudioB" onclick="setPlatterMode('B', 'audio')">🎵 Vinilo</button>
+                    </div>
+                    <span id="channelVolB" class="channel-vol-display">0% VOL</span>
+                </div>
+
+                <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-url-bar">
+                    <div class="input-with-button">
+                        <input type="text" id="urlInputB" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('B')">
+                        <button type="button" class="btn-load-track" onclick="agregarTrackOLista('B')">
+                            ➕ Cargar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. CUERPO PRINCIPAL: JOG WHEEL PLATTER + COLUMNA TEMPO ALINEADOS -->
+                <div class="deck-main-body">
+                    <!-- PLATTER CIRCULAR / PANTALLA RECTANGULAR COMPARTIDA -->
+                    <div class="deck-center-platter-wrap">
+                        <div class="video-player-frame" id="frameWrapperB">
+                            <div id="playerContainerB" class="yt-target">
+                                <div class="deck-empty-placeholder" id="placeholderDeckB">
+                                    <div class="placeholder-vinyl-icon">💿</div>
+                                    <div class="placeholder-title">DECK B Vacío</div>
+                                    <div class="placeholder-sub classic-only">Pega una URL de YouTube para cargar</div>
+                                </div>
+                            </div>
+
+                            <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
+                            <div class="platter-vinyl-overlay" id="vinylOverlayB"></div>
+
+                            <!-- HUB DIGITAL CENTRAL (BPM & LCD EN HARDWARE MODE) -->
+                            <div class="jog-center-hub hw-only" id="jogHubB">
+                                <div class="bpm-digits" id="jogBpmB">87.9</div>
+                                <div class="bpm-unit">BPM <span class="pitch-icon">∠</span></div>
+                                <div class="jog-hub-sub" id="jogStatusB">READY</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA TEMPO / PITCH / SYNC / CUE (HW ONLY) -->
+                    <div class="hw-side-tempo-column hw-only">
+                        <div class="hw-tempo-top-btns">
+                            <button type="button" class="hw-mini-btn" title="Pitch Lock">🔒</button>
+                            <button type="button" class="hw-mini-btn" title="Reset Tempo" onclick="resetTempoDeck('B')">↺</button>
+                        </div>
+                        <div class="hw-tempo-slider-wrap">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('B', 0.01)" title="Nudge +">+</span>
+                            <input type="range" class="hw-tempo-slider" id="hwTempoSliderB" min="0.8" max="1.2" step="0.01" value="1.0" oninput="setTempoDeck('B', this.value)">
+                            <span class="hw-tempo-nudge-btn" onclick="ajustarTempo('B', -0.01)" title="Nudge -">-</span>
+                            <span class="hw-tempo-label">TEMPO</span>
+                        </div>
+                        <button type="button" class="hw-btn-sync sync-b" id="hwBtnSyncB" onclick="syncDeck('B')">SYNC</button>
+                        <div class="hw-cue-row">
+                            <button type="button" class="hw-btn-cue" onclick="triggerCueSet('B')" title="Set Cue">
+                                <span>SET</span>
+                                <span class="hw-cue-led">●</span>
+                            </button>
+                            <button type="button" class="hw-mini-btn" onclick="reiniciarDeck('B')" title="Inicio">⏮</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. RELOJ Y TIEMPO (CLASSIC ONLY) -->
+                <div class="time-tracker-box classic-only">
+                    <div class="time-text-row">
+                        <span class="time-current" id="timeCurrentB">00:00</span>
+                        <span class="time-remaining" id="timeTotalB">/ 00:00</span>
+                    </div>
+                    <div class="progress-bar-container" onclick="clickTimelineSeek(event, 'B')" style="cursor: pointer;" title="Haz clic en cualquier punto para adelantar/saltar">
+                        <div class="progress-bar-fill" id="progFillB"></div>
+                    </div>
+                </div>
+
+                <!-- 6. VÚMETRO DE VOLUMEN REAL (CLASSIC ONLY) -->
+                <div class="vol-meter-card classic-only">
+                    <div class="vol-meta-row">
+                        <span class="vol-meta-label">VOLUMEN REAL YOUTUBE</span>
+                        <span id="vuValB" class="vol-meta-val">0%</span>
+                    </div>
+                    <div class="vu-meter-bar">
+                        <div class="vu-meter-fill" id="vuFillB" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- 7. BOTONES CLÁSICOS DE TRANSPORTE (CLASSIC ONLY) -->
+                <div class="deck-actions-group classic-only">
+                    <button type="button" class="btn-transport btn-play-deck" onclick="togglePlayDeck('B')">
+                        <span id="playIconB">▶</span> <span id="playTextB">Play</span>
+                    </button>
+                    <button type="button" class="btn-transport" onclick="reiniciarDeck('B')">
+                        <span>⏮</span> Reiniciar
+                    </button>
+                </div>
+
+                <!-- 7b. CONTROL DE ADELANTAR / TIMELINE SCRUBBER (HW ONLY) -->
+                <div class="hw-track-seek-row hw-only" id="hwSeekRowB">
+                    <button type="button" class="btn-seek-step" onclick="adelantarTrack('B', -10)" title="Retroceder 10 segundos">⏪ -10s</button>
+                    <div class="hw-timeline-track" id="timelineTrackB" onclick="clickTimelineSeek(event, 'B')" title="Haz clic en cualquier punto para adelantar/saltar">
+                        <div class="hw-timeline-progress" id="timelineProgressB"></div>
+                        <div class="hw-timeline-head" id="timelineHeadB"></div>
+                    </div>
+                    <div class="hw-timeline-time">
+                        <span id="hwCurrentTimeB">00:00</span> / <span id="hwTotalTimeB">00:00</span>
+                    </div>
+                    <button type="button" class="btn-seek-step" onclick="adelantarTrack('B', 10)" title="Adelantar 10 segundos">⏩ +10s</button>
+                    <button type="button" class="btn-seek-step step-accent" onclick="adelantarTrack('B', 30)" title="Adelantar 30 segundos">⏩ +30s</button>
+                </div>
+
+                <!-- 8. CONTROLES DE HARDWARE: BOTÓN PLAY GIGANTE + PADS (HW ONLY) -->
+                <div class="hw-deck-bottom-bar hw-only">
+                    <div class="hw-pad-bar">
+                        <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxB').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeB">0</span>)</button>
+                        <button type="button" class="hw-pad-btn" onclick="triggerCueSet('B')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
+                        <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
+                        <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>
+                    </div>
+                    <button type="button" class="hw-big-play-btn play-b" id="hwBigPlayB" onclick="togglePlayDeck('B')">
+                        <span id="hwPlayIconB">▶</span>
+                    </button>
+                </div>
+
+                <!-- 9. PLAYLIST / COLA DE REPRODUCCIÓN CONTINUA (SIEMPRE VISIBLE EN AMBOS MODOS) -->
+                <div class="deck-playlist-box" id="playlistBoxB">
+                    <div class="playlist-header-row">
+                        <div class="playlist-header-left">
+                            <span>📋 COLA CONTINUA</span>
+                            <span id="queueCountB" class="queue-count-pill">0 temas</span>
+                        </div>
+                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('B')" title="Vaciar cola de Deck B">🗑️ Limpiar</button>
+                    </div>
+                    <div class="playlist-items-scroll" id="playlistItemsB">
+                        <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. RIGHT SIDEBAR ESTILO YOUTUBE MUSIC (IMAGEN 1 - TABS | CAMPO AGREGAR ARRIBA | COLA) -->
+        <aside class="ytm-right-sidebar ytm-only" id="ytmRightSidebar">
+            <!-- PESTAÑAS SUPERIORES -->
+            <div class="ytm-tabs-row">
+                <button type="button" class="ytm-tab-btn active">A CONTINUACIÓN</button>
+                <button type="button" class="ytm-tab-btn" onclick="alert('Letras sincronizadas disponibles en próximas actualizaciones')">LETRA</button>
+                <button type="button" class="ytm-tab-btn" onclick="alert('Comentarios en vivo activados')">COMENTARIOS</button>
+                <button type="button" class="ytm-tab-btn" onclick="alert('Pistas recomendadas para la sesión')">RELACIONADO</button>
+            </div>
+
+            <!-- ARRIBA SOLO EL CAMPO PARA AGREGAR A LA COLA (IMAGEN 1) -->
+            <div class="ytm-top-add-bar">
+                <div class="ytm-quick-add-wrap">
+                    <span class="ytm-add-icon">➕</span>
+                    <input type="text" id="ytmTrackUrlInput" class="ytm-quick-add-input" placeholder="Añadir enlace o ID de YouTube a la cola..." onkeydown="if(event.key==='Enter') ytmAgregarTracks()" />
+                    <button type="button" class="ytm-btn-add-submit" onclick="ytmAgregarTracks()" title="Cargar a la cola">
+                        Cargar
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN REPRODUCIENDO DE & GUARDAR (IMAGEN 1) -->
+            <div class="ytm-source-row">
+                <div class="ytm-source-info">
+                    <span class="ytm-source-label">Reproduciendo de</span>
+                    <span class="ytm-source-name" id="ytmSourceName">Ninguna lista activa</span>
+                </div>
+                <button type="button" class="ytm-btn-save-pill" onclick="mostrarNotificacionFeedback('¡Lista guardada en tus favoritas!')">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg>
+                    Guardar
+                </button>
+            </div>
+
+            <!-- TOGGLE REPRODUCCIÓN AUTOMÁTICA (IMAGEN 1) -->
+            <div class="ytm-autoplay-row">
+                <div class="ytm-autoplay-text">
+                    <div class="ytm-autoplay-title">Reproducción automática</div>
+                    <div class="ytm-autoplay-sub">Añade contenido similar al final de la cola</div>
+                </div>
+                <label class="ytm-blue-switch" title="Activar/Desactivar reproducción automática">
+                    <input type="checkbox" id="ytmChkAutoplay" checked onchange="toggleAutoDJ()">
+                    <span class="ytm-blue-slider"></span>
+                </label>
+            </div>
+
+            <!-- PISTA ACTUAL EN REPRODUCCIÓN (CUADRO OSCURO IMAGEN 1) -->
+            <div class="ytm-current-playing-row" id="ytmCurrentCard">
+                <div class="ytm-current-play-box" onclick="ytmTogglePlayActiveDeck()" title="Reproducir / Pausar">
+                    <span id="ytmCurrentPlayIcon">▶</span>
+                </div>
+                <div class="ytm-current-meta">
+                    <div class="ytm-current-title" id="ytmCurrentTitle">La cola está vacía</div>
+                    <div class="ytm-current-artist" id="ytmCurrentArtist">Añade música arriba</div>
+                </div>
+                <div class="ytm-current-dur" id="ytmCurrentDuration">--:--</div>
+            </div>
+
+            <!-- SUBTÍTULO DE COLA ACTIVADA -->
+            <div class="ytm-queue-activada-header">
+                Reproducción automática activada
+            </div>
+
+            <!-- LISTA DE COLA CON MINIATURAS (IMAGEN 1) -->
+            <div class="ytm-queue-scroll-list" id="ytmQueueList">
+                <div style="padding: 40px 16px; text-align: center; color: #717171; font-size: 13px;">
+                    <div style="font-size: 32px; margin-bottom: 8px; opacity: 0.5;">🎵</div>
+                    <strong style="color: #ffffff; display: block; margin-bottom: 4px; font-size: 14px;">La cola está vacía</strong>
+                    Añade enlaces o IDs de YouTube en el campo superior para comenzar tu sesión.
+                </div>
+            </div>
+        </aside>
+
+        </div><!-- /.ytm-app-layout -->
+
+        <!-- 4. BOTTOM PLAYER BAR PERSISTENTE CON FRANJA DJ DEBAJO (IMAGEN 2 & 3) -->
+        <footer class="ytm-bottom-wrapper ytm-only" id="ytmBottomWrapper">
+            <!-- BARRA PRINCIPAL ESTILO YOUTUBE MUSIC (IMAGEN 2) -->
+            <div class="ytm-bottom-player" id="ytmBottomPlayer">
+                <!-- LÍNEA DE PROGRESO ROJA INTERACTIVA EN EL BORDE SUPERIOR -->
+                <div class="ytm-bottom-scrubber" onclick="ytmScrubSeek(event)" title="Haz clic en cualquier punto para adelantar/retroceder">
+                    <div class="ytm-bottom-progress-fill" id="ytmBottomProgressFill">
+                        <span class="ytm-bottom-scrubber-dot"></span>
+                    </div>
+                </div>
+
+                <!-- IZQUIERDA: CONTROLES PREV, PLAY TRIANGULAR LIMPIO, NEXT, TIEMPO (IMAGEN 2) -->
+                <div class="ytm-player-left">
+                    <button type="button" class="ytm-clean-ctrl-btn" onclick="ytmPreviousTrack()" title="Anterior">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                    </button>
+                    <button type="button" class="ytm-clean-ctrl-play" id="ytmBottomPlayBtn" onclick="ytmTogglePlayActiveDeck()" title="Reproducir / Pausar">
+                        <svg id="ytmPlaySvg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
+                        <svg id="ytmPauseSvg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                    <button type="button" class="ytm-clean-ctrl-btn" id="ytmBtnNextTrack" onclick="ejecutarCrossfadeManual()" title="Siguiente canción / Mezclar">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    </button>
+                    <div class="ytm-time-display">
+                        <span id="ytmTimeCurrent">0:00</span> / <span id="ytmTimeDuration">0:00</span>
+                    </div>
+                </div>
+
+                <!-- CENTRO: THUMBNAIL RECTANGULAR, TÍTULO, SUBTÍTULO, LIKE, DISLIKE, 3-DOTS (IMAGEN 2) -->
+                <div class="ytm-player-center">
+                    <img id="ytmBottomThumb" class="ytm-bottom-thumb" src="https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg" alt="Thumb" />
+                    <div class="ytm-bottom-meta">
+                        <div class="ytm-bottom-track-title" id="ytmBottomTitle">Sin Pista</div>
+                        <div class="ytm-bottom-track-sub" id="ytmBottomArtist">DjFlow Live Studio</div>
+                    </div>
+                    <button type="button" class="ytm-action-icon-btn" id="ytmBtnLike" onclick="ytmToggleLike(true)" title="Me gusta">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+                    </button>
+                    <button type="button" class="ytm-action-icon-btn" id="ytmBtnDislike" onclick="ytmToggleLike(false)" title="No me gusta">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path></svg>
+                    </button>
+                    <button type="button" class="ytm-action-icon-btn" onclick="document.getElementById('ytmTrackUrlInput').focus()" title="Añadir pista / Opciones">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                    </button>
+                </div>
+
+                <!-- DERECHA: VOLUMEN DESPLEGABLE (IMAGEN 3), REPEAT, SHUFFLE, CHEVRON TOGGLE (IMAGEN 2) -->
+                <div class="ytm-player-right">
+                    <!-- VOLUMEN CON DESPLIEGUE A LA IZQUIERDA Y TOOLTIP "SILENCIAR" (IMAGEN 3) -->
+                    <div class="ytm-vol-group" id="ytmVolGroup" onmouseenter="ytmOnVolHover(true)" onmouseleave="ytmOnVolHover(false)">
+                        <div class="ytm-vol-slider-wrap" id="ytmVolSliderWrap" onclick="ytmClickVolumeBar(event)">
+                            <div class="ytm-vol-track">
+                                <div class="ytm-vol-fill" id="ytmVolFill" style="width: 100%;"></div>
+                                <div class="ytm-vol-knob" id="ytmVolKnob" style="left: 100%;"></div>
+                            </div>
+                        </div>
+                        <button type="button" class="ytm-vol-btn" id="ytmVolBtn" onclick="ytmToggleMute()" title="Volumen">
+                            <svg id="ytmSpeakerIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                            <svg id="ytmMutedIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                        </button>
+                        <div class="ytm-vol-tooltip" id="ytmVolTooltip">Silenciar</div>
+                    </div>
+
+                    <!-- REPEAT (ENTRE BOCINA Y ALEATORIO) - ACTIVO POR DEFECTO -->
+                    <button type="button" class="ytm-action-icon-btn is-active" id="ytmBtnRepeat" onclick="ytmToggleRepeat()" title="Repetición de lista: Activa (1 ➔ 2 ➔ 3 ➔ Bucle)">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+                    </button>
+
+                    <!-- SHUFFLE (ALEATORIO) -->
+                    <button type="button" class="ytm-action-icon-btn" id="ytmBtnShuffle" onclick="ytmToggleShuffle()" title="Reproducción aleatoria: Desactivada">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.42l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.12z"/></svg>
+                    </button>
+
+                    <!-- CHEVRON DESPLEGAR FRANJA DE CONTROLES DJ (IMAGEN 2) -->
+                    <button type="button" class="ytm-action-icon-btn" id="ytmBtnChevron" onclick="ytmToggleDjStrip()" title="Mostrar / Ocultar Controles DJ de Transición">
+                        <svg id="ytmChevronSvg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="transition: transform 0.25s;"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FRANJA DE CONTROLES DJ JUSTO DEBAJO DE LA BARRA (IMAGEN 2) -->
+            <div class="ytm-bottom-dj-strip" id="ytmBottomDjStrip">
+                <!-- EFECTOS FX -->
+                <div class="ytm-strip-group">
+                    <span class="ytm-strip-label">⚡ EFECTO:</span>
+                    <div class="ytm-strip-chips">
+                        <button type="button" class="ytm-strip-chip active" id="ytmFx_smooth" onclick="setTransitionFX('smooth')">🎧 Suave</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmFx_vinyl_brake" onclick="setTransitionFX('vinyl_brake')">🛑 Vinilo</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmFx_noise_riser" onclick="setTransitionFX('noise_riser')">🌪️ Riser</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmFx_drop_slam" onclick="setTransitionFX('drop_slam')">💥 Drop</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmFx_stutter_gate" onclick="setTransitionFX('stutter_gate')">⚡ Stutter</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmFx_random" onclick="setTransitionFX('random')">🎲 Aleatorio</button>
+                    </div>
+                </div>
+
+                <div class="ytm-strip-separator"></div>
+
+                <!-- INICIO MEZCLA -->
+                <div class="ytm-strip-group">
+                    <span class="ytm-strip-label">⏱️ INICIO:</span>
+                    <div class="ytm-strip-chips">
+                        <button type="button" class="ytm-strip-chip" id="ytmChipIn_5" onclick="setTriggerSeconds(5)">5s</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmChipIn_10" onclick="setTriggerSeconds(10)">10s</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmChipIn_15" onclick="setTriggerSeconds(15)">15s</button>
+                        <button type="button" class="ytm-strip-chip active" id="ytmChipIn_20" onclick="setTriggerSeconds(20)">20s</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmChipIn_30" onclick="setTriggerSeconds(30)">30s</button>
+                    </div>
+                </div>
+
+                <div class="ytm-strip-separator"></div>
+
+                <!-- DURACIÓN -->
+                <div class="ytm-strip-group">
+                    <span class="ytm-strip-label">⏳ FADE:</span>
+                    <div class="ytm-strip-chips">
+                        <button type="button" class="ytm-strip-chip" id="ytmChipFade_3" onclick="setFadeDuration(3)">3s</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmChipFade_5" onclick="setFadeDuration(5)">5s</button>
+                        <button type="button" class="ytm-strip-chip" id="ytmChipFade_8" onclick="setFadeDuration(8)">8s</button>
+                        <button type="button" class="ytm-strip-chip active" id="ytmChipFade_12" onclick="setFadeDuration(12)">12s Club</button>
+                    </div>
+                </div>
+
+                <!-- BOTÓN MEZCLAR AHORA -->
+                <button type="button" class="ytm-strip-mix-btn" id="ytmBtnMixNow" onclick="ejecutarCrossfadeManual()">
+                    <span>🔀</span>
+                    <span id="ytmMixBtnText">MEZCLAR AHORA</span>
+                    <span id="ytmCountdownBadge" class="ytm-strip-countdown">--:--</span>
+                </button>
+
+                <span id="ytmActiveDeckBadge" class="ytm-strip-deck-tag deck-a">DECK A</span>
+            </div>
+        </footer>
+
+        <!-- 5. CARGA INICIAL DE AMBOS DECKS (DESPLEGABLE / CONFIGURACIÓN - CLASSIC & HW ONLY) -->
+        <details class="setup-collapsible classic-and-hw-only">
+            <summary class="setup-summary">
+                <span>🎵 Carga rápida simultánea (pegar enlaces de ambos Decks a la vez)</span>
+                <span style="font-size:12px;">▼ expandir</span>
+            </summary>
+            <div class="setup-body">
+                <div class="initial-inputs-grid">
+                    <div>
+                        <label style="font-size:12px; color:var(--cyan-primary); font-weight:700; display:block; margin-bottom:4px;">URL Inicial Track A:</label>
+                        <input type="text" id="initialUrlA" class="input-track-url" placeholder="Pega URL para Track A (ej: https://www.youtube.com/watch?v=...)">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--magenta-primary); font-weight:700; display:block; margin-bottom:4px;">URL Inicial Track B:</label>
+                        <input type="text" id="initialUrlB" class="input-track-url" placeholder="Pega URL para Track B (ej: https://www.youtube.com/watch?v=...)">
+                    </div>
+                </div>
+                <button type="button" class="btn-load-both" onclick="cargarAmbosDecksIniciales()">
+                    🚀 CARGAR AMBOS VIDEOS Y PREPARAR MEZCLADOR
+                </button>
+            </div>
+        </details>
+
+    </div>
+
+    <!-- CARGA DE LA API OFICIAL DE YOUTUBE IFRAME -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script src="js/app.js"></script>
+
+</body>
+</html>

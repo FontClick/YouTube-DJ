@@ -16,7 +16,7 @@ Debido a que YouTube requiere un origen web válido (`http://localhost`) para ha
 
 ### Opción 1: Con Python
 ```bash
-python3 -m http.server 3000
+python3 -m http.server 3000 -d src
 ```
 
 ### Opción 2: Con NPM
