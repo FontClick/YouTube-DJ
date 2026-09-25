@@ -285,6 +285,8 @@ function crearOActualizarPlayer(deck, videoId, iniciarEnCue) {
    MANEJO DE ESTADOS DE REPRODUCCIÓN (PLAY, PAUSE, BUFFERING, FIN)
    ========================================================================= */
 function onPlayerStateChange(deck, state) {
+    // Mostrar los hot cues del vídeo que acaba de cargar / sonar en este deck
+    if (typeof pintarHotCues === 'function') pintarHotCues(deck);
     var iconElem = document.getElementById('playIcon' + deck);
     var textElem = document.getElementById('playText' + deck);
 

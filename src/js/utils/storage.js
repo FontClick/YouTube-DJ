@@ -50,7 +50,7 @@ function guardarEstadoAhora() {
         triggerSecondsBeforeEnd: triggerSecondsBeforeEnd,
         fadeDurationSeconds: fadeDurationSeconds,
         selectedTransitionFX: selectedTransitionFX,
-        hotCues: (typeof hotCues !== 'undefined') ? hotCues : { A: {}, B: {} }
+        hotCues: (typeof hotCues !== 'undefined') ? hotCues : {}
     };
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
@@ -80,7 +80,7 @@ function restaurarEstado() {
         }
         ytmShuffleMode = (s.ytmShuffleMode === true);
         ytmRepeatMode = !ytmShuffleMode;
-        if (s.hotCues && typeof hotCues !== 'undefined') hotCues = s.hotCues;
+        if (typeof normalizarHotCues === 'function') hotCues = normalizarHotCues(s.hotCues);
 
         // 2. Playlists e índices
         if (s.playlists) {

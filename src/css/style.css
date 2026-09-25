@@ -3800,3 +3800,69 @@ body:not(.view-mode-ytmusic) .deck-card.is-keyboard-selected {
     font-size: 12px;
     color: #aaaaaa;
 }
+
+/* =========================================================================
+   HOT CUES Y LOOPS
+   ========================================================================= */
+.hotcue-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+}
+.hotcue-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+}
+.hotcue-sep {
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--border-highlight);
+}
+.hotcue-btn {
+    min-width: 30px;
+    padding: 5px 8px;
+    border: 1px solid var(--border-highlight);
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+.hotcue-btn:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: var(--text-muted);
+}
+.hotcue-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+/* Cue guardado: además del color, el botón muestra el tiempo (no depende solo del color) */
+.deck-a .hotcue-btn.is-set {
+    color: #000000;
+    background: var(--cyan-primary);
+    border-color: var(--cyan-primary);
+}
+.deck-b .hotcue-btn.is-set {
+    color: #ffffff;
+    background: var(--magenta-primary);
+    border-color: var(--magenta-primary);
+}
+.hotcue-btn.loop-btn.is-set {
+    color: #000000;
+    background: var(--amber-accent);
+    border-color: var(--amber-accent);
+}
+.hotcue-btn.loop-btn.is-active {
+    color: #000000;
+    background: var(--green-accent);
+    border-color: var(--green-accent);
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+}
