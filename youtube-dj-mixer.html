@@ -3688,6 +3688,14 @@
             transform: scale(1.02);
             box-shadow: 0 0 15px rgba(0, 230, 118, 0.5);
         }
+        .ytm-strip-mix-btn:disabled,
+        .ytm-clean-ctrl-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+            transform: none;
+            box-shadow: none;
+        }
         .ytm-strip-countdown {
             background: rgba(0, 0, 0, 0.25);
             color: #000000;
@@ -4487,7 +4495,7 @@
                         <svg id="ytmPlaySvg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
                         <svg id="ytmPauseSvg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                     </button>
-                    <button type="button" class="ytm-clean-ctrl-btn" onclick="ejecutarCrossfadeManual()" title="Siguiente canción / Mezclar">
+                    <button type="button" class="ytm-clean-ctrl-btn" id="ytmBtnNextTrack" onclick="ejecutarCrossfadeManual()" title="Siguiente canción / Mezclar">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                     </button>
                     <div class="ytm-time-display">
@@ -5069,6 +5077,8 @@
                 if (cdElem && hwCdElem) hwCdElem.innerText = cdElem.innerText;
             }
 
+            if (currentStudioViewMode === 'ytmusic') ytmSincronizarBotonMezcla();
+
             // Si hay un crossfade actualmente ejecutándose, no interferir
             if (isCrossfading) return;
 
@@ -5154,9 +5164,8 @@
 
             // Sincronizar elementos de YouTube Music Mode
             if (currentStudioViewMode === 'ytmusic') {
-                var ytmBtnText = document.getElementById('ytmMixBtnText');
                 var ytmCd = document.getElementById('ytmCountdownBadge');
-                if (ytmBtnText) ytmBtnText.innerText = 'MEZCLAR AHORA';
+                ytmSincronizarBotonMezcla();
                 if (ytmCd && countdownTimer) ytmCd.innerText = countdownTimer.innerText;
 
                 var playBtnYtm = document.getElementById('ytmBottomPlayBtn');
@@ -5316,6 +5325,7 @@
         function ejecutarCrossfade(desdeDeck, haciaDeck, origenTrigger) {
             if (isCrossfading) return;
             isCrossfading = true;
+            if (typeof ytmSincronizarBotonMezcla === 'function') ytmSincronizarBotonMezcla();
 
             var playerDesde = (desdeDeck === 'A') ? playerA : playerB;
             var playerHacia = (haciaDeck === 'A') ? playerA : playerB;
@@ -5325,6 +5335,7 @@
                     alert("Debes cargar canciones en ambos Decks para poder realizar la mezcla.");
                 }
                 isCrossfading = false;
+                if (typeof ytmSincronizarBotonMezcla === 'function') ytmSincronizarBotonMezcla();
                 return;
             }
 
@@ -5594,6 +5605,7 @@
         function finalizarCrossfade(desdeDeck, haciaDeck) {
             isCrossfading = false;
             crossfadeInterval = null;
+            if (typeof ytmSincronizarBotonMezcla === 'function') ytmSincronizarBotonMezcla();
 
             var playerDesde = (desdeDeck === 'A') ? playerA : playerB;
             var playerHacia = (haciaDeck === 'A') ? playerA : playerB;
@@ -5704,6 +5716,7 @@
             if (isCrossfading && crossfadeInterval) {
                 clearInterval(crossfadeInterval);
                 isCrossfading = false;
+                if (typeof ytmSincronizarBotonMezcla === 'function') ytmSincronizarBotonMezcla();
             }
 
             var volA = Math.round(100 - posicion);
@@ -5721,6 +5734,7 @@
         }
 
         function ejecutarCrossfadeManual() {
+            if (isCrossfading) return; // Mezcla en curso: ignorar clics repetidos
             if (currentStudioViewMode === 'ytmusic') {
                 ytmAvanzarSiguienteEnCola(true);
                 return;
@@ -5755,7 +5769,7 @@
             // Exclusivo para vista YouTube Music: NUNCA mostrar (A ➔ B) ni (B ➔ A)
             var ytmBtnText = document.getElementById('ytmMixBtnText');
             if (ytmBtnText) {
-                ytmBtnText.innerText = 'MEZCLAR AHORA';
+                ytmBtnText.innerText = isCrossfading ? 'MEZCLANDO...' : 'MEZCLAR AHORA';
             }
         }
 
@@ -6596,7 +6610,10 @@
             var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
             var curIndex = currentTrackIndex[activeDeck];
             var curTrack = null;
-            if (curIndex >= 0 && playlists[activeDeck] && curIndex < playlists[activeDeck].length) {
+            var ytmQueue = ytmGetUnifiedQueue();
+            if (ytmCurrentLinearIndex >= 0 && ytmCurrentLinearIndex < ytmQueue.length) {
+                curTrack = ytmQueue[ytmCurrentLinearIndex];
+            } else if (curIndex >= 0 && playlists[activeDeck] && curIndex < playlists[activeDeck].length) {
                 curTrack = playlists[activeDeck][curIndex];
             } else {
                 var otherDeck = (activeDeck === 'A') ? 'B' : 'A';
@@ -7064,6 +7081,45 @@
             return allItems;
         }
 
+        /* Apunta currentTrackIndex del deck a la pista si ya existe en su playlist (sin añadirla) */
+        function ytmSincronizarIndiceDeck(deck, trackId) {
+            var list = playlists[deck] || [];
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].id === trackId) {
+                    currentTrackIndex[deck] = i;
+                    return;
+                }
+            }
+        }
+
+        /* Índices candidatos para el modo aleatorio: cualquier canción menos la actual */
+        function ytmCandidatosAleatorios(queue) {
+            var cur = queue[ytmCurrentLinearIndex];
+            var candidates = [];
+            for (var i = 0; i < queue.length; i++) {
+                if (i === ytmCurrentLinearIndex) continue;
+                if (cur && queue[i].id === cur.id) continue; // evitar repetir el mismo vídeo
+                candidates.push(i);
+            }
+            return candidates;
+        }
+
+        /* Deshabilita los botones de Mezclar / Siguiente mientras una mezcla está en curso */
+        function ytmSincronizarBotonMezcla() {
+            var bloqueado = !!isCrossfading;
+            var ids = ['ytmBtnMixNow', 'ytmBtnNextTrack'];
+            for (var i = 0; i < ids.length; i++) {
+                var btn = document.getElementById(ids[i]);
+                if (!btn) continue;
+                if (btn.disabled !== bloqueado) {
+                    btn.disabled = bloqueado;
+                    btn.setAttribute('aria-busy', bloqueado ? 'true' : 'false');
+                }
+            }
+            var txt = document.getElementById('ytmMixBtnText');
+            if (txt) txt.innerText = bloqueado ? 'MEZCLANDO...' : 'MEZCLAR AHORA';
+        }
+
         /* AVANCE LINEAL O ALEATORIO DE LA COLA EN YOUTUBE MUSIC */
         function ytmAvanzarSiguienteEnCola(isManual) {
             if (isCrossfading) return;
@@ -7087,10 +7143,7 @@
 
             // 1. Si está activo el modo Aleatorio (Shuffle 🔀):
             if (ytmShuffleMode) {
-                var candidates = [];
-                for (var i = 0; i < queue.length; i++) {
-                    if (i !== ytmCurrentLinearIndex) candidates.push(i);
-                }
+                var candidates = ytmCandidatosAleatorios(queue);
                 if (candidates.length > 0) {
                     nextIdx = candidates[Math.floor(Math.random() * candidates.length)];
                 } else {
@@ -7120,27 +7173,19 @@
             if (queue.length === 0) return;
             if (targetIdx < 0 || targetIdx >= queue.length) targetIdx = 0;
 
+            // Bloqueo: nunca iniciar una transición mientras otra mezcla sigue en curso
+            if (isCrossfading) return;
+
             var targetTrack = queue[targetIdx];
             ytmCurrentLinearIndex = targetIdx;
 
             var activeDeck = (volumeB > volumeA) ? 'B' : 'A';
             var targetDeck = (activeDeck === 'A') ? 'B' : 'A';
 
-            // Asegurar que el targetDeck contenga esta pista y configurarlo en Cue
-            if (!playlists[targetDeck]) playlists[targetDeck] = [];
-            var foundIndex = -1;
-            for (var i = 0; i < playlists[targetDeck].length; i++) {
-                if (playlists[targetDeck][i].id === targetTrack.id) {
-                    foundIndex = i;
-                    break;
-                }
-            }
-            if (foundIndex !== -1) {
-                currentTrackIndex[targetDeck] = foundIndex;
-            } else {
-                playlists[targetDeck].push(targetTrack);
-                currentTrackIndex[targetDeck] = playlists[targetDeck].length - 1;
-            }
+            // IMPORTANTE: la cola unificada se construye a partir de playlists A y B,
+            // así que NO se debe añadir la pista al playlist del deck destino (eso la duplicaba
+            // en la cola en cada mezcla). El deck solo carga el vídeo por ID.
+            ytmSincronizarIndiceDeck(targetDeck, targetTrack.id);
 
             var playerTarget = (targetDeck === 'A') ? playerA : playerB;
 
@@ -7192,10 +7237,7 @@
 
             var followingIdx;
             if (ytmShuffleMode) {
-                var cands = [];
-                for (var ci = 0; ci < queue.length; ci++) {
-                    if (ci !== ytmCurrentLinearIndex) cands.push(ci);
-                }
+                var cands = ytmCandidatosAleatorios(queue);
                 followingIdx = cands.length > 0 ? cands[Math.floor(Math.random() * cands.length)] : 0;
             } else {
                 followingIdx = (ytmCurrentLinearIndex + 1) % queue.length;
@@ -7203,20 +7245,8 @@
 
             var followingTrack = queue[followingIdx];
             if (followingTrack) {
-                if (!playlists[idleDeck]) playlists[idleDeck] = [];
-                var found = -1;
-                for (var j = 0; j < playlists[idleDeck].length; j++) {
-                    if (playlists[idleDeck][j].id === followingTrack.id) {
-                        found = j;
-                        break;
-                    }
-                }
-                if (found !== -1) {
-                    currentTrackIndex[idleDeck] = found;
-                } else {
-                    playlists[idleDeck].push(followingTrack);
-                    currentTrackIndex[idleDeck] = playlists[idleDeck].length - 1;
-                }
+                // No modificar playlists: solo precargar el vídeo en el deck libre
+                ytmSincronizarIndiceDeck(idleDeck, followingTrack.id);
 
                 isCueLoading[idleDeck] = true;
                 crearOActualizarPlayer(idleDeck, followingTrack.id, true);
