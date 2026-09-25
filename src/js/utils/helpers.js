@@ -52,3 +52,13 @@ export function formatearSegundos(segundosTotales) {
     var segundos = Math.floor(segundosTotales % 60);
     return (minutos < 10 ? "0" : "") + minutos + ":" + (segundos < 10 ? "0" : "") + segundos;
 }
+
+// Escapa texto para insertarlo en HTML (títulos y autores vienen de un servicio externo)
+export function escaparHtml(texto) {
+    return String(texto == null ? '' : texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}

@@ -60,6 +60,7 @@ export function guardarEstadoAhora() {
     var estado = {
         playlists: { A: limpiarListaPistas(store.playlists.A), B: limpiarListaPistas(store.playlists.B) },
         currentTrackIndex: { A: store.currentTrackIndex.A, B: store.currentTrackIndex.B },
+        ytmQueue: limpiarListaPistas(store.ytmQueue),
         ytmCurrentLinearIndex: store.ytmCurrentLinearIndex,
         ytmShuffleMode: store.ytmShuffleMode,
         autoDJActive: store.autoDJActive,
@@ -75,6 +76,17 @@ export function guardarEstadoAhora() {
 
 export function indiceValido(i, lista) {
     return (typeof i === 'number' && i >= 0 && i < lista.length) ? i : (lista.length > 0 ? 0 : -1);
+}
+
+// Formato anterior de la cola de YT Music: A0, B0, A1, B1...
+export function colaIntercaladaAntigua(playlists) {
+    var cola = [];
+    var a = playlists.A || [], b = playlists.B || [];
+    for (var i = 0; i < Math.max(a.length, b.length); i++) {
+        if (i < a.length) cola.push(Object.assign({}, a[i]));
+        if (i < b.length) cola.push(Object.assign({}, b[i]));
+    }
+    return cola;
 }
 
 // Restaura datos y ajustes al cargar la página (no necesita la API de YouTube).
@@ -107,14 +119,17 @@ export function restaurarEstado() {
         var cti = s.currentTrackIndex || {};
         store.currentTrackIndex.A = indiceValido(cti.A, store.playlists.A);
         store.currentTrackIndex.B = indiceValido(cti.B, store.playlists.B);
-        store.ytmCurrentLinearIndex = Math.max(0, indiceValido(s.ytmCurrentLinearIndex, ytmGetUnifiedQueue()));
+        // Cola de YT Music: las sesiones guardadas antes de la etapa 9 no la tienen; entonces se
+        // reconstruye como era (intercalando las colas de A y B) para no perder la cola del usuario
+        store.ytmQueue = Array.isArray(s.ytmQueue) ? limpiarListaPistas(s.ytmQueue) : colaIntercaladaAntigua(store.playlists);
+        store.ytmCurrentLinearIndex = Math.max(0, indiceValido(s.ytmCurrentLinearIndex, store.ytmQueue));
 
         renderizarPlaylistUI('A');
         renderizarPlaylistUI('B');
         renderizarYtmQueue();
         ytmActualizarRepeatShuffleUI();
 
-        var total = store.playlists.A.length + store.playlists.B.length;
+        var total = store.playlists.A.length + store.playlists.B.length + store.ytmQueue.length;
         if (total > 0) {
             mostrarNotificacionFeedback('🎵 Sesión restaurada: ' + total + (total === 1 ? ' canción' : ' canciones'));
         }

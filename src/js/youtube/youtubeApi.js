@@ -4,9 +4,9 @@
 import { store } from '../core/store.js';
 import { pintarHotCues } from '../dj/hotCues.js';
 import { monitorLoop } from '../dj/monitor.js';
-import { avanzarSiguienteTrackEnCola } from '../ui/playlist.js';
+import { avanzarSiguienteTrackEnCola, renderizarPlaylistUI } from '../ui/playlist.js';
 import { cambiarModoVista } from '../ui/views.js';
-import { ytmActualizarPlayState } from '../ui/ytmusic.js';
+import { ytmActualizarPlayState, ytmAvanzarSiguienteEnCola } from '../ui/ytmusic.js';
 import { cargarPistasActualesEnDecks } from '../utils/storage.js';
 
 /* =========================================================================
@@ -32,7 +32,15 @@ export function onYouTubeIframeAPIReady() {
     cambiarModoVista(savedMode);
 }
 
+// Registra qué vídeo tiene cargado el deck y refresca su título / marcador en la cola
+export function registrarVideoEnDeck(deck, videoId) {
+    if (store.deckVideoId[deck] === videoId) return;
+    store.deckVideoId[deck] = videoId;
+    renderizarPlaylistUI(deck);
+}
+
 export function crearOActualizarPlayer(deck, videoId, iniciarEnCue) {
+    registrarVideoEnDeck(deck, videoId);
     // Sin API de YouTube todavía: la pista queda en la cola y se carga en onYouTubeIframeAPIReady()
     if (!store.isApiReady || !window.YT || typeof YT.Player !== 'function') return;
     var containerId = 'playerContainer' + deck;
@@ -176,7 +184,9 @@ export function onPlayerStateChange(deck, state) {
         if (jogStatus) jogStatus.innerText = 'BUFFERING';
     } else if (state === YT.PlayerState.ENDED) {
         if (!store.isCrossfading && !isOtherPlaying) {
-            avanzarSiguienteTrackEnCola(deck, false);
+            // Fin de la canción sin mezcla automática (p. ej. Auto-DJ apagado): pasar a la siguiente
+            if (store.currentStudioViewMode === 'ytmusic') ytmAvanzarSiguienteEnCola(false);
+            else avanzarSiguienteTrackEnCola(deck, false);
         } else {
             actualizarBadgeEstado(deck, 'Finalizado ⏹');
         }

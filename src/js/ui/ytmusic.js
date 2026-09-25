@@ -12,10 +12,10 @@ import {
 } from '../dj/mixer.js';
 import { animarPistasNuevasYtm } from './animations.js';
 import { confirmar, mostrarNotificacionFeedback, notificar } from './notifications.js';
-import { fetchYouTubeTitle, renderizarPlaylistUI } from './playlist.js';
-import { extraerMultiplesIds, formatearSegundos } from '../utils/helpers.js';
+import { fetchYouTubeTitle } from './playlist.js';
+import { escaparHtml, extraerMultiplesIds, formatearSegundos } from '../utils/helpers.js';
 import { guardarEstado } from '../utils/storage.js';
-import { crearOActualizarPlayer } from '../youtube/youtubeApi.js';
+import { crearOActualizarPlayer, registrarVideoEnDeck } from '../youtube/youtubeApi.js';
 
 /* =========================================================================
    VISTA YOUTUBE MUSIC (MODO STREAMING / CONTROLLER JS)
@@ -379,10 +379,6 @@ export function ytmToggleLike(isLike) {
     }
 }
 
-export function isPlayerLoaded(deck) {
-    var p = (deck === 'A') ? store.playerA : store.playerB;
-    return (p && typeof p.getPlayerState === 'function');
-}
 
 export function ytmAgregarTracks() {
     var input = document.getElementById('ytmTrackUrlInput');
@@ -393,24 +389,15 @@ export function ytmAgregarTracks() {
         return;
     }
 
-    var select = document.getElementById('ytmTargetDeckSelect');
-    var targetMode = select ? select.value : 'auto';
-
     var ids = extraerMultiplesIds(text);
     if (ids.length === 0) {
         notificar('No se detectaron enlaces o IDs válidos de YouTube.', 'error');
         return;
     }
 
-    var nextDeck = (targetMode === 'auto') ? ((store.playlists['A'].length <= store.playlists['B'].length) ? 'A' : 'B') : targetMode;
-
+    // Las canciones van a la cola propia de YT Music, en el orden en que se añaden
+    var eraVacia = (store.ytmQueue.length === 0);
     ids.forEach(function(id) {
-        var deckToAssign = targetMode;
-        if (targetMode === 'auto') {
-            deckToAssign = nextDeck;
-            nextDeck = (nextDeck === 'A') ? 'B' : 'A';
-        }
-
         var trackObj = {
             id: id,
             url: "https://www.youtube.com/watch?v=" + id,
@@ -419,32 +406,60 @@ export function ytmAgregarTracks() {
             thumbnail: "https://img.youtube.com/vi/" + id + "/mqdefault.jpg",
             duration: "04:00"
         };
-
-        store.playlists[deckToAssign].push(trackObj);
-        fetchYouTubeTitle(id, trackObj, deckToAssign);
-
-        // Si el deck no tenía track activo, inicializarlo
-        if (store.currentTrackIndex[deckToAssign] === -1 || (store.playlists[deckToAssign].length === 1 && !isPlayerLoaded(deckToAssign))) {
-            store.currentTrackIndex[deckToAssign] = 0;
-            var isOtherPlaying = false;
-            var otherDeck = (deckToAssign === 'A') ? 'B' : 'A';
-            var otherPlayer = (deckToAssign === 'A') ? store.playerB : store.playerA;
-            try {
-                if (otherPlayer && typeof otherPlayer.getPlayerState === 'function') {
-                    isOtherPlaying = (otherPlayer.getPlayerState() === YT.PlayerState.PLAYING);
-                }
-            } catch(e) {}
-            store.isCueLoading[deckToAssign] = isOtherPlaying;
-            crearOActualizarPlayer(deckToAssign, id, isOtherPlaying);
-        }
-
-        renderizarPlaylistUI(deckToAssign);
+        store.ytmQueue.push(trackObj);
+        fetchYouTubeTitle(id, trackObj, null);
     });
+
+    var activo = ytmDeckActivo();
+    var libre = (activo === 'A') ? 'B' : 'A';
+    if (eraVacia) {
+        store.ytmCurrentLinearIndex = 0;
+        if (ytmDeckSonando(activo)) {
+            // No interrumpir lo que suena: la primera canción queda preparada en el otro deck
+            store.isCueLoading[libre] = true;
+            crearOActualizarPlayer(libre, store.ytmQueue[0].id, true);
+        } else {
+            ytmCargarEnDeckSinSonar(activo, store.ytmQueue[0].id);
+        }
+    }
+    // Precargar la siguiente en el deck libre si el activo ya tiene la canción actual
+    var actual = store.ytmQueue[store.ytmCurrentLinearIndex];
+    if (!store.isCrossfading && store.ytmQueue.length > 1 && actual && store.deckVideoId[activo] === actual.id && !ytmDeckSonando(libre)) {
+        ytmPreCueFollowingTrack(libre);
+    }
 
     input.value = '';
     renderizarYtmQueue();
     if (typeof animarPistasNuevasYtm === 'function') animarPistasNuevasYtm(ids);
     mostrarNotificacionFeedback('¡' + ids.length + (ids.length === 1 ? ' tema agregado' : ' temas agregados') + ' a la cola de YouTube Music!');
+}
+
+// Deck que suena en YT Music: el de volumen dominante
+export function ytmDeckActivo() {
+    return (store.volumeB > store.volumeA) ? 'B' : 'A';
+}
+
+export function ytmDeckSonando(deck) {
+    var p = (deck === 'A') ? store.playerA : store.playerB;
+    try {
+        return !!(p && typeof p.getPlayerState === 'function' && p.getPlayerState() === YT.PlayerState.PLAYING);
+    } catch (e) {
+        return false;
+    }
+}
+
+// Deja el vídeo cargado en el deck, en pausa y con el volumen real del mixer
+export function ytmCargarEnDeckSinSonar(deck, videoId) {
+    var player = (deck === 'A') ? store.playerA : store.playerB;
+    if (!player) {
+        // Reproductor nuevo: se crea sin autoplay
+        store.isCueLoading[deck] = false;
+        crearOActualizarPlayer(deck, videoId, false);
+    } else {
+        store.isCueLoading[deck] = true;
+        crearOActualizarPlayer(deck, videoId, true);
+        aplicarNivelesVolumen(store.volumeA, store.volumeB); // el modo CUE deja el reproductor a volumen 0
+    }
 }
 
 export function ytmBuscarOAgregar() {
@@ -514,48 +529,11 @@ export function ytmActualizarRepeatShuffleUI() {
     }
 }
 
+// La cola de YT Music es independiente de las colas de los decks (se mantiene el nombre por compatibilidad)
 export function ytmGetUnifiedQueue() {
-    var allItems = [];
-    var maxLen = Math.max((store.playlists['A'] || []).length, (store.playlists['B'] || []).length);
-    for (var idx = 0; idx < maxLen; idx++) {
-        if (store.playlists['A'] && idx < store.playlists['A'].length) {
-            var tA = store.playlists['A'][idx];
-            allItems.push({
-                origDeck: 'A',
-                origIndex: idx,
-                id: tA.id,
-                title: tA.title,
-                author: tA.author || 'YouTube Music',
-                thumbnail: tA.thumbnail || ('https://img.youtube.com/vi/' + tA.id + '/mqdefault.jpg'),
-                duration: tA.duration || '04:00'
-            });
-        }
-        if (store.playlists['B'] && idx < store.playlists['B'].length) {
-            var tB = store.playlists['B'][idx];
-            allItems.push({
-                origDeck: 'B',
-                origIndex: idx,
-                id: tB.id,
-                title: tB.title,
-                author: tB.author || 'YouTube Music',
-                thumbnail: tB.thumbnail || ('https://img.youtube.com/vi/' + tB.id + '/mqdefault.jpg'),
-                duration: tB.duration || '04:00'
-            });
-        }
-    }
-    return allItems;
+    return store.ytmQueue;
 }
 
-/* Apunta currentTrackIndex del deck a la pista si ya existe en su playlist (sin añadirla) */
-export function ytmSincronizarIndiceDeck(deck, trackId) {
-    var list = store.playlists[deck] || [];
-    for (var i = 0; i < list.length; i++) {
-        if (list[i].id === trackId) {
-            store.currentTrackIndex[deck] = i;
-            return;
-        }
-    }
-}
 
 /* Índices candidatos para el modo aleatorio: cualquier canción menos la actual */
 export function ytmCandidatosAleatorios(queue) {
@@ -593,6 +571,14 @@ export function ytmAvanzarSiguienteEnCola(isManual) {
         mostrarNotificacionFeedback('La cola de reproducción está vacía');
         return;
     }
+    // Si lo que suena no es la canción actual de la cola (se añadió con otra cosa sonando,
+    // o se borró la que sonaba), "siguiente" significa ir a esa canción actual
+    var actual = queue[store.ytmCurrentLinearIndex];
+    if (actual && store.deckVideoId[ytmDeckActivo()] !== actual.id) {
+        ytmTransicionarAIndex(store.ytmCurrentLinearIndex, isManual ? 'manual' : 'auto');
+        return;
+    }
+
     if (queue.length === 1) {
         var activeDeck = (store.volumeB > store.volumeA) ? 'B' : 'A';
         var p = (activeDeck === 'A') ? store.playerA : store.playerB;
@@ -647,10 +633,8 @@ export function ytmTransicionarAIndex(targetIdx, trigger) {
     var activeDeck = (store.volumeB > store.volumeA) ? 'B' : 'A';
     var targetDeck = (activeDeck === 'A') ? 'B' : 'A';
 
-    // IMPORTANTE: la cola unificada se construye a partir de playlists A y B,
-    // así que NO se debe añadir la pista al playlist del deck destino (eso la duplicaba
-    // en la cola en cada mezcla). El deck solo carga el vídeo por ID.
-    ytmSincronizarIndiceDeck(targetDeck, targetTrack.id);
+    // El deck destino solo carga el vídeo por ID: la cola de YT Music no se toca
+    registrarVideoEnDeck(targetDeck, targetTrack.id);
 
     var playerTarget = (targetDeck === 'A') ? store.playerA : store.playerB;
 
@@ -710,9 +694,7 @@ export function ytmPreCueFollowingTrack(idleDeck) {
 
     var followingTrack = queue[followingIdx];
     if (followingTrack) {
-        // No modificar playlists: solo precargar el vídeo en el deck libre
-        ytmSincronizarIndiceDeck(idleDeck, followingTrack.id);
-
+        // Solo precargar el vídeo en el deck libre (en pausa y en silencio)
         store.isCueLoading[idleDeck] = true;
         crearOActualizarPlayer(idleDeck, followingTrack.id, true);
     }
@@ -753,47 +735,24 @@ export function ytmEliminarQueueItem(linearIndex, event) {
         event.stopPropagation();
         event.preventDefault();
     }
-    var queue = ytmGetUnifiedQueue();
-    if (linearIndex < 0 || linearIndex >= queue.length) return;
-    var trackOriginal = store.playlists[queue[linearIndex].origDeck][queue[linearIndex].origIndex];
+    if (linearIndex < 0 || linearIndex >= store.ytmQueue.length) return;
+    var track = store.ytmQueue[linearIndex];
 
-    confirmar('¿Eliminar esta canción?', queue[linearIndex].title, 'Sí, eliminar').then(function(ok) {
+    confirmar('¿Eliminar esta canción?', track.title, 'Sí, eliminar').then(function(ok) {
         if (!ok) return;
         // La cola pudo cambiar mientras el diálogo estaba abierto: re-localizar la pista
-        var cola = ytmGetUnifiedQueue();
-        for (var i = 0; i < cola.length; i++) {
-            if (store.playlists[cola[i].origDeck][cola[i].origIndex] === trackOriginal) {
-                ytmQuitarQueueItem(i);
-                return;
-            }
-        }
+        var idx = store.ytmQueue.indexOf(track);
+        if (idx !== -1) ytmQuitarQueueItem(idx);
     });
 }
 
 export function ytmQuitarQueueItem(linearIndex) {
-    var queue = ytmGetUnifiedQueue();
-    var it = queue[linearIndex];
-
-    if (store.playlists[it.origDeck] && it.origIndex >= 0 && it.origIndex < store.playlists[it.origDeck].length) {
-        store.playlists[it.origDeck].splice(it.origIndex, 1);
-        if (store.currentTrackIndex[it.origDeck] >= store.playlists[it.origDeck].length) {
-            store.currentTrackIndex[it.origDeck] = Math.max(-1, store.playlists[it.origDeck].length - 1);
-        }
-    }
-
+    store.ytmQueue.splice(linearIndex, 1);
     if (linearIndex < store.ytmCurrentLinearIndex) {
         store.ytmCurrentLinearIndex--;
-    } else if (linearIndex === store.ytmCurrentLinearIndex) {
-        var newQueue = ytmGetUnifiedQueue();
-        if (newQueue.length === 0) {
-            store.ytmCurrentLinearIndex = 0;
-        } else if (store.ytmCurrentLinearIndex >= newQueue.length) {
-            store.ytmCurrentLinearIndex = 0;
-        }
+    } else if (linearIndex === store.ytmCurrentLinearIndex && store.ytmCurrentLinearIndex >= store.ytmQueue.length) {
+        store.ytmCurrentLinearIndex = 0;
     }
-
-    renderizarPlaylistUI('A');
-    renderizarPlaylistUI('B');
     renderizarYtmQueue();
 }
 
@@ -862,7 +821,7 @@ export function renderizarYtmQueue() {
     var html = '';
     for (var k = 0; k < queue.length; k++) {
         var it = queue[k];
-        var safeItTitle = it.title.replace(/"/g, '&quot;');
+        var safeItTitle = escaparHtml(it.title);
         var isCurrent = (k === store.ytmCurrentLinearIndex);
         html += `
             <div class="ytm-queue-item ${isCurrent ? 'is-active' : ''}" data-id="${it.id}" onclick="ytmSelectQueueTrack(${k})">
@@ -872,9 +831,9 @@ export function renderizarYtmQueue() {
                 </div>
                 <div class="ytm-item-info">
                     <div class="ytm-item-title ${isCurrent ? 'is-active-title' : ''}" title="${safeItTitle}">${safeItTitle}</div>
-                    <div class="ytm-item-meta-sub">${it.author}</div>
+                    <div class="ytm-item-meta-sub">${escaparHtml(it.author)}</div>
                 </div>
-                <div class="ytm-item-dur">${it.duration}</div>
+                <div class="ytm-item-dur">${escaparHtml(it.duration)}</div>
                 <button type="button" class="ytm-btn-item-del" onclick="ytmEliminarQueueItem(${k}, event)" title="Quitar de la lista">✕</button>
             </div>`;
     }
@@ -901,6 +860,16 @@ export function ytmTogglePlayActiveDeck() {
     }
 
     var willPlay = !isCurrentlyPlaying;
+
+    // Si el deck tiene cargado otro vídeo (p. ej. de la vista Clásica), reproducir la canción actual de la cola
+    var actual = store.ytmQueue[store.ytmCurrentLinearIndex];
+    if (willPlay && actual && store.deckVideoId[activeDeck] !== actual.id) {
+        store.isCueLoading[activeDeck] = false;
+        crearOActualizarPlayer(activeDeck, actual.id, false);
+        aplicarNivelesVolumen(store.volumeA, store.volumeB);
+        ytmActualizarPlayState(true);
+        return;
+    }
 
     // 1. Cambio visual optimista INMEDIATO (0ms de retraso)
     ytmActualizarPlayState(willPlay);
@@ -975,7 +944,6 @@ export function ytmToggleFullscreen() {
     }
 }
 
-/* CARGA DEL MIX DE EJEMPLO DE LAS IMÁGENES 1 Y 2 DE YOUTUBE MUSIC */
 export function ytmCargarMixEjemplo() {
     var ejemploTracks = [
         { id: "1b132r2bWd8", title: "SALSA, BACHATA, TIPICO, EN VIVO DESDE CABRERA FIESTA PRIVADA EN VIVO DJ JOE CATADOR", author: "Dj_JoeCatador Music Live", duration: "1:25:33" },
@@ -989,12 +957,8 @@ export function ytmCargarMixEjemplo() {
         { id: "2yW5P37k7_c", title: "La Cita", author: "Galy Galiano", duration: "4:40" }
     ];
 
-    store.playlists['A'] = [];
-    store.playlists['B'] = [];
-
-    ejemploTracks.forEach(function(item, idx) {
-        var deck = (idx % 2 === 0) ? 'A' : 'B';
-        var trackObj = {
+    store.ytmQueue = ejemploTracks.map(function(item) {
+        return {
             id: item.id,
             url: "https://www.youtube.com/watch?v=" + item.id,
             title: item.title,
@@ -1002,22 +966,14 @@ export function ytmCargarMixEjemplo() {
             duration: item.duration,
             thumbnail: "https://img.youtube.com/vi/" + item.id + "/mqdefault.jpg"
         };
-        store.playlists[deck].push(trackObj);
-        fetchYouTubeTitle(item.id, trackObj, deck);
     });
-
-    store.currentTrackIndex['A'] = 0;
-    store.currentTrackIndex['B'] = 0;
     store.ytmCurrentLinearIndex = 0;
-
-    crearOActualizarPlayer('A', store.playlists['A'][0].id, false);
-    crearOActualizarPlayer('B', store.playlists['B'][0].id, true);
 
     aplicarNivelesVolumen(100, 0);
     setDirection('A_to_B');
+    ytmCargarEnDeckSinSonar('A', store.ytmQueue[0].id);
+    ytmPreCueFollowingTrack('B');
 
-    renderizarPlaylistUI('A');
-    renderizarPlaylistUI('B');
     renderizarYtmQueue();
     ytmActualizarDeckVisible();
     ytmActualizarRepeatShuffleUI();

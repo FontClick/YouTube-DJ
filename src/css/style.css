@@ -3866,3 +3866,18 @@ body:not(.view-mode-ytmusic) .deck-card.is-keyboard-selected {
     border-color: var(--green-accent);
     box-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
 }
+
+/* =========================================================================
+   REORDENAR COLAS ARRASTRANDO (SortableJS)
+   ========================================================================= */
+.ytm-queue-item,
+.deck-playlist-box .queue-item {
+    cursor: grab;
+}
+.is-drag-chosen {
+    cursor: grabbing;
+}
+.is-drag-ghost {
+    opacity: 0.35;
+    outline: 1px dashed rgba(255, 255, 255, 0.4);
+}

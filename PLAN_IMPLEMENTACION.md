@@ -817,7 +817,7 @@ src/
 - [x] GSAP leve y solo de entrada (Etapa 6)
 - [x] Hot cues y loops por posición (Etapa 7)
 - [x] Estado global en `store.js` (Etapa 8)
-- [ ] Reordenar playlist (Etapa 9)
+- [x] Reordenar playlist (Etapa 9)
 - [ ] Tailwind (Etapa 10)
 - [ ] PWA sin cachear contenido de YouTube (Etapa 11)
 - [ ] Tests unitarios (Etapa 12)

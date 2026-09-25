@@ -23,6 +23,8 @@ export const store = {
     monitorTimer: null,
     // Bandera de protección para evitar autoplay al cargar pistas mientras otro deck suena
     isCueLoading: { 'A': false, 'B': false },
+    // Vídeo cargado de verdad en cada deck (puede no ser el de su playlist, p. ej. tras usar YT Music)
+    deckVideoId: { 'A': null, 'B': null },
 
     /* --- dj/deck.js --- */
     /* MUTE POR DECK (independiente del volumen y del crossfader) */
@@ -47,7 +49,8 @@ export const store = {
     ytmMediaDisplayMode: localStorage.getItem('djflow_ytm_media_mode') || 'video',
     ytmRepeatMode: true, // Activo por defecto: avanza 1 -> 2 -> 3 ... -> última -> 1 (bucle)
     ytmShuffleMode: false, // Desactivado por defecto: si se activa, mezcla al azar
-    ytmCurrentLinearIndex: 0, // Índice de la canción activa en la lista unificada
+    ytmCurrentLinearIndex: 0, // Índice de la canción activa en ytmQueue
+    ytmQueue: [], // Cola propia de YT Music (independiente de las colas de los decks): [{ id, title, author, thumbnail, duration }]
 
     /* --- dj/hotCues.js --- */
     hotCues: {} // hotCues[videoId] = { 1: 12.4, 3: 48.7 }

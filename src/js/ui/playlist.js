@@ -7,7 +7,7 @@ import { setDirection } from '../dj/mixer.js';
 import { animarPistasNuevasDeck } from './animations.js';
 import { confirmar, notificar } from './notifications.js';
 import { renderizarYtmQueue } from './ytmusic.js';
-import { extraerMultiplesIds } from '../utils/helpers.js';
+import { escaparHtml, extraerMultiplesIds } from '../utils/helpers.js';
 import { guardarEstado } from '../utils/storage.js';
 import { actualizarBadgeEstado, crearOActualizarPlayer } from '../youtube/youtubeApi.js';
 
@@ -155,17 +155,38 @@ export function avanzarSiguienteTrackEnCola(deck, cargarEnCue) {
     }
 }
 
+// deck: 'A' | 'B' para las colas de los decks; null para la cola de YT Music
 export function fetchYouTubeTitle(id, trackObj, deck) {
     var url = 'https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id);
     fetch(url)
         .then(function(res) { return res.json(); })
         .then(function(data) {
-            if (data && data.title) {
-                trackObj.title = data.title;
-                renderizarPlaylistUI(deck);
-            }
+            if (!data || !data.title) return;
+            trackObj.title = data.title;
+            if (data.author_name && (!trackObj.author || trackObj.author === 'YouTube Music')) trackObj.author = data.author_name;
+            if (deck) renderizarPlaylistUI(deck);
+            else renderizarYtmQueue();
+            // Refrescar el título de los decks que tengan este vídeo cargado
+            ['A', 'B'].forEach(function(d) {
+                if (d !== deck && store.deckVideoId[d] === id) renderizarPlaylistUI(d);
+            });
         })
         .catch(function(err) {});
+}
+
+// Título del vídeo cargado de verdad en el deck (lo busca en las colas de los decks y en la de YT Music)
+export function tituloCargadoEnDeck(deck) {
+    var vid = store.deckVideoId[deck];
+    if (!vid) {
+        var lista = store.playlists[deck] || [];
+        var i = store.currentTrackIndex[deck];
+        return (i >= 0 && i < lista.length) ? lista[i].title : 'Sin Pista';
+    }
+    var todas = [].concat(store.playlists.A || [], store.playlists.B || [], store.ytmQueue || []);
+    for (var k = 0; k < todas.length; k++) {
+        if (todas[k].id === vid) return todas[k].title;
+    }
+    return 'YouTube (' + vid + ')';
 }
 
 export function renderizarPlaylistUI(deck) {
@@ -179,19 +200,18 @@ export function renderizarPlaylistUI(deck) {
         countPill.innerText = list.length + (list.length === 1 ? ' tema' : ' temas');
     }
 
-    if (list.length === 0) {
-        container.innerHTML = '<div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>';
-        return;
-    }
-
     var html = '';
+    if (list.length === 0) {
+        html = '<div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>';
+    }
     for (var i = 0; i < list.length; i++) {
         var t = list[i];
-        var esActual = (i === store.currentTrackIndex[deck]);
+        // Solo es "actual" si además es el vídeo cargado en el deck (YT Music puede haber cargado otro)
+        var esActual = (i === store.currentTrackIndex[deck]) && (!store.deckVideoId[deck] || store.deckVideoId[deck] === t.id);
         var activeClass = esActual ? ' is-active' : '';
         var statusIcon = esActual ? '▶' : '⏳';
         var statusText = esActual ? 'Activo en Deck ' + deck : 'En espera (Pos. ' + (i + 1) + ')';
-        var safeTitle = t.title.replace(/"/g, '&quot;');
+        var safeTitle = escaparHtml(t.title);
 
         html += '<div class="queue-item' + activeClass + '" onclick="reproducirTrackDePlaylist(\'' + deck + '\', ' + i + ')">' +
             '<div class="queue-item-left">' +
@@ -212,10 +232,9 @@ export function renderizarPlaylistUI(deck) {
     if (hwItems) hwItems.innerHTML = html;
     var hwBadge = document.getElementById('hwQueueBadge' + deck);
     if (hwBadge) hwBadge.innerText = list.length;
-    var currentTrack = (store.currentTrackIndex[deck] >= 0 && store.currentTrackIndex[deck] < list.length) ? list[store.currentTrackIndex[deck]] : null;
     var hwTitleElem = document.getElementById('hwTitle' + deck);
     if (hwTitleElem) {
-        hwTitleElem.innerText = 'Deck ' + deck + ': ' + (currentTrack ? currentTrack.title : 'Sin Pista');
+        hwTitleElem.innerText = 'Deck ' + deck + ': ' + tituloCargadoEnDeck(deck);
     }
 }
 
