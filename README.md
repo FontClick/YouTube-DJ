@@ -48,8 +48,10 @@ npm run css:watch    # o recompilar automáticamente mientras editas
 El diseño completo existe en dos versiones **idénticas**, y un botón temporal **🎨 Diseño** (borde izquierdo de la pantalla) alterna entre ellas; la elección se recuerda:
 
 - **CSS**: `src/css/style.css`, el original, sin cambios.
-- **Tailwind**: `src/css/diseno-tailwind.css` → compilado a `diseno-tailwind.out.css`. Mismos selectores y mismo orden que `style.css`, cada declaración reescrita con utilidades de Tailwind mediante `@apply` (≈63 % de la escala/tokens de Tailwind, ≈26 % con valor arbitrario tipo `tw:text-[13px]`, ≈10 % propiedad arbitraria para sombras, degradados complejos, transiciones y animaciones). El HTML y el JS no cambian.
-- `diseno-tailwind.css` se **genera** a partir de `style.css`. Si cambias `style.css`, regenera la versión Tailwind:
+- **Tailwind**: entrada `src/css/diseno-tailwind.css` → compilada a `diseno-tailwind.out.css`. Importa dos partes:
+  - `diseno-tailwind.generado.css`: **generado** desde `style.css` (no editar). Mismos selectores y orden, cada declaración como utilidad de Tailwind con `@apply` (≈63 % escala/tokens, ≈26 % valor arbitrario tipo `tw:text-[13px]`, ≈10 % propiedad arbitraria para sombras, transiciones y animaciones).
+  - `diseno-tailwind.responsive.css`: **diseño adaptable, solo en la versión Tailwind** (escrito a mano). En escritorio (≥ 1280px) no cambia nada; por debajo, variantes propias `media` (< 1280), `compacta` (< 1024), `movil` (< 768), `estrecha` (< 640), `vertical` (móvil/tablet en vertical) y `baja` (móvil en horizontal). Norma: **un solo `@apply` por regla**, para que Tailwind ordene las variantes y siempre gane la más estrecha.
+- Si cambias `style.css`, regenera la parte generada (el diseño adaptable no se toca):
 
 ```bash
 npm run diseno:generar   # herramientas/traducir-a-tailwind.js + compilación

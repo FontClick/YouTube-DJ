@@ -1,5 +1,5 @@
 // Traduce src/css/style.css a src/css/diseno-tailwind.css: mismos selectores y orden, cada declaración -> @apply.
-// Uso: npm run diseno:generar   (o: node herramientas/traducir-a-tailwind.js <style.css> <salida.css>)
+// Uso: npm run diseno:generar   (escribe src/css/diseno-tailwind.generado.css; la entrada es diseno-tailwind.css)
 const fs = require('fs');
 const postcss = require('postcss');
 
@@ -212,38 +212,11 @@ root.walkRules(regla => {
 });
 
 const cabecera = `/* =========================================================================
-   DISEÑO RECREADO CON TAILWIND (@apply) — alternativa a css/style.css
-   Generado a partir de style.css: mismos selectores y mismo orden, cada declaración
-   convertida a su utilidad de Tailwind. Se compila con: npm run css:build
-   El botón temporal "Estilos" alterna entre esta hoja y style.css.
+   GENERADO AUTOMÁTICAMENTE a partir de css/style.css — NO EDITAR A MANO
+   (npm run diseno:generar lo sobrescribe). Mismos selectores y orden que style.css,
+   cada declaración convertida a su utilidad de Tailwind (@apply).
+   Los ajustes propios van en diseno-tailwind.responsive.css.
    ========================================================================= */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme) prefix(tw);
-@import "tailwindcss/utilities.css" layer(utilities) source(none);
-
-@theme inline {
-    --color-base: var(--bg-base);
-    --color-surface: var(--bg-surface);
-    --color-elevated: var(--bg-elevated);
-    --color-input: var(--bg-input);
-    --color-subtle: var(--border-subtle);
-    --color-highlight: var(--border-highlight);
-    --color-cyan-primary: var(--cyan-primary);
-    --color-magenta-primary: var(--magenta-primary);
-    --color-green-accent: var(--green-accent);
-    --color-amber-accent: var(--amber-accent);
-    --color-main: var(--text-main);
-    --color-muted: var(--text-muted);
-    --color-dim: var(--text-dim);
-    --radius-app-sm: var(--radius-sm);
-    --radius-app-md: var(--radius-md);
-    --radius-app-lg: var(--radius-lg);
-}
-@theme {
-    --font-sans: 'Outfit', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-}
-
 `;
 fs.writeFileSync(SALIDA, cabecera + root.toString().replace(/^\s+/, ''));
 const total = Object.values(stats).reduce((a, b) => a + b, 0);

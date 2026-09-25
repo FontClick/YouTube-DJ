@@ -979,3 +979,23 @@ export function ytmCargarMixEjemplo() {
     ytmActualizarRepeatShuffleUI();
     mostrarNotificacionFeedback('¡Mix Salsa & Bachata de YouTube Music cargado exitosamente!');
 }
+
+/* MENÚ LATERAL DESLIZANTE (pantallas < 1280px en el diseño Tailwind): el botón ☰ lo abre y cierra */
+export function ytmToggleMenuLateral(event, abrir) {
+    if (event) event.stopPropagation();
+    var abierto = (typeof abrir === 'boolean') ? abrir : !document.body.classList.contains('ytm-menu-abierto');
+    document.body.classList.toggle('ytm-menu-abierto', abierto);
+    var btn = document.getElementById('ytmBtnMenu');
+    if (btn) btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+}
+
+// Cerrar al tocar fuera del menú, al elegir una opción o con Escape
+document.addEventListener('click', function (e) {
+    if (!document.body.classList.contains('ytm-menu-abierto')) return;
+    var menu = document.getElementById('ytmLeftSidebar');
+    var dentro = menu && menu.contains(e.target);
+    if (!dentro || e.target.closest('.ytm-nav-item, .ytm-playlist-entry, .ytm-btn-new-playlist')) ytmToggleMenuLateral(null, false);
+});
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('ytm-menu-abierto')) ytmToggleMenuLateral(null, false);
+});

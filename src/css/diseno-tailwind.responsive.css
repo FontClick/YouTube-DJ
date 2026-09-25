@@ -1,0 +1,154 @@
+/* =========================================================================
+   DISEÑO ADAPTABLE (solo en la versión Tailwind)
+   Se aplica encima de la traducción de style.css. En escritorio (>= 1280px de ancho y
+   altura normal) no cambia nada: todo va dentro de variantes de tamaño.
+   NORMA: un solo @apply por regla. Dentro de un @apply Tailwind ordena las variantes de la más ancha
+   a la más estrecha (la más estrecha gana); con varios @apply manda el orden de las líneas y se rompe.
+   ========================================================================= */
+
+/* =========================================================================
+   BOTÓN TEMPORAL "DISEÑO": en pantallas pequeñas, horizontal y pegado abajo a la izquierda
+   ========================================================================= */
+#btnModoEstilos {
+    @apply tw:compacta:top-auto tw:compacta:left-1 tw:compacta:translate-y-0 tw:compacta:flex-row tw:compacta:gap-1 tw:compacta:px-2 tw:compacta:py-1
+           tw:compacta:bottom-[calc(var(--ytm-bottom-total-height,108px)+8px)];
+}
+#btnModoEstilos > span:nth-child(2) { @apply tw:compacta:hidden; }   /* solo "🎨 Tailwind" / "🎨 CSS" */
+
+/* =========================================================================
+   YOUTUBE MUSIC
+   ========================================================================= */
+
+/* --- Cabecera ---
+   estrecha (< 640px): dos filas -> [☰ marca ... instalar avatar] / [selector de vista a todo el ancho].
+   La búsqueda global se oculta: el campo "Añadir enlace" de la cola hace lo mismo. */
+.ytm-top-bar {
+    @apply tw:estrecha:h-auto tw:estrecha:min-h-0 tw:estrecha:flex-wrap tw:estrecha:gap-y-2 tw:estrecha:px-2.5 tw:estrecha:py-2
+           tw:baja:h-12 tw:baja:min-h-12 tw:baja:px-2.5;
+}
+.ytm-top-left { @apply tw:estrecha:order-1 tw:estrecha:gap-2 tw:compacta:gap-2; }
+.ytm-top-search { @apply tw:estrecha:hidden tw:compacta:mx-3 tw:compacta:min-w-0; }
+.ytm-search-box input { @apply tw:compacta:min-w-0 tw:compacta:w-full; }   /* sin esto el campo no encoge y se monta sobre el selector */
+.ytm-top-right { @apply tw:estrecha:contents tw:compacta:gap-2 tw:compacta:mr-0; }
+.ytm-top-right .js-btn-instalar { @apply tw:estrecha:order-2 tw:estrecha:ml-auto; }
+.ytm-user-avatar { @apply tw:estrecha:order-3 tw:baja:hidden; }
+.ytm-top-right .btn-atajos { @apply tw:compacta:hidden; }   /* atajos de teclado: sin sentido en pantallas táctiles */
+.ytm-view-pill { @apply tw:estrecha:order-4 tw:estrecha:w-full tw:estrecha:flex; }
+.ytm-view-pill .btn-view-mode {
+    @apply tw:estrecha:flex-1 tw:estrecha:justify-center tw:estrecha:px-1.5 tw:estrecha:text-[11px]
+           tw:compacta:px-2.5 tw:compacta:text-[11px];
+}
+.ytm-brand-text { @apply tw:estrecha:text-lg; }
+
+/* --- Menú lateral: en < 1280px pasa a ser un menú deslizante que abre el botón ☰
+   (con la barra fija, en 1024–1279px el vídeo quedaba de ~300px de ancho) --- */
+.ytm-left-sidebar {
+    @apply tw:media:fixed tw:media:inset-y-0 tw:media:left-0 tw:media:z-[1100] tw:media:w-[272px] tw:media:min-w-0
+           tw:media:pt-4 tw:media:-translate-x-full tw:media:transition-[translate] tw:media:duration-200;
+}
+body.ytm-menu-abierto .ytm-left-sidebar { @apply tw:media:translate-x-0 tw:media:[box-shadow:8px_0_32px_rgba(0,0,0,0.7)]; }
+body.view-mode-ytmusic.ytm-menu-abierto::after {
+    @apply tw:media:content-[''] tw:media:fixed tw:media:inset-0 tw:media:z-[1050] tw:media:bg-[rgba(0,0,0,0.55)];
+}
+
+/* --- Zona principal ---
+   vertical (móvil/tablet en vertical): vídeo arriba y cola debajo; toda la zona hace scroll.
+   compacta en horizontal: vídeo y cola lado a lado, cola más estrecha. */
+body.view-mode-ytmusic .studio-container { @apply tw:compacta:h-dvh!; }
+.ytm-app-layout {
+    @apply tw:vertical:flex-col tw:vertical:h-auto tw:vertical:flex-1 tw:vertical:min-h-0 tw:vertical:overflow-y-auto
+           tw:vertical:pt-2 tw:vertical:pr-0 tw:vertical:pb-(--ytm-bottom-total-height)
+           tw:compacta:pr-2 tw:baja:pt-2 tw:baja:h-[calc(100dvh-48px-var(--ytm-bottom-total-height,108px))];
+}
+body.view-mode-ytmusic .decks-workspace {
+    @apply tw:vertical:flex-none tw:vertical:h-auto tw:vertical:overflow-visible tw:vertical:px-2 tw:vertical:pb-3
+           tw:compacta:px-2 tw:compacta:pb-2;
+}
+.ytm-media-switch-pill {
+    @apply tw:vertical:relative tw:vertical:top-auto tw:vertical:left-auto tw:vertical:[transform:none] tw:vertical:mb-2 tw:vertical:self-center;
+}
+body.view-mode-ytmusic .deck-card {
+    @apply tw:vertical:relative tw:vertical:top-auto tw:vertical:left-auto tw:vertical:[transform:none] tw:vertical:w-full tw:vertical:max-w-none tw:vertical:max-h-none
+           tw:baja:w-full tw:baja:max-h-[calc(100dvh-48px-var(--ytm-bottom-total-height,108px)-62px)];
+}
+body.view-mode-ytmusic .ytm-audio-platter-stage {
+    @apply tw:vertical:relative tw:vertical:top-auto tw:vertical:left-auto tw:vertical:[transform:none] tw:vertical:w-full tw:vertical:max-w-none tw:vertical:max-h-none tw:vertical:min-h-0
+           tw:baja:w-full tw:baja:min-h-0 tw:baja:max-h-[calc(100dvh-48px-var(--ytm-bottom-total-height,108px)-62px)];
+}
+.ytm-jog-platter {
+    @apply tw:vertical:w-[min(78vw,420px)] tw:vertical:h-[min(78vw,420px)]
+           tw:baja:w-[min(52dvh,300px)] tw:baja:h-[min(52dvh,300px)];
+}
+.ytm-right-sidebar {
+    @apply tw:compacta:w-[42%] tw:compacta:min-w-[280px] tw:compacta:max-w-[400px]
+           tw:vertical:w-full tw:vertical:min-w-0 tw:vertical:max-w-none tw:vertical:h-auto tw:vertical:overflow-visible tw:vertical:flex-none;
+}
+.ytm-queue-scroll-list { @apply tw:vertical:flex-none tw:vertical:overflow-visible; }
+.ytm-tabs-row { @apply tw:compacta:gap-3 tw:compacta:px-3 tw:compacta:overflow-x-auto; }
+
+/* --- Barra inferior ---
+   compacta: sin "me gusta / no me gusta / más"; el título ocupa el hueco.
+   estrecha: además sin tiempo ni volumen (en el móvil se usan los botones de volumen). */
+.ytm-bottom-player { @apply tw:estrecha:px-2; }
+.ytm-player-left { @apply tw:estrecha:gap-1; }
+.ytm-time-display { @apply tw:estrecha:hidden; }
+.ytm-player-center { @apply tw:compacta:flex-1 tw:compacta:min-w-0 tw:compacta:max-w-none tw:compacta:mx-2; }
+.ytm-player-center .ytm-action-icon-btn { @apply tw:compacta:hidden; }
+.ytm-vol-group { @apply tw:estrecha:hidden; }
+.ytm-player-right { @apply tw:estrecha:gap-0; }
+/* "Mezclar ahora" primero en la tira de efectos (< 1280px): visible sin tener que desplazarla */
+.ytm-strip-mix-btn { @apply tw:media:order-first; }
+.ytm-bottom-dj-strip { @apply tw:media:justify-start tw:compacta:px-2; }
+
+/* =========================================================================
+   VISTAS CLÁSICA Y HARDWARE: página y cabecera comunes
+   ========================================================================= */
+body { @apply tw:estrecha:px-2 tw:estrecha:pt-2 tw:estrecha:pb-6 tw:compacta:px-3; }
+
+/* Cabecera en filas: [logo + selector de vista] / [estado] / [instalar · ping-pong · auto-dj] */
+.cockpit-top-bar { @apply tw:compacta:flex-wrap tw:compacta:gap-2.5 tw:compacta:px-3 tw:compacta:py-2.5; }
+.top-bar-left { @apply tw:compacta:w-full tw:compacta:flex-wrap tw:compacta:justify-between tw:compacta:gap-y-2; }
+.studio-badge { @apply tw:movil:hidden; }
+.top-bar-left .view-mode-pill { @apply tw:estrecha:w-full tw:estrecha:flex; }
+.top-bar-left .view-mode-pill .btn-view-mode { @apply tw:estrecha:flex-1 tw:estrecha:justify-center tw:estrecha:px-1.5 tw:estrecha:text-[11px]; }
+/* >= 640px: estado e interruptores comparten la segunda fila; < 640px: una fila cada uno */
+.top-bar-center { @apply tw:compacta:min-w-0 tw:compacta:justify-start tw:estrecha:w-full; }
+.top-bar-right { @apply tw:compacta:flex-wrap tw:compacta:gap-2 tw:estrecha:w-full tw:estrecha:justify-between; }
+.top-bar-right .btn-atajos { @apply tw:compacta:hidden; }
+
+/* =========================================================================
+   VISTA CLÁSICA
+   ========================================================================= */
+/* 1fr no encoge por debajo del contenido: minmax(0,1fr) para que la columna quepa en la pantalla */
+.decks-workspace { @apply tw:compacta:grid-cols-[minmax(0,1fr)]; }
+.deck-card { @apply tw:estrecha:p-3; }
+/* Play · Reiniciar · Stop · Mute: en 2×2 cuando no caben en una fila */
+.deck-actions-group { @apply tw:estrecha:grid tw:estrecha:grid-cols-2; }
+/* Vídeo en proporción 16:9 (la base fija 310px de alto y en móvil deja franjas negras) */
+body.view-mode-classic .video-player-frame { @apply tw:estrecha:h-auto! tw:estrecha:min-h-0! tw:estrecha:aspect-video; }
+/* Cabecera del deck: puede ocupar dos filas sin partir las etiquetas */
+.deck-header-row { @apply tw:estrecha:flex-wrap tw:estrecha:gap-y-2; }
+.deck-title-group .player-status-tag, .channel-vol-display { @apply tw:estrecha:whitespace-nowrap; }
+
+/* =========================================================================
+   VISTA HARDWARE
+   < 1280px: los dos decks arriba y el mixer a todo el ancho debajo.
+   < 1024px: una columna (deck A, mixer, deck B).
+   < 640px:  plato más pequeño y pads en 4 columnas.
+   ========================================================================= */
+body.view-mode-hardware .decks-workspace {
+    @apply tw:media:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]
+           tw:compacta:grid-cols-[minmax(0,1fr)] tw:compacta:p-2.5;
+}
+body.view-mode-hardware .cockpit-center-tower { @apply tw:media:col-span-2 tw:media:order-last tw:compacta:col-span-1 tw:compacta:order-none; }
+/* Plato redondo que cabe junto a la columna de tempo (la base fija 290px de ancho, alto, mínimo y máximo) */
+body.view-mode-hardware .video-player-frame {
+    @apply tw:estrecha:w-[min(290px,calc(100vw-128px))]! tw:estrecha:h-[min(290px,calc(100vw-128px))]!
+           tw:estrecha:min-h-[min(290px,calc(100vw-128px))]! tw:estrecha:max-w-[min(290px,calc(100vw-128px))]! tw:estrecha:max-h-[min(290px,calc(100vw-128px))]!;
+}
+/* Barra de onda: en móvil sin títulos largos ni marcadores; el tiempo en una línea */
+.hw-meta-title, .hw-cue-flags { @apply tw:estrecha:hidden; }
+.hw-meta-time { @apply tw:estrecha:whitespace-nowrap; }
+.hw-wave-info-row { @apply tw:estrecha:gap-1.5; }
+.hw-pad-bar { @apply tw:estrecha:grid-cols-4; }
+.hw-deck-bottom-bar { @apply tw:estrecha:items-start; }
