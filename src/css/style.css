@@ -1938,7 +1938,7 @@ body.view-mode-hardware .video-player-frame.is-spinning-platter {
 .hw-pad-bar {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     gap: 4px;
 }
 .hw-pad-btn {
@@ -3732,4 +3732,16 @@ input:checked + .ytm-blue-slider:before {
 .swal2-popup {
     font-family: 'Outfit', sans-serif;
     border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* =========================================================================
+   MUTE POR DECK (el texto también cambia: no depende solo del color)
+   ========================================================================= */
+.btn-mute-deck.is-muted {
+    color: #ff5252;
+    border-color: #ff5252;
+    background: rgba(255, 82, 82, 0.12);
+}
+.hw-pad-btn .js-mute-text {
+    text-transform: uppercase;
 }

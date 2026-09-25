@@ -326,6 +326,12 @@
                     <button type="button" class="btn-transport" onclick="reiniciarDeck('A')">
                         <span>⏮</span> Reiniciar
                     </button>
+                    <button type="button" class="btn-transport" onclick="stopDeck('A')" title="Detener y volver al inicio">
+                        <span>⏹</span> Stop
+                    </button>
+                    <button type="button" class="btn-transport btn-mute-deck js-mute-deck-A" onclick="toggleMuteDeck('A')" aria-pressed="false" title="Silenciar DECK A">
+                        <span class="js-mute-icon">🔊</span> <span class="js-mute-text">Mute</span>
+                    </button>
                 </div>
 
                 <!-- 7b. CONTROL DE ADELANTAR / TIMELINE SCRUBBER (HW ONLY) -->
@@ -352,6 +358,8 @@
                         <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
                         <button type="button" class="hw-pad-btn" onclick="triggerCueSet('A')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn" onclick="stopDeck('A')" title="Detener y volver al inicio">⏹ STOP</button>
+                        <button type="button" class="hw-pad-btn btn-mute-deck js-mute-deck-A" onclick="toggleMuteDeck('A')" aria-pressed="false" title="Silenciar DECK A"><span class="js-mute-icon">🔊</span> <span class="js-mute-text">MUTE</span></button>
                         <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxA').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeA">0</span>)</button>
                     </div>
                 </div>
@@ -648,6 +656,12 @@
                     <button type="button" class="btn-transport" onclick="reiniciarDeck('B')">
                         <span>⏮</span> Reiniciar
                     </button>
+                    <button type="button" class="btn-transport" onclick="stopDeck('B')" title="Detener y volver al inicio">
+                        <span>⏹</span> Stop
+                    </button>
+                    <button type="button" class="btn-transport btn-mute-deck js-mute-deck-B" onclick="toggleMuteDeck('B')" aria-pressed="false" title="Silenciar DECK B">
+                        <span class="js-mute-icon">🔊</span> <span class="js-mute-text">Mute</span>
+                    </button>
                 </div>
 
                 <!-- 7b. CONTROL DE ADELANTAR / TIMELINE SCRUBBER (HW ONLY) -->
@@ -669,6 +683,8 @@
                     <div class="hw-pad-bar">
                         <button type="button" class="hw-pad-btn hw-pad-cola" onclick="document.getElementById('playlistBoxB').scrollIntoView({behavior:'smooth'})">📋 COLA (<span id="hwQueueBadgeB">0</span>)</button>
                         <button type="button" class="hw-pad-btn" onclick="triggerCueSet('B')">HOT CUE</button>
+                        <button type="button" class="hw-pad-btn" onclick="stopDeck('B')" title="Detener y volver al inicio">⏹ STOP</button>
+                        <button type="button" class="hw-pad-btn btn-mute-deck js-mute-deck-B" onclick="toggleMuteDeck('B')" aria-pressed="false" title="Silenciar DECK B"><span class="js-mute-icon">🔊</span> <span class="js-mute-text">MUTE</span></button>
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playNoiseRiser(4)">LOOP</button>
                         <button type="button" class="hw-pad-btn" onclick="rotarFX()">EQ</button>
                         <button type="button" class="hw-pad-btn" onclick="WebAudioFXEngine.playDropImpact()">FX <span class="pad-led">●</span></button>

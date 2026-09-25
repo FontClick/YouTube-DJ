@@ -1208,6 +1208,58 @@ function reiniciarDeck(deck) {
     }
 }
 
+// Detener: pausa y vuelve a 00:00. No se usa stopVideo() porque descarga el vídeo
+// y el deck dejaría de estar listo para la siguiente mezcla.
+function stopDeck(deck) {
+    var player = (deck === 'A') ? playerA : playerB;
+    if (!player || typeof player.getPlayerState !== 'function') {
+        mostrarNotificacionFeedback("Carga primero una pista en DECK " + deck);
+        return;
+    }
+    isCueLoading[deck] = false;
+    try {
+        if (typeof player.pauseVideo === 'function') player.pauseVideo();
+        if (typeof player.seekTo === 'function') player.seekTo(0, true);
+    } catch (e) {}
+    actualizarBadgeEstado(deck, 'Detenido ⏹');
+}
+
+/* MUTE POR DECK (independiente del volumen y del crossfader) */
+var deckMuted = { 'A': false, 'B': false };
+
+function toggleMuteDeck(deck) {
+    var player = (deck === 'A') ? playerA : playerB;
+    if (!player || typeof player.mute !== 'function') {
+        mostrarNotificacionFeedback("Carga primero una pista en DECK " + deck);
+        return;
+    }
+    aplicarMuteDeck(deck, !deckMuted[deck]);
+    mostrarNotificacionFeedback(deckMuted[deck] ? 'DECK ' + deck + ' silenciado' : 'DECK ' + deck + ' con sonido');
+}
+
+function aplicarMuteDeck(deck, muted) {
+    var player = (deck === 'A') ? playerA : playerB;
+    deckMuted[deck] = muted;
+    try {
+        if (player && typeof player.mute === 'function') {
+            if (muted) player.mute(); else player.unMute();
+        }
+    } catch (e) {}
+
+    // Sincronizar todos los botones de mute de este deck (vista Clásica y Hardware)
+    var botones = document.querySelectorAll('.js-mute-deck-' + deck);
+    for (var i = 0; i < botones.length; i++) {
+        var btn = botones[i];
+        btn.classList.toggle('is-muted', muted);
+        btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        btn.setAttribute('title', muted ? 'Quitar silencio DECK ' + deck : 'Silenciar DECK ' + deck);
+        var icono = btn.querySelector('.js-mute-icon');
+        var texto = btn.querySelector('.js-mute-text');
+        if (icono) icono.innerText = muted ? '🔇' : '🔊';
+        if (texto) texto.innerText = muted ? 'Muted' : 'Mute';
+    }
+}
+
 
 /* =========================================================================
    SISTEMA DE PLAYLIST / COLA CONTINUA (DJFLOW QUEUE ENGINE)
@@ -1530,6 +1582,11 @@ var waveformAnimId = null;
 
 function cambiarModoVista(modo) {
     currentStudioViewMode = modo;
+    // La vista YT Music no tiene mute por deck: no dejar un deck silenciado sin forma de reactivarlo
+    if (modo === 'ytmusic') {
+        if (deckMuted['A']) aplicarMuteDeck('A', false);
+        if (deckMuted['B']) aplicarMuteDeck('B', false);
+    }
     var btnClassic = document.getElementById('btnModeClassic');
     var btnHw = document.getElementById('btnModeHardware');
     var btnYtm = document.getElementById('btnModeYtMusic');
