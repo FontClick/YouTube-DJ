@@ -603,6 +603,7 @@ src/
 | `js/core/store.js` | "VARIABLES GLOBALES DEL MOTOR DJ" + `playlists`, `currentTrackIndex`, variables `ytm*` |
 | `js/dj/effects.js` | "SINTETIZADOR WEB AUDIO API" (`WebAudioFXEngine`) |
 | `js/youtube/youtubeApi.js` | "INICIALIZACIÓN DE LA API DE YOUTUBE", "MANEJO DE ESTADOS DE REPRODUCCIÓN" |
+| `js/dj/monitor.js` | "MONITOR EN TIEMPO REAL" (reloj, cuenta regresiva y disparo del Auto-DJ) |
 | `js/dj/deck.js` | "ADELANTAR, RETROCEDER…", "CONTROLES DE TRANSPORTE…", `toggleMuteDeck`, `stopDeck` (el plan pide `deckA.js`/`deckB.js`; usar **un solo** `deck.js` con parámetro `deck`, evita duplicar código) |
 | `js/dj/crossfader.js` | "MOTOR DE CROSSFADE", "CONTROL MANUAL DEL CROSSFADER" |
 | `js/dj/mixer.js` | "CONFIGURACIÓN Y SELECTORES", "VÚMETRO DE LEDS" |
@@ -613,7 +614,8 @@ src/
 | `js/ui/notifications.js`, `js/ui/animations.js` | ya existen |
 | `js/utils/helpers.js` | "UTILIDADES (PARSER DE YOUTUBE & FORMATO DE TIEMPO)" |
 | `js/utils/storage.js`, `js/core/keyboardController.js` | ya existen |
-| `js/core/app.js` | punto de entrada: importa todo y publica en `window` |
+| `js/core/app.js` | punto de entrada: importa todo, publica en `window` y carga la API de YouTube |
+| `js/core/avisoFile.js` | aviso de `file://`. **Script clásico, no módulo**: los módulos no cargan desde `file://` |
 
 **Pasos:**
 
@@ -649,9 +651,11 @@ src/
    ```html
    <script type="module" src="js/core/app.js"></script>
    ```
-   Mantener los `<script>` de CDN (Toastify, SweetAlert2, GSAP) y el de `iframe_api` **antes** del módulo. Como los módulos se ejecutan diferidos, si `iframe_api` termina antes, `onYouTubeIframeAPIReady` aún no existe: en `app.js`, al final, añadir:
+   Mantener los `<script>` de CDN (Toastify, SweetAlert2, GSAP) **antes** del módulo. **Quitar** el `<script>` de `iframe_api` del HTML y cargarlo desde `core/app.js` después de publicar las funciones en `window`; si no, la API (cacheada) puede llamar a `onYouTubeIframeAPIReady` antes de que exista y la app no arranca:
    ```js
-   if (window.YT && window.YT.Player) window.onYouTubeIframeAPIReady();
+   var scriptYouTube = document.createElement('script');
+   scriptYouTube.src = 'https://www.youtube.com/iframe_api';
+   document.head.appendChild(scriptYouTube);
    ```
 5. Orden de sub-pasos recomendado (commit tras cada uno): `helpers` → `effects` → `store` → `deck` → `crossfader` → `mixer` → `playlist` → `views` → `ytmusic` → `youtubeApi` → `app.js` como entrada.
 
@@ -805,14 +809,14 @@ src/
 
 ## Checklist final contra `InstruccionesBasicas.md`
 
-- [ ] Estructura `src/` con `css/`, `js/core`, `js/dj`, `js/youtube`, `js/ui`, `js/utils`, `assets/` (Etapas 1, 8)
-- [ ] SweetAlert2 solo para confirmaciones, Toastify para el resto (Etapa 2)
-- [ ] Mute por deck, Stop (Etapa 3)
-- [ ] Atajos: Espacio, A, B, ←/→, Q, W, M, 1-3 (Etapas 4, 7)
-- [ ] localStorage: configuración, playlist, hot cues (Etapa 5)
-- [ ] GSAP leve y solo de entrada (Etapa 6)
-- [ ] Hot cues y loops por posición (Etapa 7)
-- [ ] Estado global en `store.js` (Etapa 8)
+- [x] Estructura `src/` con `css/`, `js/core`, `js/dj`, `js/youtube`, `js/ui`, `js/utils`, `assets/` (Etapas 1, 8)
+- [x] SweetAlert2 solo para confirmaciones, Toastify para el resto (Etapa 2)
+- [x] Mute por deck, Stop (Etapa 3)
+- [x] Atajos: Espacio, A, B, ←/→, Q, W, M, 1-3 (Etapas 4, 7)
+- [x] localStorage: configuración, playlist, hot cues (Etapa 5)
+- [x] GSAP leve y solo de entrada (Etapa 6)
+- [x] Hot cues y loops por posición (Etapa 7)
+- [x] Estado global en `store.js` (Etapa 8)
 - [ ] Reordenar playlist (Etapa 9)
 - [ ] Tailwind (Etapa 10)
 - [ ] PWA sin cachear contenido de YouTube (Etapa 11)

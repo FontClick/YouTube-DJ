@@ -10,6 +10,22 @@ Mezclador DJ continuo con Auto-DJ, control real de audio y colas de reproducció
 - **Selector de Dirección y Modo Continuo**: Mezcla `A ➔ B`, `B ➔ A` y modo Ping-Pong en bucle para alternar canciones entre Decks sin interrupción.
 - **Consola Cyberpunk Cockpit**: Monitoreo visual de niveles de volumen en tiempo real, HUD digital de cuenta regresiva, vúmetros y crossfader maestro interactivo.
 
+## Estructura del proyecto
+
+```
+src/
+├── index.html
+├── css/style.css
+└── js/                      (módulos ES; entrada: js/core/app.js)
+    ├── core/     app.js · store.js (estado global) · keyboardController.js · avisoFile.js
+    ├── dj/       deck.js · crossfader.js · mixer.js · monitor.js · effects.js · hotCues.js
+    ├── youtube/  youtubeApi.js
+    ├── ui/       playlist.js · ytmusic.js · views.js · notifications.js · animations.js
+    └── utils/    helpers.js · storage.js
+```
+
+El estado compartido vive en `store` (por ejemplo `store.volumeA`, `store.playlists`). Para depurar desde la consola del navegador: `store`.
+
 ## Cómo ejecutar localmente
 
 Debido a que YouTube requiere un origen web válido (`http://localhost`) para habilitar los reproductores incrustados:

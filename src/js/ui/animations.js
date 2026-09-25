@@ -4,13 +4,13 @@
    ========================================================================= */
 
 // Respeta a quien tiene activado "reducir movimiento" en su sistema
-function animacionesPermitidas() {
+export function animacionesPermitidas() {
     if (typeof gsap === 'undefined') return false;
     return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
 // objetivo: selector CSS, elemento o lista de elementos
-function animarEntrada(objetivo, opciones) {
+export function animarEntrada(objetivo, opciones) {
     if (!animacionesPermitidas()) return;
     var els = (typeof objetivo === 'string') ? document.querySelectorAll(objetivo) : objetivo;
     if (!els || (els.length === 0)) return;
@@ -27,7 +27,7 @@ function animarEntrada(objetivo, opciones) {
 }
 
 // Entrada de los bloques principales al cambiar de vista (y al abrir la app)
-function animarEntradaVista(modo) {
+export function animarEntradaVista(modo) {
     if (modo === 'ytmusic') {
         animarEntrada('#ytmLeftSidebar, #ytmRightSidebar', { stagger: 0.06 });
         // Solo los primeros elementos visibles de la cola: con listas largas no merece la pena animar todo
@@ -39,7 +39,7 @@ function animarEntradaVista(modo) {
 }
 
 // Entrada de las últimas `cantidad` canciones añadidas a la cola de un deck (Clásica y Hardware)
-function animarPistasNuevasDeck(deck, cantidad) {
+export function animarPistasNuevasDeck(deck, cantidad) {
     if (!cantidad) return;
     ['playlistItems' + deck, 'hwPlaylistItems' + deck].forEach(function (id) {
         var cont = document.getElementById(id);
@@ -51,7 +51,7 @@ function animarPistasNuevasDeck(deck, cantidad) {
 
 // Entrada de las canciones recién añadidas a la cola de YT Music.
 // La cola intercala A y B, así que las nuevas no siempre quedan al final: se buscan por ID.
-function animarPistasNuevasYtm(ids) {
+export function animarPistasNuevasYtm(ids) {
     if (!ids || ids.length === 0) return;
     var items = document.querySelectorAll('#ytmQueueList .ytm-queue-item');
     var nuevos = [];

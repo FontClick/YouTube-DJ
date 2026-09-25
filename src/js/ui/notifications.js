@@ -1,4 +1,10 @@
 /* =========================================================================
+   NOTIFICACIÓN TOAST FLOTANTE VISUAL (YOUTUBE MUSIC FEEDBACK)
+   ========================================================================= */
+export function mostrarNotificacionFeedback(mensaje) {
+    notificar(mensaje, 'info');
+}
+/* =========================================================================
    NOTIFICACIONES (Toastify) Y CONFIRMACIONES (SweetAlert2)
    Regla del plan: SweetAlert2 solo para confirmaciones; el resto con Toastify.
    ========================================================================= */
@@ -6,7 +12,7 @@
 var ultimoToast = null; // Solo un aviso visible a la vez: uno nuevo reemplaza al anterior
 
 // tipo: 'info' | 'exito' | 'error' | 'aviso'
-function notificar(mensaje, tipo) {
+export function notificar(mensaje, tipo) {
     if (!mensaje) return;
     var colores = {
         info:  'linear-gradient(135deg, #2b2b2b, #1c1c1c)',
@@ -34,7 +40,7 @@ function notificar(mensaje, tipo) {
 }
 
 // Devuelve una Promise<boolean>. true = el usuario confirmó.
-function confirmar(titulo, texto, textoBoton) {
+export function confirmar(titulo, texto, textoBoton) {
     if (typeof Swal === 'undefined') {
         return Promise.resolve(window.confirm(titulo + (texto ? '\n\n' + texto : '')));
     }

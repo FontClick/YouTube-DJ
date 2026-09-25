@@ -1,3 +1,10 @@
+import { store } from './store.js';
+import { adelantarTrack, toggleMuteDeck, togglePlayDeck } from '../dj/deck.js';
+import { dispararHotCue } from '../dj/hotCues.js';
+import { mostrarNotificacionFeedback } from '../ui/notifications.js';
+import { moverCrossfaderDesdeHw } from '../ui/views.js';
+import { ytmToggleMute, ytmTogglePlayActiveDeck } from '../ui/ytmusic.js';
+
 /* =========================================================================
    ATAJOS DE TECLADO
    Espacio: Play/Pausa | A / B: seleccionar deck | ← / →: -5s / +5s
@@ -6,12 +13,12 @@
 var deckSeleccionado = 'A'; // Deck al que apuntan Espacio, ←/→, M y los hot cues (vistas Clásica y Hardware)
 
 // En YT Music los atajos actúan sobre el deck que suena; en las otras vistas, sobre el seleccionado
-function deckObjetivoTeclado() {
-    if (currentStudioViewMode === 'ytmusic') return (volumeB > volumeA) ? 'B' : 'A';
+export function deckObjetivoTeclado() {
+    if (store.currentStudioViewMode === 'ytmusic') return (store.volumeB > store.volumeA) ? 'B' : 'A';
     return deckSeleccionado;
 }
 
-function seleccionarDeckTeclado(deck) {
+export function seleccionarDeckTeclado(deck) {
     deckSeleccionado = deck;
     ['A', 'B'].forEach(function (d) {
         var card = document.getElementById('cardDeck' + d);
@@ -20,14 +27,14 @@ function seleccionarDeckTeclado(deck) {
     mostrarNotificacionFeedback('⌨️ DECK ' + deck + ' seleccionado');
 }
 
-function moverCrossfaderPorTeclado(delta) {
+export function moverCrossfaderPorTeclado(delta) {
     var slider = document.getElementById('masterCrossfader');
     if (!slider) return;
     var pos = Math.max(0, Math.min(100, parseInt(slider.value, 10) + delta));
     moverCrossfaderDesdeHw(pos); // actualiza el slider y aplica los volúmenes
 }
 
-function esCampoDeTexto(el) {
+export function esCampoDeTexto(el) {
     if (!el) return false;
     if (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return true;
     if (el.tagName !== 'INPUT') return false;
@@ -35,7 +42,7 @@ function esCampoDeTexto(el) {
     return ['text', 'search', 'url', 'email', 'number', 'password', 'tel'].indexOf(tipo) !== -1;
 }
 
-function mostrarAyudaAtajos() {
+export function mostrarAyudaAtajos() {
     // Excepción a la regla de SweetAlert2 (solo confirmaciones): una tabla no cabe en un toast
     Swal.fire({
         title: '⌨️ Atajos de teclado',
@@ -63,7 +70,7 @@ document.addEventListener('keydown', function (e) {
     if (esCampoDeTexto(e.target)) return;
     if (typeof Swal !== 'undefined' && Swal.isVisible()) return; // hay un diálogo abierto
 
-    var ytm = (currentStudioViewMode === 'ytmusic');
+    var ytm = (store.currentStudioViewMode === 'ytmusic');
     var tecla = e.key;
     var manejada = true;
 

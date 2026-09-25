@@ -1,18 +1,23 @@
+import { store } from '../core/store.js';
+import { actualizarTiempoDeck } from './monitor.js';
+import { mostrarNotificacionFeedback } from '../ui/notifications.js';
+import { formatearSegundos } from '../utils/helpers.js';
+import { guardarEstado } from '../utils/storage.js';
+
 /* =========================================================================
    HOT CUES Y LOOPS (solo getCurrentTime() y seekTo() de la API oficial)
    Los hot cues se guardan por vídeo, no por deck: en YT Music la misma canción
    alterna entre A y B en cada mezcla y debe conservar sus cues.
    ========================================================================= */
 var MAX_HOT_CUES = 4;
-var hotCues = {};                      // hotCues[videoId] = { 1: 12.4, 3: 48.7 }
 var loops = { A: null, B: null };      // loops[deck] = { videoId, start, end|null }
 var loopTimer = null;                  // Solo corre mientras hay algún loop activo
 
-function playerDeDeck(deck) {
-    return (deck === 'A') ? playerA : playerB;
+export function playerDeDeck(deck) {
+    return (deck === 'A') ? store.playerA : store.playerB;
 }
 
-function videoIdDeDeck(deck) {
+export function videoIdDeDeck(deck) {
     var p = playerDeDeck(deck);
     try {
         var vd = (p && typeof p.getVideoData === 'function') ? p.getVideoData() : null;
@@ -22,7 +27,7 @@ function videoIdDeDeck(deck) {
     }
 }
 
-function tiempoActualDeck(deck) {
+export function tiempoActualDeck(deck) {
     var p = playerDeDeck(deck);
     try {
         return (p && typeof p.getCurrentTime === 'function') ? (p.getCurrentTime() || 0) : null;
@@ -32,7 +37,7 @@ function tiempoActualDeck(deck) {
 }
 
 // Descarta datos guardados con formato inválido (por ejemplo, de versiones anteriores)
-function normalizarHotCues(obj) {
+export function normalizarHotCues(obj) {
     var limpio = {};
     if (!obj || typeof obj !== 'object') return limpio;
     Object.keys(obj).forEach(function (vid) {
@@ -52,14 +57,14 @@ function normalizarHotCues(obj) {
    Clic: si el cue está vacío lo guarda en la posición actual; si existe, salta a él.
    Shift + clic: lo borra.
    ------------------------------------------------------------------------- */
-function dispararHotCue(deck, n, borrar) {
+export function dispararHotCue(deck, n, borrar) {
     var vid = videoIdDeDeck(deck);
     var t = tiempoActualDeck(deck);
     if (!vid || t === null) {
         mostrarNotificacionFeedback('Carga primero una canción en DECK ' + deck);
         return;
     }
-    var cues = hotCues[vid] || {};
+    var cues = store.hotCues[vid] || {};
 
     if (borrar) {
         if (cues[n] === undefined) return;
@@ -73,20 +78,20 @@ function dispararHotCue(deck, n, borrar) {
         actualizarTiempoDeck(deck, playerDeDeck(deck));
     }
 
-    if (Object.keys(cues).length > 0) hotCues[vid] = cues;
-    else delete hotCues[vid];
+    if (Object.keys(cues).length > 0) store.hotCues[vid] = cues;
+    else delete store.hotCues[vid];
 
     pintarHotCues('A');
     pintarHotCues('B');
     if (typeof guardarEstado === 'function') guardarEstado();
 }
 
-function clickHotCue(event, deck, n) {
+export function clickHotCue(event, deck, n) {
     dispararHotCue(deck, n, !!(event && event.shiftKey));
 }
 
-function pintarHotCues(deck) {
-    var cues = hotCues[videoIdDeDeck(deck)] || {};
+export function pintarHotCues(deck) {
+    var cues = store.hotCues[videoIdDeDeck(deck)] || {};
     for (var n = 1; n <= MAX_HOT_CUES; n++) {
         var btn = document.getElementById('hotCue' + deck + n);
         if (!btn) continue;
@@ -102,7 +107,7 @@ function pintarHotCues(deck) {
 /* -------------------------------------------------------------------------
    LOOPS POR POSICIÓN (IN / OUT / EXIT), sin BPM
    ------------------------------------------------------------------------- */
-function marcarLoop(deck, extremo) {
+export function marcarLoop(deck, extremo) {
     var vid = videoIdDeDeck(deck);
     var t = tiempoActualDeck(deck);
     if (!vid || t === null) {
@@ -131,7 +136,7 @@ function marcarLoop(deck, extremo) {
     actualizarLoopTimer();
 }
 
-function salirLoop(deck, silencioso) {
+export function salirLoop(deck, silencioso) {
     if (!loops[deck]) return;
     loops[deck] = null;
     pintarLoop(deck);
@@ -139,7 +144,7 @@ function salirLoop(deck, silencioso) {
     if (!silencioso) mostrarNotificacionFeedback('Loop desactivado en DECK ' + deck);
 }
 
-function pintarLoop(deck) {
+export function pintarLoop(deck) {
     var l = loops[deck];
     var btnIn = document.getElementById('loopIn' + deck);
     var btnOut = document.getElementById('loopOut' + deck);
@@ -155,7 +160,7 @@ function pintarLoop(deck) {
 }
 
 // Comprueba los loops cada 50 ms, pero solo mientras exista alguno (no carga el monitor general de 300 ms)
-function actualizarLoopTimer() {
+export function actualizarLoopTimer() {
     var hayLoop = !!(loops.A || loops.B);
     if (hayLoop && !loopTimer) {
         loopTimer = setInterval(comprobarLoops, 50);
@@ -165,7 +170,7 @@ function actualizarLoopTimer() {
     }
 }
 
-function comprobarLoops() {
+export function comprobarLoops() {
     ['A', 'B'].forEach(function (d) {
         var l = loops[d];
         if (!l) return;
