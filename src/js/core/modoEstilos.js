@@ -1,13 +1,14 @@
 /* =========================================================================
-   BOTÓN TEMPORAL: alternar entre el diseño original (css/style.css) y el mismo
-   diseño recreado con Tailwind (css/diseno-tailwind.out.css).
+   BOTÓN TEMPORAL: alternar entre el diseño recreado con Tailwind (css/diseno-tailwind.out.css,
+   el predeterminado) y el diseño original (css/style.css).
    Script clásico en <head>: aplica el modo guardado ANTES de pintar la página (sin parpadeo).
    ========================================================================= */
 (function () {
     var CLAVE = 'djflow_modo_estilos';
 
     function leerModo() {
-        try { return localStorage.getItem(CLAVE) === 'tailwind' ? 'tailwind' : 'css'; } catch (e) { return 'css'; }
+        // Tailwind es el predeterminado: solo se usa el CSS original si se eligió expresamente
+        try { return localStorage.getItem(CLAVE) === 'css' ? 'css' : 'tailwind'; } catch (e) { return 'tailwind'; }
     }
 
     function aplicarModo(modo) {
