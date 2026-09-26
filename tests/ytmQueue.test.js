@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { store } from '../src/js/core/store.js';
 import {
     ytmAgregarTracks, ytmAvanzarSiguienteEnCola, ytmQuitarQueueItem, ytmEliminarQueueItem,
-    renderizarYtmQueue, ytmTogglePlayActiveDeck
+    renderizarYtmQueue, ytmTogglePlayActiveDeck, ytmLimpiarCola
 } from '../src/js/ui/ytmusic.js';
 import { iniciarReordenarColas } from '../src/js/ui/reordenar.js';
 import { onPlayerStateChange } from '../src/js/youtube/youtubeApi.js';
@@ -181,5 +181,34 @@ describe('Pintar la cola', () => {
         expect(lista.querySelectorAll('img').length).toBe(1); // solo la miniatura: el título no se interpretó como HTML
         expect(lista.querySelector('.ytm-item-title').textContent).toBe(malicioso);
         expect(lista.querySelector('img').getAttribute('onerror')).toContain('this.onerror=null');
+    });
+});
+
+describe('Limpiar la cola', () => {
+    it('pide confirmación y vacía la cola sin cortar lo que suena', async () => {
+        const decks = prepararDecks(ID.a, null);
+        colaCon(ID.a, ID.b, ID.c);
+        ytmLimpiarCola();
+        expect(Swal.fire).toHaveBeenCalled();
+        await vaciarPromesas();
+        expect(store.ytmQueue).toEqual([]);
+        expect(store.ytmCurrentLinearIndex).toBe(0);
+        expect(decks.A._estado.estado).toBe(1); // sigue sonando
+        expect(document.getElementById('ytmQueueList').textContent).toContain('La lista está vacía');
+    });
+
+    it('si se cancela, no toca nada', async () => {
+        prepararDecks(ID.a, null);
+        colaCon(ID.a, ID.b);
+        Swal.fire.mockReturnValueOnce(Promise.resolve({ isConfirmed: false }));
+        ytmLimpiarCola();
+        await vaciarPromesas();
+        expect(ids()).toEqual([ID.a, ID.b]);
+    });
+
+    it('con la cola vacía no abre el diálogo', () => {
+        Swal.fire.mockClear();
+        ytmLimpiarCola();
+        expect(Swal.fire).not.toHaveBeenCalled();
     });
 });

@@ -865,8 +865,10 @@
             </div>
 
             <!-- SUBTÍTULO DE COLA ACTIVADA -->
-            <div class="ytm-queue-activada-header">
-                Reproducción automática activada
+            <div class="ytm-queue-activada-header tw:flex tw:items-center tw:justify-between tw:gap-2">
+                <span>Reproducción automática activada</span>
+                <button type="button" onclick="ytmLimpiarCola()" title="Vaciar la cola de YT Music"
+                        class="tw:shrink-0 tw:rounded-full tw:border tw:border-white/15 tw:bg-transparent tw:px-3 tw:py-1 tw:font-sans tw:text-[11px] tw:font-semibold tw:normal-case tw:tracking-normal tw:text-[#aaaaaa] tw:cursor-pointer tw:transition-colors tw:hover:border-[#ff5252]/60 tw:hover:bg-[#ff5252]/10 tw:hover:text-[#ff8a80]">🗑️ Limpiar</button>
             </div>
 
             <!-- LISTA DE COLA CON MINIATURAS (IMAGEN 1) -->
@@ -874,7 +876,7 @@
                 <div style="padding: 40px 16px; text-align: center; color: #717171; font-size: 13px;">
                     <div style="font-size: 32px; margin-bottom: 8px; opacity: 0.5;">🎵</div>
                     <strong style="color: #ffffff; display: block; margin-bottom: 4px; font-size: 14px;">La cola está vacía</strong>
-                    Añade enlaces o IDs de YouTube en el campo superior para comenzar tu sesión.
+                    Busca en YouTube o pega enlaces en el campo superior para comenzar tu sesión.
                 </div>
             </div>
         </aside>

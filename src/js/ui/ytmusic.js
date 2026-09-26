@@ -757,6 +757,22 @@ export function ytmEliminarQueueItem(linearIndex, event) {
     });
 }
 
+// Vacía la cola de YT Music (con confirmación). Lo que esté sonando sigue sonando.
+export function ytmLimpiarCola() {
+    if (store.ytmQueue.length === 0) {
+        mostrarNotificacionFeedback('La cola ya está vacía');
+        return;
+    }
+    var total = store.ytmQueue.length;
+    confirmar('¿Vaciar la cola de YT Music?', 'Se quitarán ' + total + (total === 1 ? ' canción.' : ' canciones.'), 'Sí, vaciar').then(function(ok) {
+        if (!ok) return;
+        store.ytmQueue = [];
+        store.ytmCurrentLinearIndex = 0;
+        renderizarYtmQueue();
+        notificar('Cola vaciada', 'info');
+    });
+}
+
 export function ytmQuitarQueueItem(linearIndex) {
     store.ytmQueue.splice(linearIndex, 1);
     if (linearIndex < store.ytmCurrentLinearIndex) {
