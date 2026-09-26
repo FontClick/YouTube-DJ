@@ -1,6 +1,7 @@
 import { store } from './store.js';
 import { adelantarTrack, toggleMuteDeck, togglePlayDeck } from '../dj/deck.js';
 import { dispararHotCue } from '../dj/hotCues.js';
+import { busquedaAbierta } from '../ui/busqueda.js';
 import { mostrarNotificacionFeedback } from '../ui/notifications.js';
 import { moverCrossfaderDesdeHw } from '../ui/views.js';
 import { ytmToggleMute, ytmTogglePlayActiveDeck } from '../ui/ytmusic.js';
@@ -69,6 +70,7 @@ document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (esCampoDeTexto(e.target)) return;
     if (typeof Swal !== 'undefined' && Swal.isVisible()) return; // hay un diálogo abierto
+    if (busquedaAbierta()) return; // el panel de búsqueda de YouTube está abierto
 
     var ytm = (store.currentStudioViewMode === 'ytmusic');
     var tecla = e.key;

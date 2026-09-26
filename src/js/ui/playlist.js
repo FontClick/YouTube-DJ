@@ -5,6 +5,7 @@ import { store } from '../core/store.js';
 import { aplicarNivelesVolumen } from '../dj/crossfader.js';
 import { setDirection } from '../dj/mixer.js';
 import { animarPistasNuevasDeck } from './animations.js';
+import { buscarEnYoutube } from './busqueda.js';
 import { confirmar, notificar } from './notifications.js';
 import { renderizarYtmQueue } from './ytmusic.js';
 import { escaparHtml, extraerMultiplesIds } from '../utils/helpers.js';
@@ -25,9 +26,18 @@ export function agregarTrackOLista(deck) {
 
     var ids = extraerMultiplesIds(rawText);
     if (ids.length === 0) {
-        notificar('No se reconoció ningún ID válido de YouTube en el texto ingresado.', 'error');
+        // Texto que no es un enlace: buscarlo en YouTube (pide iniciar sesión con Google si hace falta)
+        buscarEnYoutube(rawText);
         return;
     }
+
+    input.value = "";
+    agregarPistasADeck(deck, ids.map(function(id) { return { id: id }; }));
+}
+
+// pistas: [{ id, title? }]. Sin título, se consulta a noembed.
+export function agregarPistasADeck(deck, pistas) {
+    if (!pistas || pistas.length === 0) return;
 
     var otherPlayer = (deck === 'A') ? store.playerB : store.playerA;
     var isOtherPlaying = false;
@@ -39,17 +49,16 @@ export function agregarTrackOLista(deck) {
 
     var eraVacio = (store.playlists[deck].length === 0 || store.currentTrackIndex[deck] === -1);
 
-    ids.forEach(function(id) {
+    pistas.forEach(function(p) {
+        var id = p.id;
         var trackObj = {
             id: id,
             url: "https://www.youtube.com/watch?v=" + id,
-            title: "YouTube Video (" + id + ")"
+            title: p.title || ("YouTube Video (" + id + ")")
         };
         store.playlists[deck].push(trackObj);
-        fetchYouTubeTitle(id, trackObj, deck);
+        if (!p.title) fetchYouTubeTitle(id, trackObj, deck);
     });
-
-    input.value = "";
 
     if (eraVacio) {
         store.currentTrackIndex[deck] = 0;
@@ -59,7 +68,7 @@ export function agregarTrackOLista(deck) {
     }
 
     renderizarPlaylistUI(deck);
-    if (typeof animarPistasNuevasDeck === 'function') animarPistasNuevasDeck(deck, ids.length);
+    if (typeof animarPistasNuevasDeck === 'function') animarPistasNuevasDeck(deck, pistas.length);
 }
 
 export function cargarPistaIndividual(deck) {

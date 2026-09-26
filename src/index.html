@@ -110,6 +110,8 @@
             <div class="top-bar-right">
                 <button type="button" class="js-btn-instalar tw:hidden tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-cyan-primary/60 tw:bg-cyan-primary/10 tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-cyan-primary tw:cursor-pointer tw:transition-colors tw:hover:bg-cyan-primary/25" onclick="instalarApp()" title="Instalar DjFlow Studio como aplicación">⬇ Instalar app</button>
                 <button type="button" class="btn-atajos" onclick="mostrarAyudaAtajos()" title="Atajos de teclado (?)" aria-label="Atajos de teclado">⌨️</button>
+                <!-- Sesión con Google (la rellena js/ui/busqueda.js) -->
+                <div class="js-sesion-google tw:flex tw:items-center"></div>
                 <div class="inline-toggle" title="Al terminar una mezcla, prepara automáticamente la siguiente en el otro deck">
                     <span class="toggle-mini-label">🔁 PING-PONG</span>
                     <label class="toggle-switch">
@@ -146,7 +148,7 @@
             <div class="ytm-top-search">
                 <div class="ytm-search-box">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="#888888"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    <input type="text" id="ytmGlobalSearchInput" placeholder="#djenvivo (o pega URLs de YouTube)..." onkeydown="if(event.key==='Enter') ytmBuscarOAgregar()" />
+                    <input type="text" id="ytmGlobalSearchInput" placeholder="Buscar en YouTube o pegar URLs..." onkeydown="if(event.key==='Enter') ytmBuscarOAgregar()" />
                     <button type="button" class="ytm-search-clear" onclick="document.getElementById('ytmGlobalSearchInput').value=''">✕</button>
                 </div>
             </div>
@@ -161,7 +163,8 @@
 
                 <button type="button" class="js-btn-instalar tw:hidden tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-cyan-primary/60 tw:bg-cyan-primary/10 tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-cyan-primary tw:cursor-pointer tw:transition-colors tw:hover:bg-cyan-primary/25" onclick="instalarApp()" title="Instalar DjFlow Studio como aplicación">⬇ Instalar app</button>
                 <button type="button" class="btn-atajos" onclick="mostrarAyudaAtajos()" title="Atajos de teclado (?)" aria-label="Atajos de teclado">⌨️</button>
-                <div class="ytm-user-avatar" title="Perfil Hallking">H</div>
+                <!-- Sesión con Google (la rellena js/ui/busqueda.js) -->
+                <div class="js-sesion-google ytm-sesion-google tw:flex tw:items-center"></div>
             </div>
         </header>
 
@@ -307,7 +310,7 @@
                 <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
                 <div class="deck-url-bar">
                     <div class="input-with-button">
-                        <input type="text" id="urlInputA" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('A')">
+                        <input type="text" id="urlInputA" class="input-track-url" placeholder="Pega links de YouTube o escribe para buscar..." onkeydown="if(event.key==='Enter') agregarTrackOLista('A')">
                         <button type="button" class="btn-load-track" onclick="agregarTrackOLista('A')">
                             ➕ Cargar
                         </button>
@@ -651,7 +654,7 @@
                 <!-- 3. CAJÓN DE ENTRADA DE URLS (SIEMPRE VISIBLE EN AMBOS MODOS) -->
                 <div class="deck-url-bar">
                     <div class="input-with-button">
-                        <input type="text" id="urlInputB" class="input-track-url" placeholder="Pega 1 o varios links de YouTube (separados por coma o línea)..." onkeydown="if(event.key==='Enter') agregarTrackOLista('B')">
+                        <input type="text" id="urlInputB" class="input-track-url" placeholder="Pega links de YouTube o escribe para buscar..." onkeydown="if(event.key==='Enter') agregarTrackOLista('B')">
                         <button type="button" class="btn-load-track" onclick="agregarTrackOLista('B')">
                             ➕ Cargar
                         </button>
@@ -818,7 +821,7 @@
             <div class="ytm-top-add-bar">
                 <div class="ytm-quick-add-wrap">
                     <span class="ytm-add-icon">➕</span>
-                    <input type="text" id="ytmTrackUrlInput" class="ytm-quick-add-input" placeholder="Añadir enlace o ID de YouTube a la cola..." onkeydown="if(event.key==='Enter') ytmAgregarTracks()" />
+                    <input type="text" id="ytmTrackUrlInput" class="ytm-quick-add-input" placeholder="Buscar en YouTube o pegar enlace/ID..." onkeydown="if(event.key==='Enter') ytmAgregarTracks()" />
                     <button type="button" class="ytm-btn-add-submit" onclick="ytmAgregarTracks()" title="Cargar a la cola">
                         Cargar
                     </button>
@@ -1034,6 +1037,26 @@
             </div>
         </details>
 
+    </div>
+
+    <!-- BÚSQUEDA EN YOUTUBE: resultados (lo controla js/ui/busqueda.js) -->
+    <div id="panelBusqueda" class="tw:hidden tw:fixed tw:inset-0 tw:z-[100001] tw:items-start tw:justify-center tw:px-3 tw:pt-16 tw:max-sm:pt-3">
+        <div class="tw:absolute tw:inset-0 tw:bg-black/60 tw:backdrop-blur-sm" onclick="cerrarBusqueda()"></div>
+        <div id="panelBusquedaCaja" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="panelBusquedaTitulo"
+             class="tw:relative tw:flex tw:max-h-[calc(100dvh-7rem)] tw:w-full tw:max-w-2xl tw:flex-col tw:overflow-hidden tw:rounded-2xl tw:border tw:border-white/10 tw:bg-[#181818] tw:font-sans tw:shadow-2xl tw:outline-none tw:max-sm:max-h-[calc(100dvh-1.5rem)]">
+            <form class="tw:flex tw:items-center tw:gap-2 tw:border-b tw:border-white/10 tw:p-3" onsubmit="buscarDesdePanel(event)">
+                <span id="panelBusquedaTitulo" class="tw:sr-only">Buscar en YouTube</span>
+                <input type="search" id="panelBusquedaInput" placeholder="Buscar en YouTube..." autocomplete="off"
+                       class="tw:h-9 tw:min-w-0 tw:flex-1 tw:rounded-full tw:border tw:border-white/15 tw:bg-white/10 tw:px-4 tw:font-sans tw:text-sm tw:text-white tw:outline-none tw:focus:border-white/40">
+                <button type="submit" class="tw:h-9 tw:shrink-0 tw:rounded-full tw:border-0 tw:bg-white tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-black tw:cursor-pointer tw:hover:bg-[#e5e5e5]">Buscar</button>
+                <button type="button" onclick="cerrarBusqueda()" title="Cerrar (Esc)" aria-label="Cerrar búsqueda"
+                        class="tw:h-9 tw:w-9 tw:shrink-0 tw:rounded-full tw:border-0 tw:bg-transparent tw:text-base tw:text-[#aaaaaa] tw:cursor-pointer tw:hover:bg-white/10 tw:hover:text-white">✕</button>
+            </form>
+            <div id="panelBusquedaLista" class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:overscroll-contain"></div>
+            <p class="tw:m-0 tw:border-t tw:border-white/10 tw:px-4 tw:py-2 tw:text-[11px] tw:text-[#8a8a8a]">
+                Solo se muestran vídeos que se pueden reproducir aquí. Búsquedas limitadas (~100 al día para toda la app).
+            </p>
+        </div>
     </div>
 
     <!-- CARGA DE LA API OFICIAL DE YOUTUBE IFRAME -->

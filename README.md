@@ -9,6 +9,7 @@ Mezclador DJ continuo con Auto-DJ, control real de audio y colas de reproducció
 - **Efectos de Transición (FX)**: Sintetizador Web Audio API con 6 efectos profesionales (Suave, Freno Vinilo, Ruido Riser, Drop Slam, Stutter Gate y Aleatorio).
 - **Selector de Dirección y Modo Continuo**: Mezcla `A ➔ B`, `B ➔ A` y modo Ping-Pong en bucle para alternar canciones entre Decks sin interrupción.
 - **Consola Cyberpunk Cockpit**: Monitoreo visual de niveles de volumen en tiempo real, HUD digital de cuenta regresiva, vúmetros y crossfader maestro interactivo.
+- **Buscar en YouTube**: con **Iniciar sesión con Google**, escribe texto en cualquier campo de añadir pistas y elige el resultado (a la cola de YT Music o al DECK A/B).
 
 ## Estructura del proyecto
 
@@ -19,8 +20,8 @@ src/
 └── js/                      (módulos ES; entrada: js/core/app.js)
     ├── core/     app.js · store.js (estado global) · keyboardController.js · avisoFile.js
     ├── dj/       deck.js · crossfader.js · mixer.js · monitor.js · effects.js · hotCues.js
-    ├── youtube/  youtubeApi.js
-    ├── ui/       playlist.js · ytmusic.js · views.js · notifications.js · animations.js
+    ├── youtube/  youtubeApi.js · googleAuth.js (sesión con Google) · busquedaYoutube.js (YouTube Data API)
+    ├── ui/       playlist.js · ytmusic.js · views.js · notifications.js · animations.js · busqueda.js (panel de resultados)
     └── utils/    helpers.js · storage.js
 ```
 
@@ -43,9 +44,9 @@ npm run css:build    # compilar una vez
 npm run css:watch    # o recompilar automáticamente mientras editas
 ```
 
-## Diseño recreado con Tailwind (experimental)
+## Diseño recreado con Tailwind (predeterminado)
 
-El diseño completo existe en dos versiones **idénticas**, y un botón temporal **🎨 Diseño** (borde izquierdo de la pantalla) alterna entre ellas; la elección se recuerda:
+El diseño completo existe en dos versiones **idénticas**; **Tailwind es el predeterminado** y un botón temporal **🎨 Diseño** (borde izquierdo de la pantalla) permite volver al CSS original; la elección se recuerda:
 
 - **CSS**: `src/css/style.css`, el original, sin cambios.
 - **Tailwind**: entrada `src/css/diseno-tailwind.css` → compilada a `diseno-tailwind.out.css`. Importa dos partes:
@@ -59,6 +60,16 @@ npm run diseno:generar   # herramientas/traducir-a-tailwind.js + compilación
 
 - Verificado: estilo calculado de todos los elementos (y `::before/::after`) idéntico en las 3 vistas, vacías y en uso, más `:hover`/`:focus`/`:active` forzados; capturas iguales píxel a píxel.
 - Cuando elijas una versión: para quedarte con Tailwind, borra `style.css`, el botón y `js/core/modoEstilos.js`, y edita `diseno-tailwind.css` directamente (deja de regenerarlo). Para quedarte con CSS, borra los archivos `diseno-tailwind*`, el botón y `modoEstilos.js`.
+
+## Buscar en YouTube (Iniciar sesión con Google)
+
+- Botón **Iniciar sesión** (logo de Google) en la barra superior de todas las vistas. Sin sesión, la app funciona igual pegando enlaces.
+- Escribe texto (no un enlace) en el buscador de YT Music, en el campo de añadir a la cola o en el de un deck y pulsa Enter: si no hay sesión, se abre la ventana de Google en ese momento.
+- **Sin backend y sin clave de API**: se usa [Google Identity Services](https://developers.google.com/identity/oauth2/web/guides/use-token-model) (flujo de token en el navegador) y cada petición a la YouTube Data API v3 la autoriza el token del usuario, con permiso **de solo lectura** (`youtube.readonly`). El token dura una hora y solo vive en memoria.
+- El **Client ID** (`src/js/youtube/googleAuth.js`) es público por diseño. El secreto del cliente no se usa.
+- Configuración en Google Cloud (proyecto `djmusicyt`): pantalla de consentimiento en modo **Prueba** (solo entran los usuarios de prueba añadidos allí, máx. 100) y **orígenes autorizados de JavaScript**: `http://localhost:3000`. Otro puerto, `127.0.0.1` o el dominio donde se publique hay que añadirlos al cliente de OAuth (en producción, con `https://`).
+- **Cuota**: 10.000 unidades al día para toda la app; cada búsqueda cuesta 100 (≈100 búsquedas/día). Por eso solo se busca al pulsar Enter y las búsquedas repetidas se sirven de memoria. Si se agota, el panel lo explica y se renueva a medianoche (hora del Pacífico).
+- Solo se muestran vídeos **insertables** (`videoEmbeddable=true`), los únicos que se pueden reproducir en el reproductor oficial.
 
 ## App instalable (PWA)
 
@@ -75,7 +86,7 @@ npm run test:watch   # re-ejecutarlos al guardar cambios
 ```
 
 - **Vitest + jsdom**, en `tests/`. Cargan el HTML real de la app y simulan YouTube, Toastify, SweetAlert2 y la red (`tests/apoyo/`), así que no necesitan internet ni navegador.
-- Cubren utilidades, crossfader, cola de YT Music (lineal, aleatorio, borrar, reordenar), hot cues y loops, guardado/restauración de la sesión, Stop/Mute y atajos de teclado. Incluyen como regresión los errores corregidos (p. ej. que pulsar **Mezclar** varias veces duplicaba canciones).
+- Cubren utilidades, crossfader, cola de YT Music (lineal, aleatorio, borrar, reordenar), hot cues y loops, guardado/restauración de la sesión, Stop/Mute, atajos de teclado y la búsqueda en YouTube con sesión de Google (Google y la API simulados en `tests/apoyo/google.js`). Incluyen como regresión los errores corregidos (p. ej. que pulsar **Mezclar** varias veces duplicaba canciones).
 - Versiones fijadas a **Vitest 4 / jsdom 27** porque las más nuevas exigen Node 22+; con Node 22 se pueden actualizar.
 
 ## Cómo ejecutar localmente

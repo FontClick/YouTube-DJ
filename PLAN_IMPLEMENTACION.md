@@ -741,6 +741,23 @@ src/
 3. 68 tests en 6 archivos: `helpers`, `crossfader`, `ytmQueue` (lineal, aleatorio, fin de canción, borrar con confirmación, reordenar, escape de títulos), `hotCues` (cues y loops), `storage` (ida y vuelta, migración, datos corruptos) y `deck` (Stop/Mute y atajos).
 4. Incluyen como regresión los errores corregidos durante el plan (duplicados al pulsar Mezclar, bucle de miniaturas, borrar la canción equivocada con el diálogo abierto...). Comprobado reintroduciéndolos: los tests fallan.
 
+## Etapa 13 — Iniciar sesión con Google y buscar en YouTube — HECHA
+
+**Objetivo:** buscar vídeos directamente en YouTube desde la app, **sin backend y sin clave de API** (regla 7).
+
+**Cómo quedó:**
+
+1. **Google Cloud** (proyecto `djmusicyt`, gratis y sin facturación): YouTube Data API v3 habilitada; pantalla de consentimiento *Externo* en modo **Prueba** con usuarios de prueba; cliente OAuth *Aplicación web* con origen `http://localhost:3000`. Permisos registrados: `openid`, `email`, `profile`, `youtube.readonly` (y `youtube`, reservado para un futuro "Exportar a YouTube").
+2. `js/youtube/googleAuth.js`: **Google Identity Services**, flujo de token (`initTokenClient`). El token dura ~1 h, vive solo en memoria y se renueva al caducar. Se pide solo `youtube.readonly` (solo lectura). Si el usuario desmarca el permiso de YouTube, no hay sesión.
+   - **Excepción a la regla 6:** la librería se carga desde `accounts.google.com/gsi/client` (no existe en jsDelivr), igual que `iframe_api` de YouTube. Se carga al arrancar para que la ventana de Google se abra en el mismo clic (si no, el navegador la bloquea).
+   - Google no siempre avisa cuando el usuario cierra la ventana (Cross-Origin-Opener-Policy): pulsar de nuevo siempre vuelve a abrirla.
+3. `js/youtube/busquedaYoutube.js`: `search.list` (100 unidades) con `type=video` y `videoEmbeddable=true` + `videos.list` (1 unidad) para las duraciones. Búsquedas repetidas desde memoria. Errores traducidos a códigos: sesión caducada (401), cuota agotada, sin permiso, red.
+4. `js/ui/busqueda.js`: panel de resultados (Tailwind, `tw:`) y botón de sesión en las dos cabeceras (el avatar "H" de ejemplo de YT Music pasa a ser el real). Texto que no es un enlace en el buscador de YT Music, en "Añadir a la cola" o en el campo de un deck → búsqueda. En YT Music: **+ Cola**; en Clásica/Hardware: **+ A / + B**. Pegar enlaces funciona igual que antes y no pide sesión.
+   - `ytmAgregarTracks` y `agregarTrackOLista` se dividen: la parte que añade pistas (`ytmAgregarPistasACola`, `agregarPistasADeck`) acepta título y duración ya conocidos y no consulta noembed.
+5. Tests: `busquedaYoutube`, `googleAuth` y `busqueda` (44 nuevos, 112 en total), con Google y la API simulados en `tests/apoyo/google.js`.
+
+**Pendiente / ideas:** importar playlists y "Me gusta" de YouTube (1 unidad por página); "Exportar a YouTube" pidiendo `youtube` solo al usarlo (autorización incremental); al publicar, añadir el origen `https://` al cliente OAuth y, para abrirlo a cualquiera, pedir la verificación de Google.
+
 ## Checklist final contra `InstruccionesBasicas.md`
 
 - [x] Estructura `src/` con `css/`, `js/core`, `js/dj`, `js/youtube`, `js/ui`, `js/utils`, `assets/` (Etapas 1, 8)
@@ -755,4 +772,4 @@ src/
 - [x] Tailwind (Etapa 10)
 - [x] PWA sin cachear contenido de YouTube (Etapa 11)
 - [x] Tests unitarios (Etapa 12)
-- [x] Sin claves de API en el frontend, sin descargas de YouTube (siempre; verificado al terminar la etapa 12)
+- [x] Sin claves de API en el frontend, sin descargas de YouTube (siempre; verificado al terminar la etapa 12 y de nuevo en la 13: la búsqueda usa el token OAuth del usuario, no una clave)

@@ -6,7 +6,7 @@
      de YouTube y de internet, y su contenido nunca se almacena (política de YouTube y del plan).
    - Al cambiar VERSION se borran las copias antiguas cuando el nuevo service worker se activa.
    ========================================================================= */
-var VERSION = 'djflow-v2';
+var VERSION = 'djflow-v3';
 var CACHE_APP = VERSION + '-app';
 var CACHE_LIBRERIAS = VERSION + '-librerias';
 
@@ -18,6 +18,7 @@ var BASICOS = [
     'manifest.json',
     'css/style.css',
     'css/tailwind.out.css',
+    'css/diseno-tailwind.out.css',
     'js/core/app.js',
     'js/core/avisoFile.js',
     'assets/icons/icon-192.png',

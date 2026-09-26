@@ -31,7 +31,7 @@
 .ytm-search-box input { @apply tw:compacta:min-w-0 tw:compacta:w-full; }   /* sin esto el campo no encoge y se monta sobre el selector */
 .ytm-top-right { @apply tw:estrecha:contents tw:compacta:gap-2 tw:compacta:mr-0; }
 .ytm-top-right .js-btn-instalar { @apply tw:estrecha:order-2 tw:estrecha:ml-auto; }
-.ytm-user-avatar { @apply tw:estrecha:order-3 tw:baja:hidden; }
+.ytm-sesion-google { @apply tw:estrecha:order-3; }   /* botón "Iniciar sesión" / avatar de Google (siempre visible: hace falta para buscar) */
 .ytm-top-right .btn-atajos { @apply tw:compacta:hidden; }   /* atajos de teclado: sin sentido en pantallas táctiles */
 .ytm-view-pill { @apply tw:estrecha:order-4 tw:estrecha:w-full tw:estrecha:flex; }
 .ytm-view-pill .btn-view-mode {

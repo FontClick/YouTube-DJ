@@ -20,13 +20,19 @@ import * as storage from '../utils/storage.js';
 import * as teclado from './keyboardController.js';
 import * as reordenar from '../ui/reordenar.js';
 import * as pwa from './pwa.js';
+import * as googleAuth from '../youtube/googleAuth.js';
+import * as busqueda from '../ui/busqueda.js';
 
 // Puente temporal (fase A del plan): el HTML usa onclick="funcion()" y la API de YouTube
 // llama a window.onYouTubeIframeAPIReady(), así que todas las exportaciones se publican en window.
-Object.assign(window, efectos, youtubeApi, monitor, deck, crossfader, mixer, playlist, helpers, vistas, ytmusic, notificaciones, hotCues, animaciones, storage, teclado, reordenar, pwa);
+Object.assign(window, efectos, youtubeApi, monitor, deck, crossfader, mixer, playlist, helpers, vistas, ytmusic, notificaciones, hotCues, animaciones, storage, teclado, reordenar, pwa, googleAuth, busqueda);
 window.store = store; // Para depurar desde la consola: store.volumeA, store.playlists...
 
 // La API de YouTube se carga ahora, cuando onYouTubeIframeAPIReady() ya existe en window
 var scriptYouTube = document.createElement('script');
 scriptYouTube.src = 'https://www.youtube.com/iframe_api';
 document.head.appendChild(scriptYouTube);
+
+// Librería de Google para "Iniciar sesión" (buscar en YouTube). Se carga ya para que, al pulsar el botón,
+// la ventana de Google se abra en el mismo clic (si se cargara entonces, el navegador la bloquearía).
+googleAuth.cargarGoogleIdentity().catch(function () {});

@@ -11,6 +11,7 @@ import {
     setDirection
 } from '../dj/mixer.js';
 import { animarPistasNuevasYtm } from './animations.js';
+import { buscarEnYoutube } from './busqueda.js';
 import { confirmar, mostrarNotificacionFeedback, notificar } from './notifications.js';
 import { fetchYouTubeTitle } from './playlist.js';
 import { escaparHtml, extraerMultiplesIds, formatearSegundos } from '../utils/helpers.js';
@@ -391,23 +392,34 @@ export function ytmAgregarTracks() {
 
     var ids = extraerMultiplesIds(text);
     if (ids.length === 0) {
-        notificar('No se detectaron enlaces o IDs válidos de YouTube.', 'error');
+        // Texto que no es un enlace: buscarlo en YouTube (pide iniciar sesión con Google si hace falta)
+        buscarEnYoutube(text);
         return;
     }
 
+    input.value = '';
+    ytmAgregarPistasACola(ids.map(function(id) { return { id: id }; }));
+}
+
+// pistas: [{ id, title?, author?, thumbnail?, duration? }]. Sin título, se consulta a noembed.
+export function ytmAgregarPistasACola(pistas) {
+    if (!pistas || pistas.length === 0) return;
+    var ids = pistas.map(function(p) { return p.id; });
+
     // Las canciones van a la cola propia de YT Music, en el orden en que se añaden
     var eraVacia = (store.ytmQueue.length === 0);
-    ids.forEach(function(id) {
+    pistas.forEach(function(p) {
+        var id = p.id;
         var trackObj = {
             id: id,
             url: "https://www.youtube.com/watch?v=" + id,
-            title: "YouTube Track (" + id + ")",
-            author: "YouTube Music",
-            thumbnail: "https://img.youtube.com/vi/" + id + "/mqdefault.jpg",
-            duration: "04:00"
+            title: p.title || ("YouTube Track (" + id + ")"),
+            author: p.author || "YouTube Music",
+            thumbnail: p.thumbnail || ("https://img.youtube.com/vi/" + id + "/mqdefault.jpg"),
+            duration: (p.duration && p.duration !== '--:--') ? p.duration : "04:00"
         };
         store.ytmQueue.push(trackObj);
-        fetchYouTubeTitle(id, trackObj, null);
+        if (!p.title) fetchYouTubeTitle(id, trackObj, null);
     });
 
     var activo = ytmDeckActivo();
@@ -428,7 +440,6 @@ export function ytmAgregarTracks() {
         ytmPreCueFollowingTrack(libre);
     }
 
-    input.value = '';
     renderizarYtmQueue();
     if (typeof animarPistasNuevasYtm === 'function') animarPistasNuevasYtm(ids);
     mostrarNotificacionFeedback('¡' + ids.length + (ids.length === 1 ? ' tema agregado' : ' temas agregados') + ' a la cola de YouTube Music!');
@@ -474,8 +485,8 @@ export function ytmBuscarOAgregar() {
         ytmAgregarTracks();
         searchIn.value = '';
     } else {
-        mostrarNotificacionFeedback('Por favor ingresa una URL o ID de YouTube válida');
-        searchIn.value = '';
+        // Texto libre: buscar en YouTube (el texto se queda en el campo para poder afinarlo)
+        buscarEnYoutube(val);
     }
 }
 
@@ -804,7 +815,7 @@ export function renderizarYtmQueue() {
             <div style="padding: 40px 16px; text-align: center; color: #717171; font-size: 13px;">
                 <div style="font-size: 36px; margin-bottom: 8px; opacity: 0.5;">🎵</div>
                 <strong style="color: #ffffff; display: block; margin-bottom: 4px; font-size: 14px;">La lista está vacía</strong>
-                Añade enlaces o IDs de YouTube en el campo superior para comenzar tu sesión.
+                Busca en YouTube o pega enlaces en el campo superior para comenzar tu sesión.
             </div>`;
         ytmActualizarMetadataTrack(null);
         ytmActualizarPlayState();
