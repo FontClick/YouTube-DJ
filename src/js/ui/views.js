@@ -1,6 +1,7 @@
 /* =========================================================================
    VISTAS: Clásica / Hardware, plato, tempo y onda
    ========================================================================= */
+import { sincronizarActualesConDecks } from '../core/cola.js';
 import { store } from '../core/store.js';
 import { moverCrossfaderManual } from '../dj/crossfader.js';
 import { aplicarMuteDeck } from '../dj/deck.js';
@@ -8,7 +9,7 @@ import { WebAudioFXEngine } from '../dj/effects.js';
 import { actualizarLedVuMeters, seleccionarFX } from '../dj/mixer.js';
 import { animarEntradaVista } from './animations.js';
 import { mostrarNotificacionFeedback } from './notifications.js';
-import { agregarTrackOLista } from './playlist.js';
+import { agregarTrackOLista, renderizarColas } from './playlist.js';
 import {
     renderizarYtmQueue,
     ytmActualizarDeckVisible,
@@ -17,7 +18,7 @@ import {
     ytmSetMediaDisplayMode,
     ytmSincronizarControlesDJ
 } from './ytmusic.js';
-import { actualizarBadgeEstado } from '../youtube/youtubeApi.js';
+import { actualizarBadgeEstado, crearOActualizarPlayer } from '../youtube/youtubeApi.js';
 
 /* =========================================================================
    MOTOR DE VISTA DUAL: CLÁSICA vs CONSOLA HARDWARE DJ
@@ -54,6 +55,11 @@ export function cambiarModoVista(modo) {
     btnsClassic.forEach(function(b) { if(b) b.classList.toggle('active', modo === 'classic'); });
     btnsHw.forEach(function(b) { if(b) b.classList.toggle('active', modo === 'hardware'); });
     btnsYtm.forEach(function(b) { if(b) b.classList.toggle('active', modo === 'ytmusic'); });
+
+    // La lista es común a las tres vistas: marcar como actual lo que suena de verdad en cada deck
+    sincronizarActualesConDecks();
+    renderizarColas();
+    if (modo !== 'ytmusic') prepararDecksConSuCola();
 
     if (modo === 'hardware') {
         iniciarWaveformAnimation();
@@ -101,6 +107,22 @@ export function cambiarModoVista(modo) {
     }
 
     if (typeof animarEntradaVista === 'function') animarEntradaVista(modo);
+}
+
+// Clásica / Hardware: cada deck parado queda preparado con la canción actual de su cola
+// (en YT Music pudo quedarse con otra, o con una que ya se quitó de la lista)
+function prepararDecksConSuCola() {
+    if (!store.isApiReady) return; // al arrancar ya lo hace cargarPistasActualesEnDecks()
+    ['A', 'B'].forEach(function(d) {
+        var t = store.playlists[d][store.currentTrackIndex[d]];
+        if (!t || store.deckVideoId[d] === t.id) return;
+        var p = (d === 'A') ? store.playerA : store.playerB;
+        try {
+            if (p && typeof p.getPlayerState === 'function' && p.getPlayerState() === YT.PlayerState.PLAYING) return;
+        } catch (e) {}
+        store.isCueLoading[d] = true;
+        crearOActualizarPlayer(d, t.id, true);
+    });
 }
 
 export function setPlatterMode(deck, mode) {

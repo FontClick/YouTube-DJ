@@ -7,6 +7,7 @@ import {
 import { iniciarReordenarColas } from '../src/js/ui/reordenar.js';
 import { onPlayerStateChange } from '../src/js/youtube/youtubeApi.js';
 import { reiniciarStore, prepararDecks, pista, ID } from './apoyo/estado.js';
+import { repartirCola } from '../src/js/core/cola.js';
 
 const ids = () => store.ytmQueue.map(t => t.id);
 const actual = () => store.ytmQueue[store.ytmCurrentLinearIndex].id;
@@ -25,13 +26,13 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe('Añadir canciones', () => {
-    it('llena la cola propia de YT Music sin tocar las colas de los decks', () => {
+    it('llena la lista común, que se reparte entre los decks empezando por el A', () => {
         prepararDecks(null, null);
         document.getElementById('ytmTrackUrlInput').value = `${ID.a}, https://youtu.be/${ID.b}, ${ID.c}`;
         ytmAgregarTracks();
         expect(ids()).toEqual([ID.a, ID.b, ID.c]);
-        expect(store.playlists.A).toEqual([]);
-        expect(store.playlists.B).toEqual([]);
+        expect(store.playlists.A.map(t => t.id)).toEqual([ID.a, ID.c]);
+        expect(store.playlists.B.map(t => t.id)).toEqual([ID.b]);
         expect(store.deckVideoId.A).toBe(ID.a); // la primera queda cargada en el deck que suena
         expect(store.deckVideoId.B).toBe(ID.b); // y la siguiente precargada en el otro
         expect(store.playerA._estado.estado).not.toBe(1); // sin arrancar sola
@@ -163,12 +164,22 @@ describe('Reordenar arrastrando', () => {
         expect(actual()).toBe(ID.b);
     });
 
-    it('colas de los decks (la misma lista en las vistas Clásica y Hardware)', () => {
-        store.playlists.A = [pista(ID.a), pista(ID.b), pista(ID.c)];
+    it('colas de los decks: se mueven solo las de ese deck, en sus huecos de la lista común', () => {
+        colaCon(ID.a, ID.d, ID.b, ID.e, ID.c);
+        repartirCola(null);
         store.currentTrackIndex.A = 0;
         instancias.playlistItemsA.onEnd({ oldDraggableIndex: 0, newDraggableIndex: 2 });
         expect(store.playlists.A.map(t => t.id)).toEqual([ID.b, ID.c, ID.a]);
         expect(store.currentTrackIndex.A).toBe(2);
+        expect(ids()).toEqual([ID.b, ID.d, ID.c, ID.e, ID.a]); // las del B no se mueven
+    });
+
+    it('arrastrar en YT Music cambia el orden pero cada canción sigue en su deck', () => {
+        colaCon(ID.a, ID.b, ID.c);
+        repartirCola(null); // A: a, c · B: b
+        instancias.ytmQueueList.onEnd({ oldDraggableIndex: 2, newDraggableIndex: 0 });
+        expect(store.playlists.A.map(t => t.id)).toEqual([ID.c, ID.a]);
+        expect(store.playlists.B.map(t => t.id)).toEqual([ID.b]);
     });
 });
 
@@ -210,5 +221,50 @@ describe('Limpiar la cola', () => {
         Swal.fire.mockClear();
         ytmLimpiarCola();
         expect(Swal.fire).not.toHaveBeenCalled();
+    });
+});
+
+describe('Sin canción en la cola', () => {
+    const sinPista = () => document.body.classList.contains('ytm-sin-pista');
+
+    it('con la cola vacía y nada sonando muestra la portada de DJFlow Music', () => {
+        const decks = prepararDecks(ID.a, null);
+        decks.A._estado.estado = 2; // pista de otra vista cargada y en pausa
+        store.ytmQueue = [];
+        renderizarYtmQueue();
+        expect(sinPista()).toBe(true);
+        expect(document.getElementById('ytmVinylCoverImg').getAttribute('src')).toContain('portada-djflow-disco.svg');
+        expect(document.getElementById('ytmCurrentDuration').textContent).toBe('--:--');
+    });
+
+    it('el botón de reproducir no arranca lo que quedara cargado en el deck', () => {
+        const decks = prepararDecks(ID.a, null);
+        decks.A._estado.estado = 2;
+        store.ytmQueue = [];
+        renderizarYtmQueue();
+        ytmTogglePlayActiveDeck();
+        expect(decks.A.playVideo).not.toHaveBeenCalled();
+        expect(decks.A._estado.estado).toBe(2);
+    });
+
+    it('si se vacía mientras suena, la canción sigue visible hasta que se para', async () => {
+        const decks = prepararDecks(ID.a, null);
+        colaCon(ID.a, ID.b);
+        ytmLimpiarCola();
+        await vaciarPromesas();
+        expect(sinPista()).toBe(false);
+        decks.A._estado.estado = 2;
+        renderizarYtmQueue();
+        expect(sinPista()).toBe(true);
+    });
+
+    it('al añadir canciones desaparece la portada vacía', () => {
+        prepararDecks(null, null);
+        store.ytmQueue = [];
+        renderizarYtmQueue();
+        expect(sinPista()).toBe(true);
+        colaCon(ID.a);
+        renderizarYtmQueue();
+        expect(sinPista()).toBe(false);
     });
 });

@@ -39,3 +39,121 @@
     --font-sans: 'Outfit', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 }
+
+/* Portada de DJFlow Music en el recuadro de cada deck cuando no hay música. Fuera de capas para ganar a style.css.
+   - YT Music: con la cola vacía y nada sonando (clase ytm-sin-pista en <body>, la pone ytmMostrarSinPista).
+   - Clásica / Hardware: el deck sin canciones en su cola y parado (clase deck-sin-pista en su tarjeta,
+     la pone actualizarPortadaDeck).
+   En modo Vídeo se ve la portada 16:9; en modo Vinilo y en Hardware (plato redondo), la de disco. */
+.portada-vacia { display: none; }
+body.view-mode-ytmusic.ytm-sin-pista .portada-vacia,
+body:not(.view-mode-ytmusic) .deck-card.deck-sin-pista .portada-vacia { display: flex; }
+.portada-vacia-disco { display: none; }
+body.view-mode-hardware .portada-vacia-disco,
+body.view-mode-classic .platter-mode-audio .portada-vacia-disco { display: block; }
+body.view-mode-hardware .portada-vacia-video,
+body.view-mode-hardware .portada-vacia-texto,
+body.view-mode-classic .platter-mode-audio .portada-vacia-video,
+body.view-mode-classic .platter-mode-audio .portada-vacia-texto { display: none; }
+
+/* Búsqueda en YT Music: resultados en el centro y el vídeo en una ventanita flotante.
+   body.ytm-busqueda-activa -> se ven los resultados (#ytmResultadosCentro) en lugar del vídeo.
+   body.ytm-mini-visible    -> el vídeo (o el plato en modo Audio) flota abajo a la derecha.
+   El iframe de YouTube NO se mueve en el DOM (se recargaría y se cortaría la música): solo cambia su
+   posición y tamaño. Las tarjetas llevan display/opacity/visibility en línea con !important (ytmusic.js),
+   así que para quitarlas del centro sin pararlas se sacan de la pantalla con la posición. */
+#ytmResultadosCentro,
+#ytmMiniControles { display: none; }
+body.view-mode-ytmusic.ytm-busqueda-activa #ytmResultadosCentro { display: flex; }
+body.view-mode-ytmusic.ytm-busqueda-activa .ytm-media-switch-pill { display: none !important; }
+
+body.view-mode-ytmusic.ytm-busqueda-activa .deck-card,
+body.view-mode-ytmusic.ytm-busqueda-activa .ytm-audio-platter-stage {
+    position: fixed !important;
+    top: 0 !important;
+    left: -10000px !important;
+    width: 320px !important;
+    height: 180px !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+    transform: none !important;
+}
+body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible:not(.ytm-audio-active) .deck-card.ytm-deck-visible,
+body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible.ytm-audio-active .ytm-audio-platter-stage {
+    top: auto !important;
+    left: auto !important;
+    right: 16px !important;
+    bottom: calc(var(--ytm-bottom-total-height, 108px) + 16px) !important;
+    width: min(384px, calc(100vw - 32px)) !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    z-index: 60 !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible.ytm-audio-active .ytm-audio-platter-stage {
+    width: 240px !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 10px !important;
+}
+body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible #ytmMiniControles {
+    display: flex;
+    position: fixed;
+    right: 16px;
+    z-index: 61;
+    bottom: calc(var(--ytm-bottom-total-height, 108px) + 24px + min(384px, calc(100vw - 32px)) * 9 / 16);
+}
+body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible.ytm-audio-active #ytmMiniControles {
+    bottom: calc(var(--ytm-bottom-total-height, 108px) + 24px + 240px);
+}
+/* Móvil / tablet en vertical: la columna central no tiene altura propia, así que los resultados van en el
+   flujo de la página (encima de la cola) y la ventanita es más pequeña */
+@media (width < 64rem) and (orientation: portrait) {
+    body.view-mode-ytmusic.ytm-busqueda-activa #ytmResultadosCentro {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-height: 50dvh;
+    }
+    body.view-mode-ytmusic.ytm-busqueda-activa #ytmResultadosLista { overflow: visible; }
+    body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible:not(.ytm-audio-active) .deck-card.ytm-deck-visible {
+        width: min(240px, calc(100vw - 32px)) !important;
+    }
+    body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible.ytm-audio-active .ytm-audio-platter-stage {
+        width: 160px !important;
+    }
+    body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible #ytmMiniControles {
+        bottom: calc(var(--ytm-bottom-total-height, 108px) + 24px + min(240px, calc(100vw - 32px)) * 9 / 16);
+    }
+    body.view-mode-ytmusic.ytm-busqueda-activa.ytm-mini-visible.ytm-audio-active #ytmMiniControles {
+        bottom: calc(var(--ytm-bottom-total-height, 108px) + 24px + 160px);
+    }
+}
+
+/* Fila "Diseño" de la ventana de atajos (⌨️): Tailwind / CSS original (ver js/core/modoEstilos.js).
+   Aquí y no en los diseños porque tiene que verse igual con los dos. */
+.fila-diseno {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 14px;
+}
+.fila-diseno > span { margin-right: 4px; font-weight: 600; }
+.boton-diseno {
+    padding: 5px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: transparent;
+    color: #cccccc;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.boton-diseno:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+.boton-diseno[aria-pressed="true"] { background: #ffffff; border-color: #ffffff; color: #000000; }

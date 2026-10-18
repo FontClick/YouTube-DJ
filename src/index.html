@@ -68,13 +68,6 @@
     </style>
 </head>
 <body>
-    <!-- BOTÓN TEMPORAL: alterna el diseño CSS original y el recreado con Tailwind -->
-    <button type="button" id="btnModoEstilos" onclick="cambiarModoEstilos()" title="Alternar diseño: recreado con Tailwind / CSS original"
-        class="tw:fixed tw:left-2 tw:top-1/2 tw:z-[100002] tw:-translate-y-1/2 tw:inline-flex tw:flex-col tw:items-center tw:gap-0.5 tw:rounded-xl tw:border tw:border-highlight tw:bg-elevated/90 tw:px-2 tw:py-2 tw:font-sans tw:text-[10px] tw:font-bold tw:uppercase tw:tracking-wider tw:text-muted tw:shadow-lg tw:backdrop-blur tw:cursor-pointer tw:opacity-60 tw:transition tw:hover:opacity-100 tw:hover:border-cyan-primary tw:hover:text-main">
-        <span class="tw:text-base tw:leading-none">🎨</span>
-        <span>Diseño</span>
-        <span id="modoEstilosTexto" class="tw:text-cyan-primary">Tailwind</span>
-    </button>
 
     <div class="studio-container">
         
@@ -129,6 +122,18 @@
             </div>
         </header>
 
+        <!-- BUSCADOR DE YOUTUBE (VISTAS CLÁSICA Y HARDWARE): los resultados se añaden con + A / + B -->
+        <form class="classic-and-hw-only tw:mx-auto tw:mb-3 tw:flex tw:w-full tw:max-w-3xl tw:items-center tw:gap-2 tw:px-1" onsubmit="buscarDesdeDecks(event)" role="search">
+            <div class="tw:relative tw:flex tw:min-w-0 tw:flex-1 tw:items-center">
+                <svg class="tw:pointer-events-none tw:absolute tw:left-3.5 tw:text-muted" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <input type="search" id="busquedaDecksInput" placeholder="Buscar canciones en YouTube (luego eliges + A o + B) o pegar enlaces..." autocomplete="off"
+                       class="tw:w-full tw:rounded-full tw:border tw:border-subtle tw:bg-input tw:py-2.5 tw:pl-10 tw:pr-4 tw:font-sans tw:text-sm tw:text-main tw:outline-none tw:transition-colors tw:placeholder:text-dim tw:focus:border-cyan-primary/70" />
+            </div>
+            <button type="submit" class="tw:shrink-0 tw:rounded-full tw:border tw:border-cyan-primary/60 tw:bg-cyan-primary/10 tw:px-5 tw:py-2.5 tw:font-sans tw:text-sm tw:font-bold tw:text-cyan-primary tw:cursor-pointer tw:transition-colors tw:hover:bg-cyan-primary/25">Buscar</button>
+            <button type="button" onclick="abrirBiblioteca()" title="Me gusta, tus listas de DJFlow y tus listas de YouTube"
+                    class="tw:shrink-0 tw:rounded-full tw:border tw:border-magenta-primary/60 tw:bg-magenta-primary/10 tw:px-4 tw:py-2.5 tw:font-sans tw:text-sm tw:font-bold tw:text-magenta-primary tw:cursor-pointer tw:transition-colors tw:hover:bg-magenta-primary/25 tw:whitespace-nowrap">♥ Mis listas</button>
+        </form>
+
         <!-- HEADER OFICIAL YOUTUBE MUSIC (MODO YTM ONLY) -->
         <header class="ytm-top-bar ytm-only" id="ytmTopBar">
             <div class="ytm-top-left">
@@ -181,15 +186,15 @@
             <!-- 1. LEFT SIDEBAR (YTM ONLY - EXACTO A LA IMAGEN) -->
             <aside class="ytm-left-sidebar ytm-only" id="ytmLeftSidebar">
                 <div class="ytm-side-nav">
-                    <button type="button" class="ytm-nav-item active">
+                    <button type="button" class="ytm-nav-item active" id="ytmNavInicio" onclick="cerrarBusqueda()" title="Volver al reproductor">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
                         <span>Inicio</span>
                     </button>
-                    <button type="button" class="ytm-nav-item" onclick="document.getElementById('ytmTrackUrlInput').focus()">
+                    <button type="button" class="ytm-nav-item" id="ytmNavExplorar" onclick="explorarTendencias()" title="La música de moda en tu país">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
                         <span>Explorar</span>
                     </button>
-                    <button type="button" class="ytm-nav-item">
+                    <button type="button" class="ytm-nav-item" onclick="abrirBiblioteca()">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
                         <span>Mi biblioteca</span>
                     </button>
@@ -202,29 +207,28 @@
                 <div class="ytm-side-divider"></div>
 
                 <div class="ytm-side-btn-wrap">
-                    <button type="button" class="ytm-btn-new-playlist" onclick="document.getElementById('ytmTrackUrlInput').focus()">
+                    <button type="button" class="ytm-btn-new-playlist" onclick="abrirBiblioteca('nueva')">
                         <span>➕</span> Nueva lista
                     </button>
                 </div>
 
-                <div class="ytm-playlists-group">
-                    <div class="ytm-playlist-entry" onclick="document.getElementById('ytmTrackUrlInput').focus()" title="Añadir canciones a la sesión">
-                        <div class="ytm-entry-title">📌 Música que me gusta</div>
-                        <div class="ytm-entry-sub">Lista de la sesión</div>
-                    </div>
-                    <div class="ytm-playlist-entry" onclick="document.getElementById('ytmTrackUrlInput').focus()">
-                        <div class="ytm-entry-title">🎵 Sesión DJ Flow</div>
-                        <div class="ytm-entry-sub">En vivo</div>
-                    </div>
-                    <div class="ytm-playlist-entry">
-                        <div class="ytm-entry-title">🕒 Episodios para más tarde</div>
-                        <div class="ytm-entry-sub">Lista creada automáticamente</div>
-                    </div>
-                </div>
+                <!-- Me gusta, listas propias y Me gusta de YouTube (lo pinta js/ui/biblioteca.js) -->
+                <div class="ytm-playlists-group" id="ytmListasLaterales"></div>
             </aside>
 
         <!-- WORKSPACE PRINCIPAL: DECK A | COCKPIT TOWER (340px) | DECK B -->
         <main class="decks-workspace">
+
+            <!-- RESULTADOS DE BÚSQUEDA EN EL CENTRO (SOLO YT MUSIC). Mientras se ven, el vídeo que suena pasa a una
+                 ventanita flotante abajo a la derecha (ver css/tailwind.css y js/ui/busqueda.js) -->
+            <section id="ytmResultadosCentro" class="tw:absolute tw:inset-0 tw:z-20 tw:flex-col tw:bg-black tw:font-sans" aria-labelledby="ytmResultadosTitulo">
+                <div class="tw:flex tw:shrink-0 tw:items-center tw:gap-3 tw:px-6 tw:pt-4 tw:pb-3 tw:max-sm:px-3">
+                    <h2 id="ytmResultadosTitulo" class="tw:m-0 tw:min-w-0 tw:flex-1 tw:truncate tw:text-lg tw:font-bold tw:text-white">Resultados</h2>
+                    <button type="button" onclick="cerrarBusqueda()" title="Cerrar los resultados (Esc)"
+                            class="tw:shrink-0 tw:rounded-full tw:border tw:border-white/20 tw:bg-white/5 tw:px-4 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:cursor-pointer tw:transition-colors tw:hover:bg-white/15">✕ Cerrar</button>
+                </div>
+                <div id="ytmResultadosLista" class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:overscroll-contain tw:px-6 tw:pb-6 tw:max-sm:px-3"></div>
+            </section>
             
             <!-- DUAL WAVEFORM BEATMATCHING BAR (HARDWARE CONSOLE MODE) -->
             <div class="hw-dual-waveform-bar hw-only" id="hwWaveformBar">
@@ -277,7 +281,7 @@
                 <div class="ytm-jog-platter" id="ytmVinylDisc">
                     <!-- DISCO GIRATORIO CON LA PORTADA COMPLETA -->
                     <div class="ytm-jog-rotator" id="ytmJogRotator">
-                        <img id="ytmVinylCoverImg" class="ytm-jog-cover-img" src="https://img.youtube.com/vi/k85mRPqvMbE/hqdefault.jpg" alt="Portada de la música" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg'" />
+                        <img id="ytmVinylCoverImg" class="ytm-jog-cover-img" src="assets/portada-djflow-disco.svg" alt="Portada de la música" onerror="this.onerror=null; this.src='assets/portada-djflow-disco.svg'" />
                         <div class="ytm-jog-sheen-overlay"></div>
                     </div>
                     <!-- ANILLO NEÓN CIAN BRILLANTE -->
@@ -292,7 +296,7 @@
             </div>
 
             <!-- ================= DECK A ================= -->
-            <div class="deck-card deck-a is-active-speaker" id="cardDeckA">
+            <div class="deck-card deck-a is-active-speaker deck-sin-pista" id="cardDeckA">
                 <!-- 1. ENCABEZADO -->
                 <div class="deck-header-row">
                     <div class="deck-title-group">
@@ -350,6 +354,16 @@
                                     <div class="placeholder-title">DECK A Vacío</div>
                                     <div class="placeholder-sub classic-only">Pega una URL de YouTube para cargar</div>
                                 </div>
+                            </div>
+
+                            <!-- PORTADA DE DJFLOW MUSIC CUANDO NO HAY MÚSICA: tapa lo que haya cargado en el deck.
+                                 Vídeo: portada 16:9. Vinilo y Hardware: portada de disco (el hub del BPM queda encima) -->
+                            <div class="portada-vacia tw:absolute tw:inset-0 tw:z-[11] tw:items-center tw:justify-center tw:bg-[#030304]">
+                                <img src="assets/portada-djflow.svg" alt="DJFlow Music" class="portada-vacia-video tw:absolute tw:inset-0 tw:h-full tw:w-full tw:object-cover" />
+                                <div class="portada-vacia-disco tw:relative tw:h-full tw:aspect-square tw:overflow-hidden tw:rounded-full">
+                                    <img src="assets/portada-djflow-disco.svg" alt="DJFlow Music" class="tw:absolute tw:-top-[22%] tw:-left-[22%] tw:h-[144%] tw:w-[144%] tw:max-w-none" />
+                                </div>
+                                <span class="portada-vacia-texto tw:absolute tw:inset-x-0 tw:bottom-[8%] tw:text-center tw:font-sans tw:text-sm tw:text-[#aaaaaa]">Busca en YouTube o pega enlaces para empezar</span>
                             </div>
 
                             <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
@@ -454,7 +468,7 @@
                             <span>📋 COLA CONTINUA</span>
                             <span id="queueCountA" class="queue-count-pill">0 temas</span>
                         </div>
-                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('A')" title="Vaciar cola de Deck A">🗑️ Limpiar</button>
+                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('A')" title="Vaciar la cola del Deck A">🗑️ Limpiar</button>
                     </div>
                     <div class="playlist-items-scroll" id="playlistItemsA">
                         <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
@@ -636,7 +650,7 @@
             </div>
 
             <!-- ================= DECK B ================= -->
-            <div class="deck-card deck-b" id="cardDeckB">
+            <div class="deck-card deck-b deck-sin-pista" id="cardDeckB">
                 <!-- 1. ENCABEZADO -->
                 <div class="deck-header-row">
                     <div class="deck-title-group">
@@ -672,6 +686,16 @@
                                     <div class="placeholder-title">DECK B Vacío</div>
                                     <div class="placeholder-sub classic-only">Pega una URL de YouTube para cargar</div>
                                 </div>
+                            </div>
+
+                            <!-- PORTADA DE DJFLOW MUSIC CUANDO NO HAY MÚSICA: tapa lo que haya cargado en el deck.
+                                 Vídeo: portada 16:9. Vinilo y Hardware: portada de disco (el hub del BPM queda encima) -->
+                            <div class="portada-vacia tw:absolute tw:inset-0 tw:z-[11] tw:items-center tw:justify-center tw:bg-[#030304]">
+                                <img src="assets/portada-djflow.svg" alt="DJFlow Music" class="portada-vacia-video tw:absolute tw:inset-0 tw:h-full tw:w-full tw:object-cover" />
+                                <div class="portada-vacia-disco tw:relative tw:h-full tw:aspect-square tw:overflow-hidden tw:rounded-full">
+                                    <img src="assets/portada-djflow-disco.svg" alt="DJFlow Music" class="tw:absolute tw:-top-[22%] tw:-left-[22%] tw:h-[144%] tw:w-[144%] tw:max-w-none" />
+                                </div>
+                                <span class="portada-vacia-texto tw:absolute tw:inset-x-0 tw:bottom-[8%] tw:text-center tw:font-sans tw:text-sm tw:text-[#aaaaaa]">Busca en YouTube o pega enlaces para empezar</span>
                             </div>
 
                             <!-- OVERLAY DE DISCO DE VINILO (PARA MODO SOLO MÚSICA) -->
@@ -798,7 +822,7 @@
                             <span>📋 COLA CONTINUA</span>
                             <span id="queueCountB" class="queue-count-pill">0 temas</span>
                         </div>
-                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('B')" title="Vaciar cola de Deck B">🗑️ Limpiar</button>
+                        <button type="button" class="btn-clear-queue" onclick="limpiarPlaylist('B')" title="Vaciar la cola del Deck B">🗑️ Limpiar</button>
                     </div>
                     <div class="playlist-items-scroll" id="playlistItemsB">
                         <div class="queue-empty-msg">Cola vacía. Pega enlaces arriba para tocar en cadena.</div>
@@ -810,12 +834,17 @@
         <!-- 3. RIGHT SIDEBAR ESTILO YOUTUBE MUSIC (IMAGEN 1 - TABS | CAMPO AGREGAR ARRIBA | COLA) -->
         <aside class="ytm-right-sidebar ytm-only" id="ytmRightSidebar">
             <!-- PESTAÑAS SUPERIORES -->
-            <div class="ytm-tabs-row">
-                <button type="button" class="ytm-tab-btn active">A CONTINUACIÓN</button>
-                <button type="button" class="ytm-tab-btn" onclick="notificar('Letras sincronizadas disponibles en próximas actualizaciones', 'info')">LETRA</button>
-                <button type="button" class="ytm-tab-btn" onclick="notificar('Comentarios en vivo: próximamente', 'info')">COMENTARIOS</button>
-                <button type="button" class="ytm-tab-btn" onclick="notificar('Pistas recomendadas: próximamente', 'info')">RELACIONADO</button>
+            <div class="ytm-tabs-row" role="tablist">
+                <button type="button" class="ytm-tab-btn active" id="ytmTab_cola" role="tab" aria-selected="true" onclick="ytmCambiarPestana('cola')">A CONTINUACIÓN</button>
+                <button type="button" class="ytm-tab-btn" id="ytmTab_djflow" role="tab" aria-selected="false" onclick="ytmCambiarPestana('djflow')" title="Música que me gusta y tus listas de DJFlow">MIS LISTAS</button>
+                <button type="button" class="ytm-tab-btn" id="ytmTab_youtube" role="tab" aria-selected="false" onclick="ytmCambiarPestana('youtube')" title="Tus Me gusta y playlists de YouTube">YOUTUBE</button>
             </div>
+
+            <!-- PESTAÑAS MIS LISTAS / YOUTUBE (las pinta js/ui/biblioteca.js) -->
+            <div id="ytmPestanaListas" class="tw:hidden tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:overscroll-contain tw:font-sans" role="tabpanel"></div>
+
+            <!-- PESTAÑA A CONTINUACIÓN: la cola -->
+            <div id="ytmPestanaCola" class="tw:flex tw:min-h-0 tw:flex-1 tw:flex-col" role="tabpanel">
 
             <!-- ARRIBA SOLO EL CAMPO PARA AGREGAR A LA COLA (IMAGEN 1) -->
             <div class="ytm-top-add-bar">
@@ -834,7 +863,7 @@
                     <span class="ytm-source-label">Reproduciendo de</span>
                     <span class="ytm-source-name" id="ytmSourceName">Ninguna lista activa</span>
                 </div>
-                <button type="button" class="ytm-btn-save-pill" onclick="mostrarNotificacionFeedback('¡Lista guardada en tus favoritas!')">
+                <button type="button" class="ytm-btn-save-pill" onclick="bibliotecaGuardarCola()" title="Guardar la cola como lista de DJFlow">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg>
                     Guardar
                 </button>
@@ -867,7 +896,7 @@
             <!-- SUBTÍTULO DE COLA ACTIVADA -->
             <div class="ytm-queue-activada-header tw:flex tw:items-center tw:justify-between tw:gap-2">
                 <span>Reproducción automática activada</span>
-                <button type="button" onclick="ytmLimpiarCola()" title="Vaciar la cola de YT Music"
+                <button type="button" onclick="ytmLimpiarCola()" title="Vaciar la cola (también la de los decks)"
                         class="tw:shrink-0 tw:rounded-full tw:border tw:border-white/15 tw:bg-transparent tw:px-3 tw:py-1 tw:font-sans tw:text-[11px] tw:font-semibold tw:normal-case tw:tracking-normal tw:text-[#aaaaaa] tw:cursor-pointer tw:transition-colors tw:hover:border-[#ff5252]/60 tw:hover:bg-[#ff5252]/10 tw:hover:text-[#ff8a80]">🗑️ Limpiar</button>
             </div>
 
@@ -879,6 +908,7 @@
                     Busca en YouTube o pega enlaces en el campo superior para comenzar tu sesión.
                 </div>
             </div>
+            </div><!-- /#ytmPestanaCola -->
         </aside>
 
         </div><!-- /.ytm-app-layout -->
@@ -913,7 +943,7 @@
 
                 <!-- CENTRO: THUMBNAIL RECTANGULAR, TÍTULO, SUBTÍTULO, LIKE, DISLIKE, 3-DOTS (IMAGEN 2) -->
                 <div class="ytm-player-center">
-                    <img id="ytmBottomThumb" class="ytm-bottom-thumb" src="https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg" alt="Thumb" />
+                    <img id="ytmBottomThumb" class="ytm-bottom-thumb" src="assets/portada-djflow.svg" alt="Thumb" />
                     <div class="ytm-bottom-meta">
                         <div class="ytm-bottom-track-title" id="ytmBottomTitle">Sin Pista</div>
                         <div class="ytm-bottom-track-sub" id="ytmBottomArtist">DjFlow Live Studio</div>
@@ -1052,12 +1082,37 @@
                        class="tw:h-9 tw:min-w-0 tw:flex-1 tw:rounded-full tw:border tw:border-white/15 tw:bg-white/10 tw:px-4 tw:font-sans tw:text-sm tw:text-white tw:outline-none tw:focus:border-white/40">
                 <button type="submit" class="tw:h-9 tw:shrink-0 tw:rounded-full tw:border-0 tw:bg-white tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-black tw:cursor-pointer tw:hover:bg-[#e5e5e5]">Buscar</button>
                 <button type="button" onclick="cerrarBusqueda()" title="Cerrar (Esc)" aria-label="Cerrar búsqueda"
-                        class="tw:h-9 tw:w-9 tw:shrink-0 tw:rounded-full tw:border-0 tw:bg-transparent tw:text-base tw:text-[#aaaaaa] tw:cursor-pointer tw:hover:bg-white/10 tw:hover:text-white">✕</button>
+                        class="tw:h-9 tw:w-9 tw:shrink-0 tw:rounded-full tw:border-0 tw:bg-transparent tw:text-[16px] tw:text-[#aaaaaa] tw:cursor-pointer tw:hover:bg-white/10 tw:hover:text-white">✕</button>
             </form>
             <div id="panelBusquedaLista" class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:overscroll-contain"></div>
             <p class="tw:m-0 tw:border-t tw:border-white/10 tw:px-4 tw:py-2 tw:text-[11px] tw:text-[#8a8a8a]">
                 Solo se muestran vídeos que se pueden reproducir aquí. Búsquedas limitadas (~100 al día para toda la app).
             </p>
+        </div>
+    </div>
+
+    <!-- BOTONES DE LA VENTANITA FLOTANTE DEL VÍDEO (YT MUSIC CON RESULTADOS DE BÚSQUEDA EN EL CENTRO) -->
+    <div id="ytmMiniControles" class="tw:gap-1.5" role="group" aria-label="Vídeo flotante">
+        <button type="button" onclick="ytmMiniAlCentro()" title="Volver a poner el vídeo en el centro (cierra los resultados)"
+                class="tw:rounded-full tw:border tw:border-white/20 tw:bg-black/80 tw:px-3 tw:py-1 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:cursor-pointer tw:backdrop-blur tw:transition-colors tw:hover:bg-white/20">⤢ Al centro</button>
+        <button type="button" onclick="ytmMiniCerrar()" title="Pausar la canción y cerrar el vídeo flotante"
+                class="tw:rounded-full tw:border tw:border-white/20 tw:bg-black/80 tw:px-3 tw:py-1 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:cursor-pointer tw:backdrop-blur tw:transition-colors tw:hover:bg-[#ff5252]/40">✕</button>
+    </div>
+
+    <!-- MIS LISTAS: Me gusta, listas propias y listas de YouTube (lo controla js/ui/biblioteca.js).
+         Encima del panel de búsqueda: desde un resultado se puede abrir "Guardar en lista" -->
+    <div id="panelBiblioteca" class="tw:hidden tw:fixed tw:inset-0 tw:z-[100002] tw:items-start tw:justify-center tw:px-3 tw:pt-16 tw:max-sm:pt-3">
+        <div class="tw:absolute tw:inset-0 tw:bg-black/60 tw:backdrop-blur-sm" onclick="cerrarBiblioteca()"></div>
+        <div id="panelBibliotecaCaja" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="panelBibliotecaTitulo"
+             class="tw:relative tw:flex tw:max-h-[calc(100dvh-7rem)] tw:w-full tw:max-w-2xl tw:flex-col tw:overflow-hidden tw:rounded-2xl tw:border tw:border-white/10 tw:bg-[#181818] tw:font-sans tw:text-white tw:shadow-2xl tw:outline-none tw:max-sm:max-h-[calc(100dvh-1.5rem)]">
+            <div class="tw:flex tw:items-center tw:gap-2 tw:border-b tw:border-white/10 tw:p-3">
+                <button type="button" id="panelBibliotecaAtras" onclick="bibliotecaEn('modal'); bibliotecaAtras()" title="Volver" aria-label="Volver"
+                        class="tw:hidden tw:h-9 tw:w-9 tw:shrink-0 tw:rounded-full tw:border-0 tw:bg-transparent tw:text-lg tw:text-[#aaaaaa] tw:cursor-pointer tw:hover:bg-white/10 tw:hover:text-white">←</button>
+                <h2 id="panelBibliotecaTitulo" class="tw:m-0 tw:min-w-0 tw:flex-1 tw:truncate tw:text-[16px] tw:font-bold">Mis listas</h2>
+                <button type="button" onclick="cerrarBiblioteca()" title="Cerrar (Esc)" aria-label="Cerrar"
+                        class="tw:h-9 tw:w-9 tw:shrink-0 tw:rounded-full tw:border-0 tw:bg-transparent tw:text-[16px] tw:text-[#aaaaaa] tw:cursor-pointer tw:hover:bg-white/10 tw:hover:text-white">✕</button>
+            </div>
+            <div id="panelBibliotecaCuerpo" class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:overscroll-contain"></div>
         </div>
     </div>
 

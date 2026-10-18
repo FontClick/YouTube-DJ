@@ -1,16 +1,10 @@
 /* =========================================================================
    REORDENAR COLAS ARRASTRANDO (SortableJS)
-   Cola de YT Music y colas de los decks (la misma lista se ve en las vistas Clásica y Hardware).
-   Al soltar se mueve el elemento en el store y se vuelve a pintar la lista.
+   Cola de YT Music y colas de los decks: todas son la lista común (core/cola.js).
+   Al soltar se mueve en la lista común y se vuelven a pintar todas.
    ========================================================================= */
-import { store } from '../core/store.js';
-import { renderizarPlaylistUI } from './playlist.js';
-import { renderizarYtmQueue } from './ytmusic.js';
-
-function moverElemento(lista, desde, hasta) {
-    var item = lista.splice(desde, 1)[0];
-    lista.splice(hasta, 0, item);
-}
+import { moverEnCola, moverEnDeck } from '../core/cola.js';
+import { renderizarColas } from './playlist.js';
 
 function crearSortable(contenedor, selectorItem, alSoltar) {
     if (!contenedor || typeof Sortable === 'undefined') return; // Sin la librería, las colas siguen funcionando sin arrastrar
@@ -33,21 +27,17 @@ function crearSortable(contenedor, selectorItem, alSoltar) {
 
 export function iniciarReordenarColas() {
     // Cola de YT Music: la canción actual sigue marcada aunque cambie de posición
+    // (se vuelve a repartir entre los decks según la nueva posición)
     crearSortable(document.getElementById('ytmQueueList'), '.ytm-queue-item', function (desde, hasta) {
-        var actual = store.ytmQueue[store.ytmCurrentLinearIndex];
-        moverElemento(store.ytmQueue, desde, hasta);
-        store.ytmCurrentLinearIndex = Math.max(0, store.ytmQueue.indexOf(actual));
-        renderizarYtmQueue();
+        moverEnCola(desde, hasta);
+        renderizarColas();
     });
 
-    // Colas de los decks
+    // Colas de los decks: se reordenan solo las canciones de ese deck
     ['A', 'B'].forEach(function (deck) {
         crearSortable(document.getElementById('playlistItems' + deck), '.queue-item', function (desde, hasta) {
-            var lista = store.playlists[deck];
-            var actual = lista[store.currentTrackIndex[deck]];
-            moverElemento(lista, desde, hasta);
-            if (actual) store.currentTrackIndex[deck] = lista.indexOf(actual);
-            renderizarPlaylistUI(deck);
+            moverEnDeck(deck, desde, hasta);
+            renderizarColas();
         });
     });
 }

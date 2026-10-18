@@ -1,6 +1,7 @@
 import { store } from './store.js';
 import { adelantarTrack, toggleMuteDeck, togglePlayDeck } from '../dj/deck.js';
 import { dispararHotCue } from '../dj/hotCues.js';
+import { bibliotecaAbierta } from '../ui/biblioteca.js';
 import { busquedaAbierta } from '../ui/busqueda.js';
 import { mostrarNotificacionFeedback } from '../ui/notifications.js';
 import { moverCrossfaderDesdeHw } from '../ui/views.js';
@@ -43,6 +44,19 @@ export function esCampoDeTexto(el) {
     return ['text', 'search', 'url', 'email', 'number', 'password', 'tel'].indexOf(tipo) !== -1;
 }
 
+// Elegir el diseño (antes era un botón flotante): Tailwind (adaptado a móvil) o el CSS original
+function filaDiseno() {
+    var modo = (typeof window.modoEstilosActual === 'function') ? window.modoEstilosActual() : 'tailwind';
+    var boton = function (valor, texto, titulo) {
+        return '<button type="button" class="js-modo-estilos boton-diseno" data-modo="' + valor + '" aria-pressed="' + (modo === valor) + '" ' +
+            'onclick="elegirModoEstilos(\'' + valor + '\')" title="' + titulo + '">' + texto + '</button>';
+    };
+    return '<div class="fila-diseno"><span>🎨 Diseño</span>' +
+        boton('tailwind', 'Tailwind', 'Diseño recreado con Tailwind, adaptado a móvil y tablet (el predeterminado)') +
+        boton('css', 'CSS original', 'Diseño original (css/style.css), aún sin adaptar a móvil') +
+        '</div>';
+}
+
 export function mostrarAyudaAtajos() {
     // Excepción a la regla de SweetAlert2 (solo confirmaciones): una tabla no cabe en un toast
     Swal.fire({
@@ -61,6 +75,7 @@ export function mostrarAyudaAtajos() {
             '<tr><td><kbd>1</kbd> – <kbd>4</kbd></td><td>Hot cues</td></tr>' +
             '<tr><td><kbd>?</kbd></td><td>Mostrar esta ayuda</td></tr>' +
             '</table>' +
+            filaDiseno() +
             '<p class="nota-atajos">En YT Music los atajos actúan sobre la canción que suena; ' +
             'el crossfader (Q / W) solo está en las vistas Clásica y Hardware.</p>'
     });
@@ -71,6 +86,7 @@ document.addEventListener('keydown', function (e) {
     if (esCampoDeTexto(e.target)) return;
     if (typeof Swal !== 'undefined' && Swal.isVisible()) return; // hay un diálogo abierto
     if (busquedaAbierta()) return; // el panel de búsqueda de YouTube está abierto
+    if (bibliotecaAbierta()) return; // el panel de Mis listas está abierto
 
     var ytm = (store.currentStudioViewMode === 'ytmusic');
     var tecla = e.key;

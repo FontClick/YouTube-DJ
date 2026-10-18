@@ -4,7 +4,7 @@
 import { store } from '../core/store.js';
 import { pintarHotCues } from '../dj/hotCues.js';
 import { monitorLoop } from '../dj/monitor.js';
-import { avanzarSiguienteTrackEnCola, renderizarPlaylistUI } from '../ui/playlist.js';
+import { actualizarPortadaDeck, avanzarSiguienteTrackEnCola, renderizarPlaylistUI } from '../ui/playlist.js';
 import { cambiarModoVista } from '../ui/views.js';
 import { ytmActualizarPlayState, ytmAvanzarSiguienteEnCola } from '../ui/ytmusic.js';
 import { cargarPistasActualesEnDecks } from '../utils/storage.js';
@@ -66,10 +66,14 @@ export function crearOActualizarPlayer(deck, videoId, iniciarEnCue) {
                 'onReady': function(e) {
                     var initVol = (deck === 'A') ? store.volumeA : store.volumeB;
                     e.target.setVolume(initVol);
+                    var sonar = store.reproducirAlEstarListo[deck];
+                    store.reproducirAlEstarListo[deck] = false; // se usa una sola vez
                     if (iniciarEnCue) {
                         e.target.cueVideoById(videoId);
                         if (typeof e.target.pauseVideo === 'function') e.target.pauseVideo();
                         actualizarBadgeEstado(deck, 'En Espera (Cue) ⏸');
+                    } else if (sonar) {
+                        e.target.playVideo();
                     } else {
                         actualizarBadgeEstado(deck, 'Pista Lista ⏸');
                     }
@@ -112,6 +116,7 @@ export function crearOActualizarPlayer(deck, videoId, iniciarEnCue) {
 export function onPlayerStateChange(deck, state) {
     // Mostrar los hot cues del vídeo que acaba de cargar / sonar en este deck
     if (typeof pintarHotCues === 'function') pintarHotCues(deck);
+    actualizarPortadaDeck(deck);
     var iconElem = document.getElementById('playIcon' + deck);
     var textElem = document.getElementById('playText' + deck);
 

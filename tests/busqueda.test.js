@@ -2,14 +2,18 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { store } from '../src/js/core/store.js';
 import { ytmBuscarOAgregar, ytmAgregarTracks } from '../src/js/ui/ytmusic.js';
 import { agregarTrackOLista } from '../src/js/ui/playlist.js';
-import { busquedaAbierta, cerrarBusqueda, agregarResultadoBusqueda, reintentarBusqueda } from '../src/js/ui/busqueda.js';
+import { busquedaAbierta, busquedaEnCentro, cerrarBusqueda, agregarResultadoBusqueda, reintentarBusqueda, buscarDesdeDecks,
+    reproducirResultadoBusqueda, ytmMiniCerrar, ytmMiniAlCentro, explorarTendencias } from '../src/js/ui/busqueda.js';
 import { _reiniciarSesionGoogle, cerrarSesionGoogleSilencioso } from '../src/js/youtube/googleAuth.js';
 import { _vaciarCacheBusqueda } from '../src/js/youtube/busquedaYoutube.js';
 import { reiniciarStore, prepararDecks, ID } from './apoyo/estado.js';
 import { instalarGoogleFalso, respuestaJson, respuestaBusqueda, respuestaDuraciones, errorApi } from './apoyo/google.js';
 
 const vaciarPromesas = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r, 0)); };
-const lista = () => document.getElementById('panelBusquedaLista');
+// En YT Music los resultados van al centro (tarjetas); en Clásica / Hardware, a la ventana (filas)
+const lista = () => document.getElementById(busquedaEnCentro() ? 'ytmResultadosLista' : 'panelBusquedaLista');
+const resultadosVistos = () => lista().querySelectorAll('li, [data-resultado]');
+const clase = c => document.body.classList.contains(c);
 let cliente;
 
 function simularApi() {
@@ -54,14 +58,15 @@ describe('Buscar en YouTube desde la app', () => {
     it('escribir texto (no un enlace) en YT Music abre la ventana de Google y muestra resultados', async () => {
         store.currentStudioViewMode = 'ytmusic';
         await buscarEnYtm('daft punk');
-        expect(busquedaAbierta()).toBe(true);
+        expect(busquedaEnCentro()).toBe(true);   // en el centro, no en la ventana
+        expect(busquedaAbierta()).toBe(false);
         expect(cliente.requestAccessToken).toHaveBeenCalledTimes(1);
-        expect(lista().querySelectorAll('li')).toHaveLength(2);
+        expect(resultadosVistos()).toHaveLength(2);
         expect(lista().textContent).toContain('Tema Uno');
         expect(lista().textContent).toContain('03:00');
         expect(lista().textContent).toContain('+ Cola');
         expect(lista().textContent).not.toContain('+ A');
-        expect(document.getElementById('panelBusquedaInput').value).toBe('daft punk');
+        expect(document.getElementById('ytmResultadosTitulo').textContent).toContain('daft punk');
     });
 
     it('los títulos se escapan (no se inyecta HTML de YouTube)', async () => {
@@ -95,6 +100,29 @@ describe('Buscar en YouTube desde la app', () => {
         agregarResultadoBusqueda(0, 'B', null);
         expect(store.playlists.B[0]).toMatchObject({ id: ID.a, title: 'Tema Uno' });
         expect(store.playlists.A).toEqual([]);
+        expect(store.ytmQueue.map(t => t.id)).toEqual([ID.a]); // también en la lista de YT Music
+    });
+
+    it('el buscador de las vistas Clásica / Hardware busca y deja elegir el deck', async () => {
+        store.currentStudioViewMode = 'hardware';
+        prepararDecks(null, null);
+        document.getElementById('busquedaDecksInput').value = 'techno';
+        buscarDesdeDecks();
+        cliente.aceptar('tok-1');
+        await vaciarPromesas();
+        expect(lista().textContent).toContain('+ A');
+        agregarResultadoBusqueda(0, 'A', null);
+        expect(store.playlists.A[0]).toMatchObject({ id: ID.a, title: 'Tema Uno' });
+    });
+
+    it('en ese buscador, los enlaces se añaden sin buscar', () => {
+        store.currentStudioViewMode = 'classic';
+        prepararDecks(null, null);
+        document.getElementById('busquedaDecksInput').value = `https://youtu.be/${ID.c}`;
+        buscarDesdeDecks();
+        expect(store.playlists.A.map(t => t.id)).toEqual([ID.c]);
+        expect(cliente.requestAccessToken).not.toHaveBeenCalled();
+        expect(document.getElementById('busquedaDecksInput').value).toBe('');
     });
 
     it('pegar enlaces sigue funcionando igual y no pide iniciar sesión', () => {
@@ -136,7 +164,7 @@ describe('Buscar en YouTube desde la app', () => {
         expect(cliente.requestAccessToken).toHaveBeenCalledTimes(2);
         cliente.aceptar('tok-2');
         await vaciarPromesas();
-        expect(lista().querySelectorAll('li')).toHaveLength(2);
+        expect(resultadosVistos()).toHaveLength(2);
     });
 
     it('si el usuario cierra la ventana de Google, el panel ofrece intentarlo de nuevo', async () => {
@@ -153,7 +181,88 @@ describe('Buscar en YouTube desde la app', () => {
         store.currentStudioViewMode = 'ytmusic';
         await buscarEnYtm('x');
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-        expect(busquedaAbierta()).toBe(false);
+        expect(busquedaEnCentro()).toBe(false);
+    });
+});
+
+describe('YT Music: resultados en el centro y vídeo flotante', () => {
+    it('sin nada sonando, el vídeo simplemente se quita (no hay ventanita)', async () => {
+        store.currentStudioViewMode = 'ytmusic';
+        prepararDecks(null, null);
+        await buscarEnYtm('x');
+        expect(clase('ytm-busqueda-activa')).toBe(true);
+        expect(clase('ytm-mini-visible')).toBe(false);
+    });
+
+    it('con una canción sonando, pasa a la ventanita; ✕ la pausa y cierra la ventanita', async () => {
+        store.currentStudioViewMode = 'ytmusic';
+        const decks = prepararDecks(ID.c, null); // sonando
+        await buscarEnYtm('x');
+        expect(clase('ytm-mini-visible')).toBe(true);
+        expect(decks.A._estado.estado).toBe(1); // sigue sonando: el vídeo no se recarga
+        ytmMiniCerrar();
+        expect(decks.A._estado.estado).toBe(2);
+        expect(clase('ytm-mini-visible')).toBe(false);
+        expect(busquedaEnCentro()).toBe(true); // los resultados siguen a la vista
+    });
+
+    it('⤢ devuelve el vídeo al centro y cierra los resultados', async () => {
+        store.currentStudioViewMode = 'ytmusic';
+        prepararDecks(ID.c, null);
+        await buscarEnYtm('x');
+        ytmMiniAlCentro();
+        expect(busquedaEnCentro()).toBe(false);
+        expect(clase('ytm-mini-visible')).toBe(false);
+    });
+
+    it('tocar una tarjeta la reproduce ya y se ve en la ventanita', async () => {
+        store.currentStudioViewMode = 'ytmusic';
+        const decks = prepararDecks(null, null);
+        await buscarEnYtm('x');
+        reproducirResultadoBusqueda(1);
+        expect(store.ytmQueue.map(t => t.id)).toEqual([ID.b]);
+        expect(store.deckVideoId.A).toBe(ID.b);
+        expect(decks.A._estado.estado).toBe(1);
+        expect(clase('ytm-mini-visible')).toBe(true);
+    });
+
+    it('Explorar muestra la música de moda (1 unidad) y reintenta con EE. UU. si el país no la tiene', async () => {
+        store.currentStudioViewMode = 'ytmusic';
+        const pedidas = [];
+        globalThis.fetch = vi.fn((url) => {
+            if (url.includes('/userinfo')) return respuestaJson(200, { name: 'Hall' });
+            if (url.includes('chart=mostPopular')) {
+                pedidas.push(url);
+                if (!url.includes('regionCode=US')) return errorApi(400, 'invalidValue');
+                return respuestaJson(200, { items: [{ id: ID.a, snippet: { title: 'Éxito', channelTitle: 'Artista', thumbnails: {} }, contentDetails: { duration: 'PT3M' }, status: { embeddable: true } }] });
+            }
+            return Promise.reject(new Error('inesperado: ' + url));
+        });
+        Object.defineProperty(navigator, 'languages', { value: ['es-DO'], configurable: true });
+        explorarTendencias();
+        cliente.aceptar('tok-1');
+        await vaciarPromesas();
+        expect(pedidas[0]).toContain('regionCode=DO');
+        expect(pedidas[0]).toContain('videoCategoryId=10');
+        expect(pedidas[1]).toContain('regionCode=US');
+        expect(busquedaEnCentro()).toBe(true);
+        expect(document.getElementById('ytmResultadosTitulo').textContent).toContain('Explorar');
+        expect(lista().textContent).toContain('Éxito');
+        expect(document.getElementById('ytmNavExplorar').classList.contains('active')).toBe(true);
+        cerrarBusqueda(); // lo que hace Inicio: vuelve al reproductor
+        expect(busquedaEnCentro()).toBe(false);
+        expect(document.getElementById('ytmNavInicio').classList.contains('active')).toBe(true);
+    });
+
+    it('en Clásica sigue usándose la ventana', async () => {
+        store.currentStudioViewMode = 'classic';
+        prepararDecks(null, null);
+        document.getElementById('busquedaDecksInput').value = 'techno';
+        buscarDesdeDecks();
+        cliente.aceptar('tok-1');
+        await vaciarPromesas();
+        expect(busquedaAbierta()).toBe(true);
+        expect(busquedaEnCentro()).toBe(false);
     });
 });
 

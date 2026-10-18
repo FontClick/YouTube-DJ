@@ -7,15 +7,6 @@
    ========================================================================= */
 
 /* =========================================================================
-   BOTÓN TEMPORAL "DISEÑO": en pantallas pequeñas, horizontal y pegado abajo a la izquierda
-   ========================================================================= */
-#btnModoEstilos {
-    @apply tw:compacta:top-auto tw:compacta:left-1 tw:compacta:translate-y-0 tw:compacta:flex-row tw:compacta:gap-1 tw:compacta:px-2 tw:compacta:py-1
-           tw:compacta:bottom-[calc(var(--ytm-bottom-total-height,108px)+8px)];
-}
-#btnModoEstilos > span:nth-child(2) { @apply tw:compacta:hidden; }   /* solo "🎨 Tailwind" / "🎨 CSS" */
-
-/* =========================================================================
    YOUTUBE MUSIC
    ========================================================================= */
 

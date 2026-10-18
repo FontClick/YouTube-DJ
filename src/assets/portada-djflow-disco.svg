@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <!-- Portada de DJFlow Music para el vinilo (modo Audio) con la cola vacía.
+       El centro queda libre: ahí va el hub con el BPM. La imagen se muestra al 144 % en el disco
+       (.ytm-jog-cover-img), así que el contenido va reducido a la zona visible (69 % central). -->
+  <defs>
+    <radialGradient id="fondo" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="#2a0d14"/>
+      <stop offset="0.6" stop-color="#0d0a10"/>
+      <stop offset="1" stop-color="#030304"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="360" fill="url(#fondo)"/>
+  <g transform="translate(180 180) scale(0.69) translate(-180 -180)">
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.07">
+    <circle cx="180" cy="180" r="165"/>
+    <circle cx="180" cy="180" r="145"/>
+    <circle cx="180" cy="180" r="125"/>
+    <circle cx="180" cy="180" r="105"/>
+    <circle cx="180" cy="180" r="85"/>
+  </g>
+  <!-- Logo arriba del hub -->
+  <circle cx="180" cy="70" r="24" fill="#ff0033"/>
+  <polygon points="172,57 172,83 194,70" fill="#ffffff"/>
+  <!-- Nombre debajo del hub -->
+  <text x="180" y="290" text-anchor="middle" font-family="Outfit, 'Segoe UI', Roboto, Arial, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.5">
+    <tspan fill="#ffffff">DJFlow</tspan><tspan fill="#ff3355" font-weight="400"> Music</tspan>
+  </text>
+  <text x="180" y="312" text-anchor="middle" font-family="Outfit, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="3" fill="#ffffff" fill-opacity="0.45">SIN CANCIÓN</text>
+  </g>
+</svg>

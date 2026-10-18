@@ -144,6 +144,12 @@ export function actualizarTiempoDeck(deck, player) {
         if (!player || typeof player.getCurrentTime !== 'function') return;
         var curr = player.getCurrentTime() || 0;
         var dur = player.getDuration() || 0;
+        // Deck mostrando la portada de DJFlow Music (sin canciones): el reloj a cero, no el del vídeo tapado
+        var card = document.getElementById('cardDeck' + deck);
+        if (card && card.classList.contains('deck-sin-pista')) {
+            curr = 0;
+            dur = 0;
+        }
 
         var elemCurr = document.getElementById('timeCurrent' + deck);
         var elemTotal = document.getElementById('timeTotal' + deck);
@@ -153,9 +159,8 @@ export function actualizarTiempoDeck(deck, player) {
         if (elemCurr) elemCurr.innerText = formatearSegundos(Math.floor(curr));
         if (elemTotal) elemTotal.innerText = '/ ' + formatearSegundos(Math.floor(dur));
 
-        if (elemProg && dur > 0) {
-            var pct = Math.min(100, Math.max(0, (curr / dur) * 100));
-            elemProg.style.width = pct + '%';
+        if (elemProg) {
+            elemProg.style.width = (dur > 0 ? Math.min(100, Math.max(0, (curr / dur) * 100)) : 0) + '%';
         }
 
         // Sincronizar reloj de cabecera hardware
@@ -182,7 +187,8 @@ export function actualizarTiempoDeck(deck, player) {
         }
 
         // Sincronizar barra y tiempos en YouTube Music Mode
-        if (store.currentStudioViewMode === 'ytmusic') {
+        // (con la cola vacía y nada sonando se queda en 0: ver ytmMostrarSinPista)
+        if (store.currentStudioViewMode === 'ytmusic' && !document.body.classList.contains('ytm-sin-pista')) {
             var isAudible = (deck === 'A' && store.volumeA >= store.volumeB) || (deck === 'B' && store.volumeB > store.volumeA);
             if (isAudible) {
                 var ytmCur = document.getElementById('ytmTimeCurrent');

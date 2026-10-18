@@ -1072,8 +1072,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
     border-color: #ff3366;
     background: rgba(255, 51, 102, 0.1);
 }
+/* 4 canciones (37px + 4px de separación) antes de que salga el scroll */
 .playlist-items-scroll {
-    max-height: 130px;
+    max-height: 160px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -1995,8 +1996,9 @@ body.view-mode-hardware .playlist-header-row {
     font-size: 10px;
     margin-bottom: 2px;
 }
+/* 4 canciones (33px + 3px de separación) antes de que salga el scroll */
 body.view-mode-hardware .playlist-items-scroll {
-    max-height: 72px;
+    max-height: 141px;
     gap: 3px;
 }
 body.view-mode-hardware .queue-item {

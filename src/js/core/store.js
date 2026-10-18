@@ -23,6 +23,8 @@ export const store = {
     monitorTimer: null,
     // Bandera de protección para evitar autoplay al cargar pistas mientras otro deck suena
     isCueLoading: { 'A': false, 'B': false },
+    // Pedir que suene un deck cuyo reproductor aún se está creando: suena en cuanto esté listo (onReady)
+    reproducirAlEstarListo: { 'A': false, 'B': false },
     // Vídeo cargado de verdad en cada deck (puede no ser el de su playlist, p. ej. tras usar YT Music)
     deckVideoId: { 'A': null, 'B': null },
 
@@ -30,7 +32,7 @@ export const store = {
     /* MUTE POR DECK (independiente del volumen y del crossfader) */
     deckMuted: { 'A': false, 'B': false },
 
-    /* --- ui/playlist.js --- */
+    /* --- ui/playlist.js --- (derivadas de ytmQueue: 1ª, 3ª, 5ª... al A; 2ª, 4ª... al B) */
     playlists: {
         'A': [],
         'B': []
@@ -50,7 +52,14 @@ export const store = {
     ytmRepeatMode: true, // Activo por defecto: avanza 1 -> 2 -> 3 ... -> última -> 1 (bucle)
     ytmShuffleMode: false, // Desactivado por defecto: si se activa, mezcla al azar
     ytmCurrentLinearIndex: 0, // Índice de la canción activa en ytmQueue
-    ytmQueue: [], // Cola propia de YT Music (independiente de las colas de los decks): [{ id, title, author, thumbnail, duration }]
+    ytmFuente: null, // Qué suena en YT Music: null = la cola; { nombre, pistas, indice } = una lista (ver ytmPistasActivas)
+    ytmQueue: [], // Lista común de canciones (las colas de los decks se reparten de ella, ver core/cola.js): [{ id, title, author, thumbnail, duration }]
+
+    /* --- core/listas.js --- (listas propias de DJFlow, guardadas en localStorage aparte) */
+    listas: {
+        meGusta: [], // "Música que me gusta": [{ id, title, author, thumbnail, duration }]
+        propias: []  // [{ id, nombre, pistas: [...] }]
+    },
 
     /* --- dj/hotCues.js --- */
     hotCues: {} // hotCues[videoId] = { 1: 12.4, 3: 48.7 }

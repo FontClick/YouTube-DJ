@@ -603,8 +603,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .btn-clear-queue:hover {
     @apply tw:text-[#ff3366] tw:border-[#ff3366] tw:bg-[rgba(255,51,102,0.1)] tw:bg-none;
 }
+/* 4 canciones (37px + 4px de separación) antes de que salga el scroll */
 .playlist-items-scroll {
-    @apply tw:max-h-32.5 tw:overflow-y-auto tw:flex tw:flex-col tw:gap-1 tw:pr-0.5 tw:[scrollbar-width:thin] tw:[scrollbar-color:var(--border-highlight)_var(--bg-input)];
+    @apply tw:max-h-40 tw:overflow-y-auto tw:flex tw:flex-col tw:gap-1 tw:pr-0.5 tw:[scrollbar-width:thin] tw:[scrollbar-color:var(--border-highlight)_var(--bg-input)];
 }
 .playlist-items-scroll::-webkit-scrollbar {
     @apply tw:w-1;
@@ -1059,8 +1060,9 @@ body.view-mode-hardware .deck-playlist-box {
 body.view-mode-hardware .playlist-header-row {
     @apply tw:text-[10px] tw:mb-0.5;
 }
+/* 4 canciones (33px + 3px de separación) antes de que salga el scroll */
 body.view-mode-hardware .playlist-items-scroll {
-    @apply tw:max-h-18 tw:gap-[3px];
+    @apply tw:max-h-[141px] tw:gap-[3px];
 }
 body.view-mode-hardware .queue-item {
     @apply tw:py-[3px] tw:px-1.5 tw:text-[10.5px];

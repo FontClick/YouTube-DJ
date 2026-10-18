@@ -1,10 +1,10 @@
+import { repartirCola, unirListasAntiguas } from '../core/cola.js';
 import { store } from '../core/store.js';
 import { normalizarHotCues } from '../dj/hotCues.js';
 import { sincronizarChecksAutoDJ } from '../dj/mixer.js';
 import { mostrarNotificacionFeedback } from '../ui/notifications.js';
-import { renderizarPlaylistUI } from '../ui/playlist.js';
+import { renderizarColas } from '../ui/playlist.js';
 import {
-    renderizarYtmQueue,
     setFadeDuration,
     setTransitionFX,
     setTriggerSeconds,
@@ -15,7 +15,7 @@ import {
 import { crearOActualizarPlayer } from '../youtube/youtubeApi.js';
 
 /* =========================================================================
-   PERSISTENCIA EN localStorage (playlists, cola de YT Music y ajustes)
+   PERSISTENCIA EN localStorage (lista común de canciones y ajustes)
    Se guarda solo el identificador y los datos visibles de cada pista, nunca contenido de YouTube.
    ========================================================================= */
 var STORAGE_KEY = 'djflow_state_v1';
@@ -42,7 +42,8 @@ export function limpiarListaPistas(lista) {
             title: String(t.title || ('YouTube Track (' + t.id + ')')),
             author: String(t.author || 'YouTube Music'),
             thumbnail: 'https://img.youtube.com/vi/' + t.id + '/mqdefault.jpg',
-            duration: String(t.duration || '04:00')
+            duration: String(t.duration || '04:00'),
+            deck: (t.deck === 'A' || t.deck === 'B') ? t.deck : null // sin deck: repartirCola() lo asigna
         };
     });
 }
@@ -58,7 +59,8 @@ export function guardarEstadoAhora() {
     if (!estadoRestaurado) return;
     clearTimeout(guardarTimer);
     var estado = {
-        playlists: { A: limpiarListaPistas(store.playlists.A), B: limpiarListaPistas(store.playlists.B) },
+        // Una sola lista (cada canción con su deck): las colas de los decks salen de ella (core/cola.js)
+        colaComun: true,
         currentTrackIndex: { A: store.currentTrackIndex.A, B: store.currentTrackIndex.B },
         ytmQueue: limpiarListaPistas(store.ytmQueue),
         ytmCurrentLinearIndex: store.ytmCurrentLinearIndex,
@@ -76,17 +78,6 @@ export function guardarEstadoAhora() {
 
 export function indiceValido(i, lista) {
     return (typeof i === 'number' && i >= 0 && i < lista.length) ? i : (lista.length > 0 ? 0 : -1);
-}
-
-// Formato anterior de la cola de YT Music: A0, B0, A1, B1...
-export function colaIntercaladaAntigua(playlists) {
-    var cola = [];
-    var a = playlists.A || [], b = playlists.B || [];
-    for (var i = 0; i < Math.max(a.length, b.length); i++) {
-        if (i < a.length) cola.push(Object.assign({}, a[i]));
-        if (i < b.length) cola.push(Object.assign({}, b[i]));
-    }
-    return cola;
 }
 
 // Restaura datos y ajustes al cargar la página (no necesita la API de YouTube).
@@ -111,25 +102,33 @@ export function restaurarEstado() {
         store.ytmRepeatMode = !store.ytmShuffleMode;
         if (typeof normalizarHotCues === 'function') store.hotCues = normalizarHotCues(s.hotCues);
 
-        // 2. Playlists e índices
-        if (s.playlists) {
-            store.playlists.A = limpiarListaPistas(s.playlists.A);
-            store.playlists.B = limpiarListaPistas(s.playlists.B);
-        }
+        // 2. Lista común e índices
         var cti = s.currentTrackIndex || {};
-        store.currentTrackIndex.A = indiceValido(cti.A, store.playlists.A);
-        store.currentTrackIndex.B = indiceValido(cti.B, store.playlists.B);
-        // Cola de YT Music: las sesiones guardadas antes de la etapa 9 no la tienen; entonces se
-        // reconstruye como era (intercalando las colas de A y B) para no perder la cola del usuario
-        store.ytmQueue = Array.isArray(s.ytmQueue) ? limpiarListaPistas(s.ytmQueue) : colaIntercaladaAntigua(store.playlists);
+        if (s.colaComun) {
+            store.ytmQueue = limpiarListaPistas(s.ytmQueue);
+            repartirCola(null);
+            store.currentTrackIndex.A = indiceValido(cti.A, store.playlists.A);
+            store.currentTrackIndex.B = indiceValido(cti.B, store.playlists.B);
+        } else {
+            // Sesión de cuando cada vista tenía su lista: se juntan en una sin repetir.
+            // Las guardadas antes de la etapa 9 no tienen cola de YT Music (era A0, B0, A1...)
+            var viejas = s.playlists || {};
+            var a = limpiarListaPistas(viejas.A), b = limpiarListaPistas(viejas.B);
+            store.ytmQueue = unirListasAntiguas({ A: a, B: b }, Array.isArray(s.ytmQueue) ? limpiarListaPistas(s.ytmQueue) : []);
+            // La canción actual de cada deck sigue siendo la misma (se busca por su vídeo)
+            var porId = function (t) {
+                if (!t) return null;
+                for (var k = 0; k < store.ytmQueue.length; k++) if (store.ytmQueue[k].id === t.id) return store.ytmQueue[k];
+                return null;
+            };
+            repartirCola({ A: porId(a[indiceValido(cti.A, a)]), B: porId(b[indiceValido(cti.B, b)]) });
+        }
         store.ytmCurrentLinearIndex = Math.max(0, indiceValido(s.ytmCurrentLinearIndex, store.ytmQueue));
 
-        renderizarPlaylistUI('A');
-        renderizarPlaylistUI('B');
-        renderizarYtmQueue();
+        renderizarColas();
         ytmActualizarRepeatShuffleUI();
 
-        var total = store.playlists.A.length + store.playlists.B.length + store.ytmQueue.length;
+        var total = store.ytmQueue.length;
         if (total > 0) {
             mostrarNotificacionFeedback('🎵 Sesión restaurada: ' + total + (total === 1 ? ' canción' : ' canciones'));
         }

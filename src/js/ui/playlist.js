@@ -1,6 +1,10 @@
 /* =========================================================================
    COLAS DE LOS DECKS (vistas Clásica y Hardware)
+   Son la lista común filtrada por deck (ver core/cola.js): cualquier cambio
+   se hace en la lista común y se ve igual en YT Music.
    ========================================================================= */
+import { anadirACola, quitarDeCola, vaciarCola } from '../core/cola.js';
+import { esMeGusta } from '../core/listas.js';
 import { store } from '../core/store.js';
 import { aplicarNivelesVolumen } from '../dj/crossfader.js';
 import { setDirection } from '../dj/mixer.js';
@@ -32,43 +36,78 @@ export function agregarTrackOLista(deck) {
     }
 
     input.value = "";
-    agregarPistasADeck(deck, ids.map(function(id) { return { id: id }; }));
+    agregarPistasALista(ids.map(function(id) { return { id: id }; }), deck);
 }
 
-// pistas: [{ id, title? }]. Sin título, se consulta a noembed.
-export function agregarPistasADeck(deck, pistas) {
+// Vistas Clásica / Hardware. pistas: [{ id, title? }]. Sin título, se consulta a noembed.
+// deck: 'A' | 'B' (campo del deck, + A / + B de la búsqueda); sin él, al deck que tenga menos.
+// Van al final de la lista común.
+export function agregarPistasALista(pistas, deck) {
     if (!pistas || pistas.length === 0) return;
 
-    var otherPlayer = (deck === 'A') ? store.playerB : store.playerA;
-    var isOtherPlaying = false;
-    try {
-        if (otherPlayer && typeof otherPlayer.getPlayerState === 'function') {
-            isOtherPlaying = (otherPlayer.getPlayerState() === YT.PlayerState.PLAYING);
-        }
-    } catch (e) {}
+    // Decks que no tenían nada cargado: se les carga su primera canción
+    var sinCargar = ['A', 'B'].filter(function(d) { return !store.deckVideoId[d]; });
 
-    var eraVacio = (store.playlists[deck].length === 0 || store.currentTrackIndex[deck] === -1);
-
-    pistas.forEach(function(p) {
-        var id = p.id;
-        var trackObj = {
-            id: id,
-            url: "https://www.youtube.com/watch?v=" + id,
-            title: p.title || ("YouTube Video (" + id + ")")
-        };
-        store.playlists[deck].push(trackObj);
-        if (!p.title) fetchYouTubeTitle(id, trackObj, deck);
+    var nuevas = anadirACola(pistas, deck);
+    nuevas.forEach(function(t, i) {
+        if (!pistas[i].title) fetchYouTubeTitle(t.id, t);
     });
 
-    if (eraVacio) {
-        store.currentTrackIndex[deck] = 0;
-        var primerTrack = store.playlists[deck][0];
-        store.isCueLoading[deck] = true;
-        crearOActualizarPlayer(deck, primerTrack.id, isOtherPlaying);
-    }
+    sinCargar.forEach(function(d) {
+        var t = store.playlists[d][store.currentTrackIndex[d]];
+        if (!t) return;
+        // En CUE (volumen 0) solo si el otro deck está sonando; si no, queda lista con su volumen
+        store.isCueLoading[d] = true;
+        crearOActualizarPlayer(d, t.id, deckSonando(d === 'A' ? 'B' : 'A'));
+    });
 
-    renderizarPlaylistUI(deck);
-    if (typeof animarPistasNuevasDeck === 'function') animarPistasNuevasDeck(deck, pistas.length);
+    renderizarColas();
+    if (typeof animarPistasNuevasDeck === 'function') {
+        ['A', 'B'].forEach(function(d) {
+            var n = nuevas.filter(function(t) { return store.playlists[d].indexOf(t) !== -1; }).length;
+            if (n > 0) animarPistasNuevasDeck(d, n);
+        });
+    }
+    var enA = nuevas.filter(function(t) { return t.deck === 'A'; }).length;
+    var enB = nuevas.length - enA;
+    var texto;
+    if (enA && enB) texto = nuevas.length + ' canciones repartidas: ' + enA + ' al Deck A y ' + enB + ' al Deck B';
+    else texto = (nuevas.length === 1 ? 'Añadida al Deck ' : nuevas.length + ' canciones añadidas al Deck ') + (enA ? 'A' : 'B');
+    if (nuevas.length === 1) texto += ': ' + nuevas[0].title;
+    notificar(texto, 'exito');
+}
+
+function deckSonando(deck) {
+    var p = (deck === 'A') ? store.playerA : store.playerB;
+    try {
+        return !!(p && typeof p.getPlayerState === 'function' && p.getPlayerState() === YT.PlayerState.PLAYING);
+    } catch (e) {
+        return false;
+    }
+}
+
+// ♡ (Me gusta de DJFlow) y ≡+ (guardar en una lista) de una canción de una cola.
+// origen: 'A' | 'B' | 'ytm'. Las acciones están en ui/biblioteca.js
+export function botonesListasCola(origen, i, videoId) {
+    var dentro = esMeGusta(videoId);
+    var base = 'tw:border-0 tw:bg-transparent tw:px-1.5 tw:py-0.5 tw:rounded tw:text-[13px] tw:leading-none tw:cursor-pointer tw:transition-colors tw:hover:bg-white/10 ';
+    return '<button type="button" class="' + base + (dentro ? 'tw:text-[#ff3355]' : 'tw:text-dim tw:hover:text-[#ff3355]') + '" onclick="alternarMeGustaDe(\'' + origen + '\', ' + i + ', event)" title="' + (dentro ? 'Quitar de Me gusta' : 'Me gusta') + '" aria-pressed="' + dentro + '">' + (dentro ? '♥' : '♡') + '</button>' +
+        '<button type="button" class="' + base + 'tw:text-dim tw:hover:text-white" onclick="guardarPistaDe(\'' + origen + '\', ' + i + ', event)" title="Guardar en una lista">≡+</button>';
+}
+
+// Clásica / Hardware: sin canciones en su cola y parado, el deck muestra la portada de DJFlow Music
+// en vez de lo que tuviera cargado (clase deck-sin-pista, ver css/tailwind.css)
+export function actualizarPortadaDeck(deck) {
+    var card = document.getElementById('cardDeck' + deck);
+    if (!card) return;
+    card.classList.toggle('deck-sin-pista', store.playlists[deck].length === 0 && !deckSonando(deck));
+}
+
+// Pinta las colas de los dos decks y la de YT Music (son la misma lista)
+export function renderizarColas() {
+    renderizarPlaylistUI('A');
+    renderizarPlaylistUI('B');
+    if (typeof renderizarYtmQueue === 'function') renderizarYtmQueue();
 }
 
 export function cargarPistaIndividual(deck) {
@@ -80,6 +119,8 @@ export function reproducirTrackDePlaylist(deck, index) {
     store.currentTrackIndex[deck] = index;
     var track = store.playlists[deck][index];
     store.isCueLoading[deck] = false;
+    // Sin reproductor todavía: se crea ahora y suena en cuanto esté listo
+    if (!((deck === 'A') ? store.playerA : store.playerB)) store.reproducirAlEstarListo[deck] = true;
     crearOActualizarPlayer(deck, track.id, false);
     var player = (deck === 'A') ? store.playerA : store.playerB;
     if (player && typeof player.playVideo === 'function') {
@@ -106,41 +147,31 @@ export function eliminarTrackDePlaylist(deck, index, event) {
 }
 
 export function quitarTrackDePlaylist(deck, index) {
+    var track = store.playlists[deck][index];
+    if (!track) return;
     var esActual = (index === store.currentTrackIndex[deck]);
-    store.playlists[deck].splice(index, 1);
+    quitarDeCola(track);
 
     if (store.playlists[deck].length === 0) {
-        store.currentTrackIndex[deck] = -1;
         actualizarBadgeEstado(deck, 'Sin Pista');
     } else if (esActual) {
-        if (index < store.playlists[deck].length) {
-            store.currentTrackIndex[deck] = index;
-        } else {
-            store.currentTrackIndex[deck] = store.playlists[deck].length - 1;
-        }
+        // Se quitó la canción del deck: queda preparada la que ocupa ahora su lugar
         var siguienteTrack = store.playlists[deck][store.currentTrackIndex[deck]];
         crearOActualizarPlayer(deck, siguienteTrack.id, true);
-    } else if (index < store.currentTrackIndex[deck]) {
-        store.currentTrackIndex[deck]--;
     }
 
-    renderizarPlaylistUI(deck);
-    if (typeof renderizarYtmQueue === 'function') {
-        renderizarYtmQueue();
-    }
+    renderizarColas();
 }
 
+// Quita las canciones de este deck (también desaparecen de la lista de YT Music)
 export function limpiarPlaylist(deck) {
-    if (store.playlists[deck].length === 0) return;
-    confirmar('¿Vaciar la cola del DECK ' + deck + '?', 'Se quitarán todas sus canciones.', 'Sí, vaciar').then(function(ok) {
+    var total = store.playlists[deck].length;
+    if (total === 0) return;
+    confirmar('¿Vaciar la cola del DECK ' + deck + '?', 'Se quitarán sus ' + total + (total === 1 ? ' canción' : ' canciones') + ' (también de la lista de YT Music).', 'Sí, vaciar').then(function(ok) {
         if (!ok) return;
-        store.playlists[deck] = [];
-        store.currentTrackIndex[deck] = -1;
-        renderizarPlaylistUI(deck);
+        vaciarCola(deck);
         actualizarBadgeEstado(deck, 'Sin Pista');
-        if (typeof renderizarYtmQueue === 'function') {
-            renderizarYtmQueue();
-        }
+        renderizarColas();
     });
 }
 
@@ -164,8 +195,7 @@ export function avanzarSiguienteTrackEnCola(deck, cargarEnCue) {
     }
 }
 
-// deck: 'A' | 'B' para las colas de los decks; null para la cola de YT Music
-export function fetchYouTubeTitle(id, trackObj, deck) {
+export function fetchYouTubeTitle(id, trackObj) {
     var url = 'https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id);
     fetch(url)
         .then(function(res) { return res.json(); })
@@ -173,17 +203,13 @@ export function fetchYouTubeTitle(id, trackObj, deck) {
             if (!data || !data.title) return;
             trackObj.title = data.title;
             if (data.author_name && (!trackObj.author || trackObj.author === 'YouTube Music')) trackObj.author = data.author_name;
-            if (deck) renderizarPlaylistUI(deck);
-            else renderizarYtmQueue();
-            // Refrescar el título de los decks que tengan este vídeo cargado
-            ['A', 'B'].forEach(function(d) {
-                if (d !== deck && store.deckVideoId[d] === id) renderizarPlaylistUI(d);
-            });
+            // La pista es la misma en todas las colas: repintarlas todas (y los títulos de los decks)
+            renderizarColas();
         })
         .catch(function(err) {});
 }
 
-// Título del vídeo cargado de verdad en el deck (lo busca en las colas de los decks y en la de YT Music)
+// Título del vídeo cargado de verdad en el deck (lo busca en la lista común)
 export function tituloCargadoEnDeck(deck) {
     var vid = store.deckVideoId[deck];
     if (!vid) {
@@ -191,7 +217,7 @@ export function tituloCargadoEnDeck(deck) {
         var i = store.currentTrackIndex[deck];
         return (i >= 0 && i < lista.length) ? lista[i].title : 'Sin Pista';
     }
-    var todas = [].concat(store.playlists.A || [], store.playlists.B || [], store.ytmQueue || []);
+    var todas = store.ytmQueue || [];
     for (var k = 0; k < todas.length; k++) {
         if (todas[k].id === vid) return todas[k].title;
     }
@@ -205,6 +231,7 @@ export function renderizarPlaylistUI(deck) {
     if (!container) return;
 
     var list = store.playlists[deck] || [];
+    actualizarPortadaDeck(deck);
     if (countPill) {
         countPill.innerText = list.length + (list.length === 1 ? ' tema' : ' temas');
     }
@@ -231,7 +258,10 @@ export function renderizarPlaylistUI(deck) {
                     '<div class="queue-item-sub">' + statusText + '</div>' +
                 '</div>' +
             '</div>' +
-            '<button type="button" class="btn-remove-track" onclick="eliminarTrackDePlaylist(\'' + deck + '\', ' + i + ', event)" title="Quitar de la lista">✕</button>' +
+            '<div class="tw:flex tw:shrink-0 tw:items-center">' +
+                botonesListasCola(deck, i, t.id) +
+                '<button type="button" class="btn-remove-track" onclick="eliminarTrackDePlaylist(\'' + deck + '\', ' + i + ', event)" title="Quitar de la cola">✕</button>' +
+            '</div>' +
         '</div>';
     }
     container.innerHTML = html;
@@ -259,29 +289,27 @@ export function cargarAmbosDecksIniciales() {
         return;
     }
 
-    if (idsA.length > 0) {
-        idsA.forEach(function(id) {
-            var trackObj = { id: id, url: "https://www.youtube.com/watch?v=" + id, title: "YouTube Video (" + id + ")" };
-            store.playlists['A'].push(trackObj);
-            fetchYouTubeTitle(id, trackObj, 'A');
-        });
-        store.currentTrackIndex['A'] = 0;
-        store.isCueLoading['A'] = true;
-        crearOActualizarPlayer('A', idsA[0], false);
-        renderizarPlaylistUI('A');
+    // Cada enlace a su deck, intercalados en la lista común (A1, B1, A2, B2...)
+    var intercaladas = [];
+    for (var i = 0; i < Math.max(idsA.length, idsB.length); i++) {
+        if (i < idsA.length) intercaladas.push({ id: idsA[i], deck: 'A' });
+        if (i < idsB.length) intercaladas.push({ id: idsB[i], deck: 'B' });
     }
+    var nuevas = anadirACola(intercaladas);
+    nuevas.forEach(function(t) { fetchYouTubeTitle(t.id, t); });
 
-    if (idsB.length > 0) {
-        idsB.forEach(function(id) {
-            var trackObj = { id: id, url: "https://www.youtube.com/watch?v=" + id, title: "YouTube Video (" + id + ")" };
-            store.playlists['B'].push(trackObj);
-            fetchYouTubeTitle(id, trackObj, 'B');
-        });
-        store.currentTrackIndex['B'] = 0;
-        store.isCueLoading['B'] = true;
-        crearOActualizarPlayer('B', idsB[0], idsA.length > 0);
-        renderizarPlaylistUI('B');
-    }
+    // Cada deck arranca en su primera canción nueva (el B en espera)
+    ['A', 'B'].forEach(function(d) {
+        var lista = store.playlists[d];
+        for (var k = 0; k < lista.length; k++) {
+            if (nuevas.indexOf(lista[k]) === -1) continue;
+            store.currentTrackIndex[d] = k;
+            store.isCueLoading[d] = true;
+            crearOActualizarPlayer(d, lista[k].id, d === 'B');
+            break;
+        }
+    });
+    renderizarColas();
 
     aplicarNivelesVolumen(100, 0);
     document.getElementById('masterCrossfader').value = 0;

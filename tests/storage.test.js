@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { store } from '../src/js/core/store.js';
 import { guardarEstadoAhora, restaurarEstado } from '../src/js/utils/storage.js';
 import { reiniciarStore, pista, ID } from './apoyo/estado.js';
+import { repartirCola } from '../src/js/core/cola.js';
 
 const CLAVE = 'djflow_state_v1';
 
@@ -16,10 +17,9 @@ beforeEach(() => { reiniciarStore(); restaurarEstado(); });
 
 describe('Guardar y restaurar la sesión', () => {
     it('lo guardado vuelve igual tras recargar', () => {
-        store.playlists.A = [pista(ID.a), pista(ID.b)];
-        store.playlists.B = [pista(ID.c)];
+        store.ytmQueue = [pista(ID.a), pista(ID.c), pista(ID.b), pista(ID.d), pista(ID.e)];
+        repartirCola(null);
         store.currentTrackIndex = { A: 1, B: 0 };
-        store.ytmQueue = [pista(ID.d), pista(ID.e)];
         store.ytmCurrentLinearIndex = 1;
         store.ytmShuffleMode = true;
         store.autoDJActive = false;
@@ -30,10 +30,10 @@ describe('Guardar y restaurar la sesión', () => {
         guardarEstadoAhora();
 
         recargarCon(localStorage.getItem(CLAVE));
-        expect(store.playlists.A.map(t => t.id)).toEqual([ID.a, ID.b]);
-        expect(store.playlists.B.map(t => t.id)).toEqual([ID.c]);
+        expect(store.ytmQueue.map(t => t.id)).toEqual([ID.a, ID.c, ID.b, ID.d, ID.e]);
+        expect(store.playlists.A.map(t => t.id)).toEqual([ID.a, ID.b, ID.e]);
+        expect(store.playlists.B.map(t => t.id)).toEqual([ID.c, ID.d]);
         expect(store.currentTrackIndex).toEqual({ A: 1, B: 0 });
-        expect(store.ytmQueue.map(t => t.id)).toEqual([ID.d, ID.e]);
         expect(store.ytmCurrentLinearIndex).toBe(1);
         expect([store.ytmShuffleMode, store.ytmRepeatMode]).toEqual([true, false]);
         expect(store.autoDJActive).toBe(false);
@@ -49,7 +49,24 @@ describe('Guardar y restaurar la sesión', () => {
         }));
         expect(store.ytmQueue.map(t => t.id)).toEqual([ID.a, ID.b, ID.c]); // A0, B0, A1
         expect(store.ytmCurrentLinearIndex).toBe(1);
-        expect(store.playlists.A.length + store.playlists.B.length).toBe(3); // las colas de los decks se conservan
+        expect(store.playlists.A.map(t => t.id)).toEqual([ID.a, ID.c]); // las colas de los decks se conservan
+        expect(store.playlists.B.map(t => t.id)).toEqual([ID.b]);
+    });
+
+    it('sesiones con las listas separadas (etapas 9 a 13): se juntan en una sin repetir', () => {
+        recargarCon(JSON.stringify({
+            playlists: { A: [pista(ID.a), pista(ID.c)], B: [pista(ID.b), pista(ID.d)] },
+            currentTrackIndex: { A: 1, B: 0 },
+            ytmQueue: [pista(ID.e), pista(ID.a)],
+            ytmCurrentLinearIndex: 0,
+        }));
+        expect(store.ytmQueue.map(t => t.id)).toEqual([ID.a, ID.b, ID.c, ID.d, ID.e]);
+        expect(store.playlists.A.map(t => t.id)).toEqual([ID.a, ID.c, ID.e]);
+        expect(store.playlists.B.map(t => t.id)).toEqual([ID.b, ID.d]);
+        expect(store.currentTrackIndex).toEqual({ A: 1, B: 0 }); // siguen en la misma canción
+        const guardado = () => JSON.parse(localStorage.getItem(CLAVE));
+        guardarEstadoAhora();
+        expect(guardado().colaComun).toBe(true);
     });
 
     it('datos corruptos: arranca vacía sin errores', () => {
@@ -65,9 +82,10 @@ describe('Guardar y restaurar la sesión', () => {
             ytmQueue: [pista(ID.b)],
             ytmCurrentLinearIndex: 7,
         }));
+        expect(store.ytmQueue.map(t => t.id)).toEqual([ID.a, ID.b]);
         expect(store.playlists.A.map(t => t.id)).toEqual([ID.a]);
-        expect(store.playlists.B).toEqual([]);
-        expect(store.currentTrackIndex).toEqual({ A: 0, B: -1 });
+        expect(store.playlists.B.map(t => t.id)).toEqual([ID.b]);
+        expect(store.currentTrackIndex).toEqual({ A: 0, B: 0 });
         expect(store.ytmCurrentLinearIndex).toBe(0);
     });
 

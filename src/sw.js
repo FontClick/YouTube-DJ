@@ -22,7 +22,9 @@ var BASICOS = [
     'js/core/app.js',
     'js/core/avisoFile.js',
     'assets/icons/icon-192.png',
-    'assets/icons/favicon-32.png'
+    'assets/icons/favicon-32.png',
+    'assets/portada-djflow.svg',
+    'assets/portada-djflow-disco.svg'
 ];
 var HOSTS_LIBRERIAS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

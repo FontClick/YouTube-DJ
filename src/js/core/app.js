@@ -22,10 +22,11 @@ import * as reordenar from '../ui/reordenar.js';
 import * as pwa from './pwa.js';
 import * as googleAuth from '../youtube/googleAuth.js';
 import * as busqueda from '../ui/busqueda.js';
+import * as biblioteca from '../ui/biblioteca.js';
 
 // Puente temporal (fase A del plan): el HTML usa onclick="funcion()" y la API de YouTube
 // llama a window.onYouTubeIframeAPIReady(), así que todas las exportaciones se publican en window.
-Object.assign(window, efectos, youtubeApi, monitor, deck, crossfader, mixer, playlist, helpers, vistas, ytmusic, notificaciones, hotCues, animaciones, storage, teclado, reordenar, pwa, googleAuth, busqueda);
+Object.assign(window, efectos, youtubeApi, monitor, deck, crossfader, mixer, playlist, helpers, vistas, ytmusic, notificaciones, hotCues, animaciones, storage, teclado, reordenar, pwa, googleAuth, busqueda, biblioteca);
 window.store = store; // Para depurar desde la consola: store.volumeA, store.playlists...
 
 // La API de YouTube se carga ahora, cuando onYouTubeIframeAPIReady() ya existe en window

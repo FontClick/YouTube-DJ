@@ -1,6 +1,6 @@
 /* =========================================================================
-   BOTÓN TEMPORAL: alternar entre el diseño recreado con Tailwind (css/diseno-tailwind.out.css,
-   el predeterminado) y el diseño original (css/style.css).
+   DISEÑO: el recreado con Tailwind (css/diseno-tailwind.out.css, el predeterminado) o el original
+   (css/style.css). Se elige en la ventana de atajos de teclado (⌨️, fila «Diseño»).
    Script clásico en <head>: aplica el modo guardado ANTES de pintar la página (sin parpadeo).
    ========================================================================= */
 (function () {
@@ -19,17 +19,21 @@
         if (hojaCss) hojaCss.media = (modo === 'tailwind') ? 'not all' : 'all';
         if (hojaTailwind) hojaTailwind.media = (modo === 'tailwind') ? 'all' : 'not all';
         document.documentElement.setAttribute('data-diseno', modo);
-        var texto = document.getElementById('modoEstilosTexto');
-        if (texto) texto.textContent = (modo === 'tailwind') ? 'Tailwind' : 'CSS';
+        // Botones de la ventana de atajos (si está abierta): marcar el diseño activo
+        var botones = document.querySelectorAll('.js-modo-estilos');
+        for (var i = 0; i < botones.length; i++) {
+            botones[i].setAttribute('aria-pressed', botones[i].getAttribute('data-modo') === modo ? 'true' : 'false');
+        }
     }
 
-    window.cambiarModoEstilos = function () {
-        var nuevo = (leerModo() === 'tailwind') ? 'css' : 'tailwind';
-        try { localStorage.setItem(CLAVE, nuevo); } catch (e) {}
-        aplicarModo(nuevo);
+    window.modoEstilosActual = leerModo;
+
+    // modo: 'tailwind' | 'css'
+    window.elegirModoEstilos = function (modo) {
+        modo = (modo === 'css') ? 'css' : 'tailwind';
+        try { localStorage.setItem(CLAVE, modo); } catch (e) {}
+        aplicarModo(modo);
     };
 
     aplicarModo(leerModo());
-    // El botón aún no existe al ejecutarse en <head>: actualizar su texto cuando esté el HTML
-    document.addEventListener('DOMContentLoaded', function () { aplicarModo(leerModo()); });
 })();

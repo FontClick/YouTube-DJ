@@ -1,6 +1,7 @@
 /* =========================================================================
    VISTA YOUTUBE MUSIC: reproductor, cola unificada, lineal/aleatorio
    ========================================================================= */
+import { anadirACola, quitarDeCola, vaciarCola } from '../core/cola.js';
 import { store } from '../core/store.js';
 import { aplicarNivelesVolumen, ejecutarCrossfade } from '../dj/crossfader.js';
 import { togglePlayDeck } from '../dj/deck.js';
@@ -11,12 +12,18 @@ import {
     setDirection
 } from '../dj/mixer.js';
 import { animarPistasNuevasYtm } from './animations.js';
-import { buscarEnYoutube } from './busqueda.js';
+import { busquedaAlCambiarReproduccion, buscarEnYoutube } from './busqueda.js';
 import { confirmar, mostrarNotificacionFeedback, notificar } from './notifications.js';
-import { fetchYouTubeTitle } from './playlist.js';
+import { botonesListasCola, fetchYouTubeTitle, renderizarColas } from './playlist.js';
+import { esMeGusta } from '../core/listas.js';
+import { alternarMeGustaDe, bibliotecaAlCambiarCancion } from './biblioteca.js';
 import { escaparHtml, extraerMultiplesIds, formatearSegundos } from '../utils/helpers.js';
 import { guardarEstado } from '../utils/storage.js';
 import { crearOActualizarPlayer, registrarVideoEnDeck } from '../youtube/youtubeApi.js';
+
+// Portadas de DJFlow Music para cuando no hay canción (la del disco deja libre el centro para el hub)
+var PORTADA_DJFLOW = 'assets/portada-djflow.svg';
+var PORTADA_DJFLOW_DISCO = 'assets/portada-djflow-disco.svg';
 
 /* =========================================================================
    VISTA YOUTUBE MUSIC (MODO STREAMING / CONTROLLER JS)
@@ -74,29 +81,34 @@ export function ytmSetMediaDisplayMode(mode) {
 }
 
 export function ytmActualizarPortadaPlato() {
-    var activeDeck = (store.volumeB > store.volumeA) ? 'B' : 'A';
-    var curIndex = store.currentTrackIndex[activeDeck];
-    var curTrack = null;
-    var ytmQueue = ytmGetUnifiedQueue();
-    if (store.ytmCurrentLinearIndex >= 0 && store.ytmCurrentLinearIndex < ytmQueue.length) {
-        curTrack = ytmQueue[store.ytmCurrentLinearIndex];
-    } else if (curIndex >= 0 && store.playlists[activeDeck] && curIndex < store.playlists[activeDeck].length) {
-        curTrack = store.playlists[activeDeck][curIndex];
-    } else {
-        var otherDeck = (activeDeck === 'A') ? 'B' : 'A';
-        var otherIndex = store.currentTrackIndex[otherDeck];
-        if (otherIndex >= 0 && store.playlists[otherDeck] && otherIndex < store.playlists[otherDeck].length) {
-            curTrack = store.playlists[otherDeck][otherIndex];
-        }
+    var activeDeck = ytmDeckActivo();
+    var actual = ytmPistaActual();
+    var videoId = null;
+    if (actual) {
+        videoId = actual.id;
+    } else if (!document.body.classList.contains('ytm-sin-pista')) {
+        // Cola vacía pero algo sigue sonando (se vació durante la canción): su portada
+        videoId = store.deckVideoId[activeDeck];
     }
     var vinylImg = document.getElementById('ytmVinylCoverImg');
     if (vinylImg) {
-        if (curTrack) {
-            vinylImg.src = 'https://img.youtube.com/vi/' + curTrack.id + '/hqdefault.jpg';
-        } else {
-            vinylImg.src = 'https://img.youtube.com/vi/k85mRPqvMbE/hqdefault.jpg';
-        }
+        vinylImg.src = videoId ? 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg' : PORTADA_DJFLOW_DISCO;
     }
+}
+
+// Cola de YT Music vacía y nada sonando: se oculta lo que haya cargado en los decks
+// (p. ej. la pista de la vista Clásica) y se muestra la portada de DJFlow Music
+export function ytmMostrarSinPista(sinPista) {
+    document.body.classList.toggle('ytm-sin-pista', sinPista);
+    if (!sinPista) return;
+    var cur = document.getElementById('ytmTimeCurrent');
+    var dur = document.getElementById('ytmTimeDuration');
+    var fill = document.getElementById('ytmBottomProgressFill');
+    var cardDur = document.getElementById('ytmCurrentDuration');
+    if (cur) cur.innerText = formatearSegundos(0);
+    if (dur) dur.innerText = formatearSegundos(0);
+    if (fill) fill.style.width = '0%';
+    if (cardDur) cardDur.innerText = '--:--';
 }
 
 export function ytmActualizarGiroPlato(forcedPlaying) {
@@ -242,6 +254,8 @@ export function ytmActualizarPlayState(forcedPlaying) {
         bottomBtn.title = isPlaying ? 'Pausar' : 'Reproducir';
     }
 
+    ytmMostrarSinPista(ytmPistasActivas().length === 0 && !isPlaying);
+    if (typeof busquedaAlCambiarReproduccion === 'function') busquedaAlCambiarReproduccion(isPlaying);
     ytmActualizarGiroPlato(isPlaying);
     ytmActualizarPortadaPlato();
 }
@@ -359,25 +373,40 @@ export function ytmToggleMute() {
     }
 }
 
-/* REACCIÓN ME GUSTA / NO ME GUSTA (IMAGEN 2) */
-var ytmIsLiked = false;
+/* ME GUSTA / NO ME GUSTA DE LA BARRA INFERIOR
+   👍 añade o quita la canción actual de "Música que me gusta" (lista de DJFlow, ver core/listas.js).
+   👎 solo es visual; si la canción estaba en Me gusta, la quita. */
 var ytmIsDisliked = false;
+var ytmDislikeId = null;
 export function ytmToggleLike(isLike) {
+    var actual = ytmPistaActual();
+    if (!actual) {
+        mostrarNotificacionFeedback('No hay ninguna canción sonando');
+        return;
+    }
+    if (isLike) {
+        alternarMeGustaDe('actual', 0, null);
+        ytmIsDisliked = false;
+    } else {
+        ytmIsDisliked = !(ytmIsDisliked && ytmDislikeId === actual.id);
+        ytmDislikeId = actual.id;
+        if (ytmIsDisliked && esMeGusta(actual.id)) alternarMeGustaDe('actual', 0, null);
+        else mostrarNotificacionFeedback(ytmIsDisliked ? '👎 No me gusta' : 'Valoración quitada');
+    }
+    ytmActualizarBotonMeGusta();
+}
+
+// 👍 encendido si la canción actual está en "Música que me gusta"
+export function ytmActualizarBotonMeGusta() {
+    var actual = ytmPistaActual();
     var btnLike = document.getElementById('ytmBtnLike');
     var btnDislike = document.getElementById('ytmBtnDislike');
-    if (isLike) {
-        ytmIsLiked = !ytmIsLiked;
-        ytmIsDisliked = false;
-        if (btnLike) btnLike.classList.toggle('is-active', ytmIsLiked);
-        if (btnDislike) btnDislike.classList.remove('is-active');
-        mostrarNotificacionFeedback(ytmIsLiked ? '👍 ¡Añadido a tus Me Gusta!' : 'Me gusta quitado');
-    } else {
-        ytmIsDisliked = !ytmIsDisliked;
-        ytmIsLiked = false;
-        if (btnDislike) btnDislike.classList.toggle('is-active', ytmIsDisliked);
-        if (btnLike) btnLike.classList.remove('is-active');
-        mostrarNotificacionFeedback(ytmIsDisliked ? '👎 No me gusta' : 'Valoración quitada');
+    var gusta = !!actual && esMeGusta(actual.id);
+    if (btnLike) {
+        btnLike.classList.toggle('is-active', gusta);
+        btnLike.title = gusta ? 'Quitar de Música que me gusta' : 'Me gusta (guardar en Música que me gusta)';
     }
+    if (btnDislike) btnDislike.classList.toggle('is-active', !!actual && ytmIsDisliked && ytmDislikeId === actual.id && !gusta);
 }
 
 
@@ -406,24 +435,23 @@ export function ytmAgregarPistasACola(pistas) {
     if (!pistas || pistas.length === 0) return;
     var ids = pistas.map(function(p) { return p.id; });
 
-    // Las canciones van a la cola propia de YT Music, en el orden en que se añaden
+    // Las canciones van al final de la lista común (también se ven, repartidas, en los decks)
     var eraVacia = (store.ytmQueue.length === 0);
-    pistas.forEach(function(p) {
-        var id = p.id;
-        var trackObj = {
-            id: id,
-            url: "https://www.youtube.com/watch?v=" + id,
-            title: p.title || ("YouTube Track (" + id + ")"),
-            author: p.author || "YouTube Music",
-            thumbnail: p.thumbnail || ("https://img.youtube.com/vi/" + id + "/mqdefault.jpg"),
-            duration: (p.duration && p.duration !== '--:--') ? p.duration : "04:00"
-        };
-        store.ytmQueue.push(trackObj);
-        if (!p.title) fetchYouTubeTitle(id, trackObj, null);
+    var nuevas = anadirACola(pistas);
+    nuevas.forEach(function(t, i) {
+        if (!pistas[i].title) fetchYouTubeTitle(t.id, t);
     });
 
     var activo = ytmDeckActivo();
     var libre = (activo === 'A') ? 'B' : 'A';
+    if (store.ytmFuente) {
+        // Suena una lista: las canciones esperan en la cola sin tocar los decks
+        if (eraVacia) store.ytmCurrentLinearIndex = 0;
+        renderizarColas();
+        if (typeof animarPistasNuevasYtm === 'function') animarPistasNuevasYtm(ids);
+        mostrarNotificacionFeedback('¡' + ids.length + (ids.length === 1 ? ' tema agregado' : ' temas agregados') + ' a la cola!');
+        return;
+    }
     if (eraVacia) {
         store.ytmCurrentLinearIndex = 0;
         if (ytmDeckSonando(activo)) {
@@ -440,9 +468,9 @@ export function ytmAgregarPistasACola(pistas) {
         ytmPreCueFollowingTrack(libre);
     }
 
-    renderizarYtmQueue();
+    renderizarColas();
     if (typeof animarPistasNuevasYtm === 'function') animarPistasNuevasYtm(ids);
-    mostrarNotificacionFeedback('¡' + ids.length + (ids.length === 1 ? ' tema agregado' : ' temas agregados') + ' a la cola de YouTube Music!');
+    mostrarNotificacionFeedback('¡' + ids.length + (ids.length === 1 ? ' tema agregado' : ' temas agregados') + ' a la cola!');
 }
 
 // Deck que suena en YT Music: el de volumen dominante
@@ -540,18 +568,54 @@ export function ytmActualizarRepeatShuffleUI() {
     }
 }
 
-// La cola de YT Music es independiente de las colas de los decks (se mantiene el nombre por compatibilidad)
+// La lista común (los decks tienen su reparto, ver core/cola.js). Se mantiene el nombre por compatibilidad
 export function ytmGetUnifiedQueue() {
     return store.ytmQueue;
+}
+
+/* FUENTE DE REPRODUCCIÓN: lo que suena puede venir de la cola (A continuación) o de una lista
+   (pestañas MIS LISTAS / YOUTUBE). store.ytmFuente = null -> la cola; si no, { nombre, pistas, indice }.
+   store.ytmCurrentLinearIndex es SIEMPRE la posición en la cola: reproducir una lista no la toca.
+   Siguiente, anterior, aleatorio, la precarga del otro deck y el Auto-DJ siguen a la fuente activa. */
+export function ytmPistasActivas() {
+    return store.ytmFuente ? store.ytmFuente.pistas : store.ytmQueue;
+}
+
+export function ytmIndiceActivo() {
+    return store.ytmFuente ? store.ytmFuente.indice : store.ytmCurrentLinearIndex;
+}
+
+function ytmFijarIndiceActivo(i) {
+    if (store.ytmFuente) store.ytmFuente.indice = i;
+    else store.ytmCurrentLinearIndex = i;
+}
+
+// La canción que suena (o que toca) en YT Music, venga de la cola o de una lista
+export function ytmPistaActual() {
+    return ytmPistasActivas()[ytmIndiceActivo()] || null;
+}
+
+// Reproduce una lista sin tocar la cola: pistas se copia (editar la lista no mueve lo que suena)
+export function ytmReproducirLista(nombre, pistas, i) {
+    if (!pistas || pistas.length === 0) return;
+    store.ytmFuente = { nombre: nombre, pistas: pistas.slice(), indice: -1 };
+    ytmReproducirIndice(Math.max(0, Math.min(i || 0, pistas.length - 1)));
+}
+
+// Vuelve a la cola como fuente (al tocar una canción de A continuación)
+function ytmVolverALaCola() {
+    if (!store.ytmFuente) return;
+    store.ytmFuente = null;
 }
 
 
 /* Índices candidatos para el modo aleatorio: cualquier canción menos la actual */
 export function ytmCandidatosAleatorios(queue) {
-    var cur = queue[store.ytmCurrentLinearIndex];
+    var actualIdx = ytmIndiceActivo();
+    var cur = queue[actualIdx];
     var candidates = [];
     for (var i = 0; i < queue.length; i++) {
-        if (i === store.ytmCurrentLinearIndex) continue;
+        if (i === actualIdx) continue;
         if (cur && queue[i].id === cur.id) continue; // evitar repetir el mismo vídeo
         candidates.push(i);
     }
@@ -577,16 +641,17 @@ export function ytmSincronizarBotonMezcla() {
 /* AVANCE LINEAL O ALEATORIO DE LA COLA EN YOUTUBE MUSIC */
 export function ytmAvanzarSiguienteEnCola(isManual) {
     if (store.isCrossfading) return;
-    var queue = ytmGetUnifiedQueue();
+    var queue = ytmPistasActivas();
     if (queue.length === 0) {
         mostrarNotificacionFeedback('La cola de reproducción está vacía');
         return;
     }
+    var actualIdx = ytmIndiceActivo();
     // Si lo que suena no es la canción actual de la cola (se añadió con otra cosa sonando,
     // o se borró la que sonaba), "siguiente" significa ir a esa canción actual
-    var actual = queue[store.ytmCurrentLinearIndex];
+    var actual = queue[actualIdx];
     if (actual && store.deckVideoId[ytmDeckActivo()] !== actual.id) {
-        ytmTransicionarAIndex(store.ytmCurrentLinearIndex, isManual ? 'manual' : 'auto');
+        ytmTransicionarAIndex(actualIdx, isManual ? 'manual' : 'auto');
         return;
     }
 
@@ -601,7 +666,7 @@ export function ytmAvanzarSiguienteEnCola(isManual) {
         return;
     }
 
-    var nextIdx = store.ytmCurrentLinearIndex;
+    var nextIdx = actualIdx;
 
     // 1. Si está activo el modo Aleatorio (Shuffle 🔀):
     if (store.ytmShuffleMode) {
@@ -609,17 +674,17 @@ export function ytmAvanzarSiguienteEnCola(isManual) {
         if (candidates.length > 0) {
             nextIdx = candidates[Math.floor(Math.random() * candidates.length)];
         } else {
-            nextIdx = (store.ytmCurrentLinearIndex + 1) % queue.length;
+            nextIdx = (actualIdx + 1) % queue.length;
         }
     } else {
         // 2. Si está en modo secuencial lineal:
         if (store.ytmRepeatMode) {
             // Si estoy en la 1 va a la 2, de la 2 a la 3, y de la última vuelve a la primera
-            nextIdx = (store.ytmCurrentLinearIndex + 1) % queue.length;
+            nextIdx = (actualIdx + 1) % queue.length;
         } else {
             // Repetición desactivada
-            if (store.ytmCurrentLinearIndex + 1 < queue.length) {
-                nextIdx = store.ytmCurrentLinearIndex + 1;
+            if (actualIdx + 1 < queue.length) {
+                nextIdx = actualIdx + 1;
             } else {
                 mostrarNotificacionFeedback('Fin de la lista de reproducción');
                 return;
@@ -631,7 +696,7 @@ export function ytmAvanzarSiguienteEnCola(isManual) {
 }
 
 export function ytmTransicionarAIndex(targetIdx, trigger) {
-    var queue = ytmGetUnifiedQueue();
+    var queue = ytmPistasActivas();
     if (queue.length === 0) return;
     if (targetIdx < 0 || targetIdx >= queue.length) targetIdx = 0;
 
@@ -639,7 +704,7 @@ export function ytmTransicionarAIndex(targetIdx, trigger) {
     if (store.isCrossfading) return;
 
     var targetTrack = queue[targetIdx];
-    store.ytmCurrentLinearIndex = targetIdx;
+    ytmFijarIndiceActivo(targetIdx);
 
     var activeDeck = (store.volumeB > store.volumeA) ? 'B' : 'A';
     var targetDeck = (activeDeck === 'A') ? 'B' : 'A';
@@ -692,7 +757,7 @@ export function ytmTransicionarAIndex(targetIdx, trigger) {
 }
 
 export function ytmPreCueFollowingTrack(idleDeck) {
-    var queue = ytmGetUnifiedQueue();
+    var queue = ytmPistasActivas();
     if (queue.length <= 1) return;
 
     var followingIdx;
@@ -700,7 +765,7 @@ export function ytmPreCueFollowingTrack(idleDeck) {
         var cands = ytmCandidatosAleatorios(queue);
         followingIdx = cands.length > 0 ? cands[Math.floor(Math.random() * cands.length)] : 0;
     } else {
-        followingIdx = (store.ytmCurrentLinearIndex + 1) % queue.length;
+        followingIdx = (ytmIndiceActivo() + 1) % queue.length;
     }
 
     var followingTrack = queue[followingIdx];
@@ -711,8 +776,19 @@ export function ytmPreCueFollowingTrack(idleDeck) {
     }
 }
 
+// Tocar una canción de A continuación: la cola vuelve a ser lo que suena
 export function ytmSelectQueueTrack(targetIndex) {
-    var queue = ytmGetUnifiedQueue();
+    if (targetIndex < 0 || targetIndex >= store.ytmQueue.length) return;
+    if (store.ytmFuente) {
+        ytmVolverALaCola();
+        store.ytmCurrentLinearIndex = -1; // lo que suena era de la lista: no dar esta por ya sonando
+    }
+    ytmReproducirIndice(targetIndex);
+}
+
+// Suena la canción targetIndex de la fuente activa (mezclando si ya sonaba algo)
+function ytmReproducirIndice(targetIndex) {
+    var queue = ytmPistasActivas();
     if (targetIndex < 0 || targetIndex >= queue.length) return;
 
     var activeDeck = (store.volumeB > store.volumeA) ? 'B' : 'A';
@@ -725,12 +801,14 @@ export function ytmSelectQueueTrack(targetIndex) {
         }
     } catch(e) {}
 
-    if (targetIndex === store.ytmCurrentLinearIndex && isPlaying) return;
+    if (targetIndex === ytmIndiceActivo() && isPlaying) return;
 
     if (!isPlaying) {
-        store.ytmCurrentLinearIndex = targetIndex;
+        ytmFijarIndiceActivo(targetIndex);
         var track = queue[targetIndex];
         store.isCueLoading[activeDeck] = false;
+        // Sin reproductor todavía (app recién abierta con la cola vacía): suena en cuanto esté listo
+        if (!actPlayer) store.reproducirAlEstarListo[activeDeck] = true;
         crearOActualizarPlayer(activeDeck, track.id, false);
         aplicarNivelesVolumen(activeDeck === 'A' ? 100 : 0, activeDeck === 'B' ? 100 : 0);
         renderizarYtmQueue();
@@ -757,30 +835,24 @@ export function ytmEliminarQueueItem(linearIndex, event) {
     });
 }
 
-// Vacía la cola de YT Music (con confirmación). Lo que esté sonando sigue sonando.
+// Vacía la lista común (con confirmación): también las colas de los decks. Lo que esté sonando sigue sonando.
 export function ytmLimpiarCola() {
     if (store.ytmQueue.length === 0) {
         mostrarNotificacionFeedback('La cola ya está vacía');
         return;
     }
     var total = store.ytmQueue.length;
-    confirmar('¿Vaciar la cola de YT Music?', 'Se quitarán ' + total + (total === 1 ? ' canción.' : ' canciones.'), 'Sí, vaciar').then(function(ok) {
+    confirmar('¿Vaciar la cola?', 'Se quitarán ' + total + (total === 1 ? ' canción' : ' canciones') + ' (también de las colas de los decks).', 'Sí, vaciar').then(function(ok) {
         if (!ok) return;
-        store.ytmQueue = [];
-        store.ytmCurrentLinearIndex = 0;
-        renderizarYtmQueue();
+        vaciarCola();
+        renderizarColas();
         notificar('Cola vaciada', 'info');
     });
 }
 
 export function ytmQuitarQueueItem(linearIndex) {
-    store.ytmQueue.splice(linearIndex, 1);
-    if (linearIndex < store.ytmCurrentLinearIndex) {
-        store.ytmCurrentLinearIndex--;
-    } else if (linearIndex === store.ytmCurrentLinearIndex && store.ytmCurrentLinearIndex >= store.ytmQueue.length) {
-        store.ytmCurrentLinearIndex = 0;
-    }
-    renderizarYtmQueue();
+    quitarDeCola(store.ytmQueue[linearIndex]);
+    renderizarColas();
 }
 
 export function ytmActualizarMetadataTrack(curTrack) {
@@ -806,16 +878,18 @@ export function ytmActualizarMetadataTrack(curTrack) {
         if (bArtist) bArtist.innerText = safeAuthor;
         if (bThumb) bThumb.src = thumbUrl;
         if (vinylImg) vinylImg.src = thumbUrl;
-        if (sourceName) sourceName.innerText = 'Reproduciendo: ' + safeTitle;
+        if (sourceName) sourceName.innerText = store.ytmFuente ? '🎵 ' + store.ytmFuente.nombre : 'A continuación (la cola)';
+        ytmActualizarBotonMeGusta();
     } else {
         if (cardTitle) cardTitle.innerText = 'La cola está vacía';
         if (cardArtist) cardArtist.innerText = 'Añade música arriba';
         if (cardDur) cardDur.innerText = '--:--';
         if (bTitle) bTitle.innerText = 'DjFlow Studio';
         if (bArtist) bArtist.innerText = 'Sin Pista';
-        if (bThumb) bThumb.src = 'https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg';
-        if (vinylImg) vinylImg.src = 'https://img.youtube.com/vi/k85mRPqvMbE/mqdefault.jpg';
+        if (bThumb) bThumb.src = PORTADA_DJFLOW;
+        if (vinylImg) vinylImg.src = PORTADA_DJFLOW_DISCO;
         if (sourceName) sourceName.innerText = 'Cola vacía';
+        ytmActualizarBotonMeGusta();
     }
 }
 
@@ -825,7 +899,7 @@ export function renderizarYtmQueue() {
     var container = document.getElementById('ytmQueueList');
     if (!container) return;
 
-    var queue = ytmGetUnifiedQueue();
+    var queue = store.ytmQueue;
     if (queue.length === 0) {
         container.innerHTML = `
             <div style="padding: 40px 16px; text-align: center; color: #717171; font-size: 13px;">
@@ -833,8 +907,9 @@ export function renderizarYtmQueue() {
                 <strong style="color: #ffffff; display: block; margin-bottom: 4px; font-size: 14px;">La lista está vacía</strong>
                 Busca en YouTube o pega enlaces en el campo superior para comenzar tu sesión.
             </div>`;
-        ytmActualizarMetadataTrack(null);
+        ytmActualizarMetadataTrack(ytmPistaActual()); // puede estar sonando una lista
         ytmActualizarPlayState();
+        bibliotecaAlCambiarCancion();
         return;
     }
 
@@ -842,14 +917,13 @@ export function renderizarYtmQueue() {
         store.ytmCurrentLinearIndex = 0;
     }
 
-    var curTrack = queue[store.ytmCurrentLinearIndex];
-    ytmActualizarMetadataTrack(curTrack);
+    ytmActualizarMetadataTrack(ytmPistaActual());
 
     var html = '';
     for (var k = 0; k < queue.length; k++) {
         var it = queue[k];
         var safeItTitle = escaparHtml(it.title);
-        var isCurrent = (k === store.ytmCurrentLinearIndex);
+        var isCurrent = !store.ytmFuente && (k === store.ytmCurrentLinearIndex); // si suena una lista, nada marcado aquí
         html += `
             <div class="ytm-queue-item ${isCurrent ? 'is-active' : ''}" data-id="${it.id}" onclick="ytmSelectQueueTrack(${k})">
                 <div class="ytm-item-thumb-box">
@@ -861,6 +935,7 @@ export function renderizarYtmQueue() {
                     <div class="ytm-item-meta-sub">${escaparHtml(it.author)}</div>
                 </div>
                 <div class="ytm-item-dur">${escaparHtml(it.duration)}</div>
+                ${botonesListasCola('ytm', k, it.id)}
                 <button type="button" class="ytm-btn-item-del" onclick="ytmEliminarQueueItem(${k}, event)" title="Quitar de la lista">✕</button>
             </div>`;
     }
@@ -868,6 +943,7 @@ export function renderizarYtmQueue() {
     ytmActualizarPlayState();
     ytmActualizarRepeatShuffleUI();
     habilitarScrollColaYTM();
+    bibliotecaAlCambiarCancion(); // marcar la que suena en la lista abierta en MIS LISTAS / YOUTUBE
 }
 
 export function ytmTogglePlayActiveDeck() {
@@ -889,8 +965,14 @@ export function ytmTogglePlayActiveDeck() {
 
     var willPlay = !isCurrentlyPlaying;
 
+    // Sin canciones en la cola no hay nada que reproducir (no arrancar lo que quedara cargado en el deck)
+    if (willPlay && ytmPistasActivas().length === 0) {
+        mostrarNotificacionFeedback('La cola está vacía: añade música arriba');
+        return;
+    }
+
     // Si el deck tiene cargado otro vídeo (p. ej. de la vista Clásica), reproducir la canción actual de la cola
-    var actual = store.ytmQueue[store.ytmCurrentLinearIndex];
+    var actual = ytmPistaActual();
     if (willPlay && actual && store.deckVideoId[activeDeck] !== actual.id) {
         store.isCueLoading[activeDeck] = false;
         crearOActualizarPlayer(activeDeck, actual.id, false);
@@ -931,9 +1013,9 @@ export function ytmPreviousTrack() {
     }
 
     // Si está al principio, retroceder a la canción anterior (bucle cíclico)
-    var queue = ytmGetUnifiedQueue();
+    var queue = ytmPistasActivas();
     if (queue.length > 1) {
-        var prevIdx = (store.ytmCurrentLinearIndex - 1 + queue.length) % queue.length;
+        var prevIdx = (ytmIndiceActivo() - 1 + queue.length) % queue.length;
         ytmTransicionarAIndex(prevIdx, 'manual');
     } else if (player && typeof player.seekTo === 'function') {
         player.seekTo(0, true);
