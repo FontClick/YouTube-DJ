@@ -9,7 +9,7 @@
    ========================================================================= */
 import { notificar } from '../ui/notifications.js';
 
-export var CLIENT_ID_GOOGLE = '72180829528-u6n8890kupvflj3371fqpcg7fng7igto.apps.googleusercontent.com';
+export var CLIENT_ID_GOOGLE = '844186334039-63t3p2cuc78b3jvtceue3g57tuc5b2g5.apps.googleusercontent.com';
 export var PERMISO_YOUTUBE_LECTURA = 'https://www.googleapis.com/auth/youtube.readonly';
 var PERMISOS_INICIO = 'openid email profile ' + PERMISO_YOUTUBE_LECTURA;
 var URL_SCRIPT_GOOGLE = 'https://accounts.google.com/gsi/client';
